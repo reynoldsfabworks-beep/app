@@ -126,7 +126,7 @@ export default function Hero({ entranceComplete }: HeroProps) {
                 transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
                 className="max-w-sm text-[13px] sm:text-[15px] text-white/60 leading-relaxed"
               >
-                Built at the intersection of neuroscience and artificial intelligence. {SITE.brandName}
+                Built at the intersection of neuroscience and artificial intelligence. {SITE.brandName}{' '}
                 continuously maps neural pathways, cognitive load, and physiological states into a
                 single adaptive intelligence layer.
               </motion.p>

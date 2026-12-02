@@ -25,7 +25,7 @@ export default function CinematicText() {
             style={{ transform, opacity }}
             className="font-sans font-normal text-[22px] sm:text-[30px] md:text-[36px] lg:text-[42px] text-white leading-[1.35] tracking-[-0.02em] select-none px-6 sm:px-12 text-center"
           >
-            A neural-AI interface built on the architecture of the human nervous system. {SITE.brandName}
+            A neural-AI interface built on the architecture of the human nervous system. {SITE.brandName}{' '}
             translates synaptic activity into computational intelligence. Every signal becomes
             measurable, structured, and visible. It continuously reconstructs internal state as a
             dynamic neural map. Biological noise is filtered into actionable cognitive patterns.
