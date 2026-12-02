@@ -1,3 +1,4 @@
+import { SITE } from '../site'
 import SynapseXLogo from './SynapseXLogo'
 import { VIDEOS } from './videos'
 
@@ -20,14 +21,14 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-2.5 mb-8">
               <SynapseXLogo size={18} className="text-white/70" />
-              <span className="text-[15px] font-medium text-white/70 tracking-tight">SynapseX</span>
+              <span className="text-[15px] font-medium text-white/70 tracking-tight">{SITE.brandName}</span>
             </div>
             <p className="text-white/40 text-[14px] sm:text-[15px] leading-relaxed max-w-sm">
               The next evolution of human-machine interaction. Built for those who refuse to be
               limited by biology alone.
             </p>
           </div>
-          <p className="text-white/25 text-[12px] mt-12">© 2026 SynapseX Labs. All rights reserved.</p>
+          <p className="text-white/25 text-[12px] mt-12">{SITE.copyright}</p>
         </div>
       </div>
     </footer>

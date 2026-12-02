@@ -1,3 +1,4 @@
+import { SITE } from '../site'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import SynapseXLogo from './SynapseXLogo'
@@ -93,7 +94,7 @@ export default function Navbar({ visible }: NavbarProps) {
             className={`${open ? 'hidden md:flex' : 'flex'} h-12 px-5 items-center gap-2.5 backdrop-blur-md rounded-[14px]`}
           >
             <SynapseXLogo size={18} className="text-white" />
-            <span className="text-[16px] font-medium tracking-tight text-white">SynapseX</span>
+            <span className="text-[16px] font-medium tracking-tight text-white">{SITE.brandName}</span>
           </motion.a>
 
           <motion.div
@@ -153,7 +154,7 @@ export default function Navbar({ visible }: NavbarProps) {
           >
             <span className="flex items-center gap-2 px-3.5 whitespace-nowrap">
               <SynapseXLogo size={14} className="text-white" />
-              <span className="text-[13px] font-medium tracking-tight text-white">SynapseX</span>
+              <span className="text-[13px] font-medium tracking-tight text-white">{SITE.brandName}</span>
             </span>
           </motion.a>
 

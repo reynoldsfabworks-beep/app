@@ -1,3 +1,4 @@
+import { SITE } from './site'
 import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -9,6 +10,10 @@ import Footer from './components/Footer'
 
 export default function App() {
   const [entranceComplete, setEntranceComplete] = useState(false)
+
+  useEffect(() => {
+    document.title = SITE.brandName
+  }, [])
 
   useEffect(() => {
     const t = setTimeout(() => setEntranceComplete(true), 800)
