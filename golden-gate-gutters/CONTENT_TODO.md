@@ -50,9 +50,9 @@ These questions are left out until you can answer them. Add them when you can:
 
 Three draft articles are written. They show on local and preview deployments with a "Draft" notice, and are hidden in production.
 
-- [ ] Read "How often should you clean gutters in the Bay Area?" and edit anything that does not match your experience. Then set `draft: false` and update `dateModified`.
-- [ ] Same for "Signs your gutters are clogged".
-- [ ] Same for "Rainy-season gutter checklist for Bay Area homes".
+- [ ] Read "How often should gutters be cleaned in the Bay Area?" and edit anything that does not match your experience. Then set `draft: false` and update `dateModified`.
+- [ ] Same for "What are the signs of clogged gutters?"
+- [ ] Same for "How do you get your home ready for the rainy season?"
 
 The Guides link in the menu and /guides appear once at least one guide is published.
 
