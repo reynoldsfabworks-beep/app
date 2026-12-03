@@ -197,12 +197,9 @@
     animation: none;
   }
 
-  .rain__streak {
-    display: none;
-  }
-
+  .rain__streak,
   .rain__drop {
-    opacity: 1;
+    display: none;
   }
 
   *,

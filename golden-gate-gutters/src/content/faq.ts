@@ -7,6 +7,7 @@
  */
 import { business, type Business } from "./business";
 import { confirmedCities, formatList } from "@/lib/cities";
+import { isLivePath } from "@/lib/nav";
 
 export const faqLastUpdated = "2026-12-03";
 
@@ -132,7 +133,10 @@ export function getFaqs(b: Business = business): FaqItem[] {
       : null,
   ];
 
-  return items.filter((i): i is FaqItem => i !== null);
+  return items
+    .filter((i): i is FaqItem => i !== null)
+    // Drop links to pages that are hidden right now (e.g. draft guides in production).
+    .map((i) => (i.link && !isLivePath(i.link.href) ? { ...i, link: undefined } : i));
 }
 
 export function faqsFor(page: FaqItem["showOn"][number], b: Business = business) {
