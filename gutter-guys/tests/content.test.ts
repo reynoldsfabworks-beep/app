@@ -14,16 +14,24 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("service area coverage", () => {
   it("every county in config has local copy", () => {
-    for (const c of counties) expect(countyContent[c.slug], c.slug).toBeDefined();
+    for (const c of counties)
+      expect(countyContent[c.slug], c.slug).toBeDefined();
   });
 
   it("every city in config has local copy", () => {
-    for (const c of allCities()) expect(cityContent[c.slug], c.slug).toBeDefined();
+    for (const c of allCities())
+      expect(cityContent[c.slug], c.slug).toBeDefined();
   });
 
   it("there is no copy for counties or cities that are not listed", () => {
-    expect(Object.keys(countyContent).sort()).toEqual(counties.map((c) => c.slug).sort());
-    expect(Object.keys(cityContent).sort()).toEqual(allCities().map((c) => c.slug).sort());
+    expect(Object.keys(countyContent).sort()).toEqual(
+      counties.map((c) => c.slug).sort(),
+    );
+    expect(Object.keys(cityContent).sort()).toEqual(
+      allCities()
+        .map((c) => c.slug)
+        .sort(),
+    );
   });
 
   it("city slugs are unique and nearby links point at listed cities", () => {
@@ -42,9 +50,15 @@ describe("service area coverage", () => {
 
 describe("answer-first openers are 40-60 words", () => {
   const answers: [string, string][] = [
-    ...Object.entries(countyContent).map(([k, v]) => [`county ${k}`, v.answer] as [string, string]),
-    ...Object.entries(cityContent).map(([k, v]) => [`city ${k}`, v.answer] as [string, string]),
-    ...Object.entries(serviceContent).map(([k, v]) => [`service ${k}`, v.answer] as [string, string]),
+    ...Object.entries(countyContent).map(
+      ([k, v]) => [`county ${k}`, v.answer] as [string, string],
+    ),
+    ...Object.entries(cityContent).map(
+      ([k, v]) => [`city ${k}`, v.answer] as [string, string],
+    ),
+    ...Object.entries(serviceContent).map(
+      ([k, v]) => [`service ${k}`, v.answer] as [string, string],
+    ),
     ...guides.map((g) => [`guide ${g.slug}`, g.answer] as [string, string]),
     ...Object.entries(pages)
       .filter(([k]) => k !== "quoteSent")
@@ -58,7 +72,10 @@ describe("answer-first openers are 40-60 words", () => {
 
 describe("meta descriptions", () => {
   it("county and city descriptions leave room for the phone number", () => {
-    for (const v of [...Object.values(countyContent), ...Object.values(cityContent)]) {
+    for (const v of [
+      ...Object.values(countyContent),
+      ...Object.values(cityContent),
+    ]) {
       expect(v.description.length, v.description).toBeLessThanOrEqual(135);
     }
   });
@@ -101,39 +118,70 @@ describe("local and service copy is unique, not a template", () => {
       for (const t of texts) {
         for (const s of sentencesOf(t)) {
           const prev = seen.get(s);
-          if (prev && prev !== source) dupes.push(`"${s}" in ${prev} and ${source}`);
+          if (prev && prev !== source)
+            dupes.push(`"${s}" in ${prev} and ${source}`);
           seen.set(s, source);
         }
       }
     };
     for (const [k, v] of Object.entries(countyContent)) {
-      add(`county:${k}`, [v.answer, ...v.storms, v.treesIntro, ...v.trees, ...v.homes, ...v.issues, v.timing]);
+      add(`county:${k}`, [
+        v.answer,
+        ...v.storms,
+        v.treesIntro,
+        ...v.trees,
+        ...v.homes,
+        ...v.issues,
+        v.timing,
+      ]);
     }
     for (const [k, v] of Object.entries(cityContent)) {
-      add(`city:${k}`, [v.answer, ...v.local, ...v.issues, v.costNote, v.timing]);
+      add(`city:${k}`, [
+        v.answer,
+        ...v.local,
+        ...v.issues,
+        v.costNote,
+        v.timing,
+      ]);
     }
     for (const [k, v] of Object.entries(serviceContent)) {
-      add(`service:${k}`, [v.answer, ...v.sections.flatMap((s) => s.blocks.flatMap((b) => ("text" in b ? [b.text] : [])))]);
+      add(`service:${k}`, [
+        v.answer,
+        ...v.sections.flatMap((s) =>
+          s.blocks.flatMap((b) => ("text" in b ? [b.text] : [])),
+        ),
+      ]);
     }
     for (const g of guides) {
-      add(`guide:${g.slug}`, [g.answer, ...g.sections.flatMap((s) => s.blocks.flatMap((b) => ("text" in b ? [b.text] : [])))]);
+      add(`guide:${g.slug}`, [
+        g.answer,
+        ...g.sections.flatMap((s) =>
+          s.blocks.flatMap((b) => ("text" in b ? [b.text] : [])),
+        ),
+      ]);
     }
     expect(dupes).toEqual([]);
   });
 
   it("every county and city answer names its place", () => {
-    for (const c of counties) expect(countyContent[c.slug].answer).toContain(c.name.replace(/ County$/, ""));
-    for (const c of allCities()) expect(cityContent[c.slug].answer).toContain(c.name);
+    for (const c of counties)
+      expect(countyContent[c.slug].answer).toContain(
+        c.name.replace(/ County$/, ""),
+      );
+    for (const c of allCities())
+      expect(cityContent[c.slug].answer).toContain(c.name);
   });
 });
 
 describe("services", () => {
   it("every service in config has page copy", () => {
-    for (const s of services) expect(serviceContent[s.slug], s.slug).toBeDefined();
+    for (const s of services)
+      expect(serviceContent[s.slug], s.slug).toBeDefined();
   });
 
   it("each service has three steps", () => {
-    for (const v of Object.values(serviceContent)) expect(v.steps).toHaveLength(3);
+    for (const v of Object.values(serviceContent))
+      expect(v.steps).toHaveLength(3);
   });
 });
 
@@ -145,7 +193,8 @@ describe("guides", () => {
       expect(g.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(g.dateModified >= g.datePublished).toBe(true);
       for (const r of g.related) expect(slugs).toContain(r);
-      for (const s of g.services) expect(services.map((x) => x.slug)).toContain(s);
+      for (const s of g.services)
+        expect(services.map((x) => x.slug)).toContain(s);
     }
   });
 });
@@ -154,9 +203,14 @@ describe("guides", () => {
 
 function files(dir: string, exts: RegExp): string[] {
   return readdirSync(dir).flatMap((name) => {
-    if (name === "node_modules" || name === ".next" || name.startsWith(".")) return [];
+    if (name === "node_modules" || name === ".next" || name.startsWith("."))
+      return [];
     const p = join(dir, name);
-    return statSync(p).isDirectory() ? files(p, exts) : exts.test(name) ? [p] : [];
+    return statSync(p).isDirectory()
+      ? files(p, exts)
+      : exts.test(name)
+        ? [p]
+        : [];
   });
 }
 
@@ -169,11 +223,19 @@ const sourceFiles = [
 
 describe("rebrand", () => {
   it("no trace of the previous name, bridge imagery or orange", () => {
-    const banned = [/golden\s*gate/i, /\bbridge\b/i, /\borange\b/i, /#cf3f13/i, /#f26a3b/i, /#b0340f/i];
+    const banned = [
+      /golden\s*gate/i,
+      /\bbridge\b/i,
+      /\borange\b/i,
+      /#cf3f13/i,
+      /#f26a3b/i,
+      /#b0340f/i,
+    ];
     const hits: string[] = [];
     for (const f of sourceFiles) {
       const src = readFileSync(f, "utf8");
-      for (const re of banned) if (re.test(src)) hits.push(`${f.replace(root, "")}: ${re}`);
+      for (const re of banned)
+        if (re.test(src)) hits.push(`${f.replace(root, "")}: ${re}`);
     }
     expect(hits).toEqual([]);
   });
@@ -201,10 +263,26 @@ describe("no invented claims in copy", () => {
     /\$\d/,
   ];
   const copyFiles = files(join(root, "src/content"), /\.ts$/);
+  // The terms of use say that nothing on the site is a guarantee or warranty.
+  const allowed: Record<string, string[]> = {
+    "/src/content/legal.ts": [String(/\bguarantee/i), String(/\bwarranty\b/i)],
+  };
 
   it.each(copyFiles.map((f) => [f.replace(root, "")]))("%s", (rel) => {
     const src = readFileSync(join(root, rel), "utf8");
-    const hits = banned.filter((re) => re.test(src)).map(String);
+    const hits = banned
+      .filter((re) => re.test(src))
+      .map(String)
+      .filter((re) => !(allowed[rel] ?? []).includes(re));
     expect(hits).toEqual([]);
+  });
+
+  it("the terms only mention guarantees to say there are none", () => {
+    const src = readFileSync(join(root, "src/content/legal.ts"), "utf8");
+    const sentences = src
+      .split(/(?<=[.!?])\s+/)
+      .filter((s) => /\bguarantee|\bwarranty\b/i.test(s));
+    for (const s of sentences)
+      expect(s).toMatch(/\b(nothing|only if it is written|not)\b/i);
   });
 });

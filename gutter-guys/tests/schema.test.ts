@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { business, type Business } from "@config/business";
 import { counties } from "@config/areas";
-import { enabledServices } from "@config/services";
+import { enabledServices, handyman } from "@config/services";
 import { allCities } from "@/lib/areas";
-import { areaServed, businessSchema, sameAs, serializeJsonLd, siteGraph } from "@/lib/schema";
+import {
+  areaServed,
+  businessSchema,
+  sameAs,
+  serializeJsonLd,
+  siteGraph,
+} from "@/lib/schema";
 
 describe("business structured data", () => {
   const node = businessSchema();
@@ -11,7 +17,9 @@ describe("business structured data", () => {
   it("pairs the brand with its city and service", () => {
     expect(node.name).toBe("Gutter Guys");
     expect(node.alternateName).toBe(`Gutter Guys ${business.baseCity}`);
-    expect(String(node.description)).toContain(`Gutter Guys, ${business.baseCity} gutter cleaning`);
+    expect(String(node.description)).toContain(
+      `Gutter Guys, ${business.baseCity} gutter cleaning`,
+    );
   });
 
   it("uses the configured phone and no street address", () => {
@@ -28,9 +36,14 @@ describe("business structured data", () => {
     expect(names).toContain("San Francisco, CA");
   });
 
-  it("offers only enabled services", () => {
-    const catalog = node.hasOfferCatalog as { itemListElement: { itemOffered: { name: string } }[] };
-    expect(catalog.itemListElement.map((o) => o.itemOffered.name)).toEqual(enabledServices.map((s) => s.name));
+  it("offers only enabled services, plus handyman work when it is on", () => {
+    const catalog = node.hasOfferCatalog as {
+      itemListElement: { itemOffered: { name: string } }[];
+    };
+    expect(catalog.itemListElement.map((o) => o.itemOffered.name)).toEqual([
+      ...enabledServices.map((s) => s.name),
+      ...(handyman.enabled ? [handyman.name] : []),
+    ]);
   });
 
   it("leaves out facts that are not filled in", () => {
@@ -40,11 +53,26 @@ describe("business structured data", () => {
       email: undefined,
       hours: undefined,
       reviews: [],
-      profiles: { googleBusinessProfile: "", yelp: "", facebook: "", instagram: "", nextdoor: "", angi: "" },
+      profiles: {
+        googleBusinessProfile: "",
+        yelp: "",
+        facebook: "",
+        instagram: "",
+        nextdoor: "",
+        angi: "",
+      },
       pricing: { ...business.pricing, published: false },
     };
     const n = businessSchema(empty);
-    for (const key of ["legalName", "email", "openingHoursSpecification", "aggregateRating", "review", "sameAs", "priceRange"]) {
+    for (const key of [
+      "legalName",
+      "email",
+      "openingHoursSpecification",
+      "aggregateRating",
+      "review",
+      "sameAs",
+      "priceRange",
+    ]) {
       expect(n[key], key).toBeUndefined();
     }
   });
@@ -55,7 +83,10 @@ describe("business structured data", () => {
       legalName: "Example LLC",
       hours: [{ days: ["Monday"], opens: "07:00", closes: "18:00" }],
       reviews: [{ author: "A", rating: 5, body: "Great", date: "2026-01-01" }],
-      profiles: { ...business.profiles, yelp: "https://www.yelp.com/biz/example" },
+      profiles: {
+        ...business.profiles,
+        yelp: "https://www.yelp.com/biz/example",
+      },
       pricing: { ...business.pricing, published: true },
     };
     const n = businessSchema(filled);
@@ -68,7 +99,10 @@ describe("business structured data", () => {
 
   it("site graph holds WebSite and the business", () => {
     const graph = siteGraph()["@graph"] as { "@type": string }[];
-    expect(graph.map((g) => g["@type"])).toEqual(["WebSite", "HomeAndConstructionBusiness"]);
+    expect(graph.map((g) => g["@type"])).toEqual([
+      "WebSite",
+      "HomeAndConstructionBusiness",
+    ]);
   });
 
   it("escapes < so JSON-LD cannot close its script tag", () => {

@@ -5,7 +5,7 @@ import { business } from "@config/business";
 import { brandLine } from "@/content/pages";
 import { colors, markSvg, svgDataUri } from "@/lib/brand";
 
-export const alt = `${brandLine}: gutter cleaning and gutter care in the ${business.region}. Call ${business.phone.display}.`;
+export const alt = `${brandLine}: gutter cleaning and home care needs in the ${business.region}. Call ${business.phone.display}.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -40,8 +40,8 @@ export default async function OpengraphImage() {
                 GUYS
               </div>
             </div>
-            <div style={{ display: "flex", marginTop: 30, fontFamily: "Barlow", fontSize: 28, letterSpacing: 7, color: colors.steelLight }}>
-              GUTTER CLEANING &amp; CARE
+            <div style={{ display: "flex", marginTop: 30, fontFamily: "Barlow", fontSize: 26, letterSpacing: 4, color: colors.steelLight }}>
+              {business.tagline.toUpperCase()}
             </div>
           </div>
         </div>

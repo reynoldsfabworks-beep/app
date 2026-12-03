@@ -27,6 +27,9 @@ export function indexableRoutes(): IndexableRoute[] {
     { path: pages.contact.path, label: "Contact", lastModified: contentDates.contact },
     { path: pages.quote.path, label: "Request a quote", lastModified: contentDates.quote },
     { path: pages.privacy.path, label: "Privacy policy", lastModified: contentDates.privacy },
+    { path: pages.terms.path, label: "Terms of use", lastModified: contentDates.terms },
+    { path: pages.cookies.path, label: "Cookie policy", lastModified: contentDates.cookies },
+    { path: pages.accessibility.path, label: "Accessibility statement", lastModified: contentDates.accessibility },
   ];
 }
 

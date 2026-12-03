@@ -4,6 +4,8 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { Section } from "@/components/layout/Section";
 import { CallLink } from "@/components/ui/CallLink";
+import { GoogleLinks } from "@/components/business/GoogleLinks";
+import { LicenseNotice } from "@/components/business/LicenseNotice";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { ClockIcon, MapIcon, PhoneIcon } from "@/components/ui/icons";
 import { brandLine, pages } from "@/content/pages";
@@ -26,6 +28,12 @@ export default function ContactPage() {
         <div className="grid gap-6 md:grid-cols-2">
           <address className="grid gap-5 rounded-card bg-off-white p-6 not-italic">
             <p className="font-display text-xl">{brandLine}</p>
+            {business.legalName ? (
+              <p>
+                <span className="block font-semibold">Business name</span>
+                {business.legalName}, doing business as {business.name}
+              </p>
+            ) : null}
             <p className="flex items-start gap-3">
               <PhoneIcon className="mt-1 size-5 shrink-0" />
               <span>
@@ -60,14 +68,16 @@ export default function ContactPage() {
                 <Link href="/service-areas" className="underline">
                   nearby counties
                 </Link>
-                .
+                . There is no office or shop to visit.
               </span>
             </p>
+            <LicenseNotice />
+            <GoogleLinks />
           </address>
           <div className="rounded-card bg-navy p-6 text-white surface-dark">
             <h3 className="text-2xl">Prefer to write?</h3>
             <p className="mt-3 text-steel-light">
-              Send the quote form with your city, the service you need and a few photos. We will get back to you with a price.
+              Send the quote form with your city, the job you need done and a few photos if you have them. We will reply with a price.
             </p>
             <div className="mt-6">
               <QuoteButton tone="dark">Open the quote form</QuoteButton>

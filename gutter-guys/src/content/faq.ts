@@ -4,9 +4,14 @@
  * question is left out entirely when the fact is not set.
  */
 import { business } from "@config/business";
-import { enabledServices } from "@config/services";
+import { enabledServices, handyman } from "@config/services";
 import { counties } from "@config/areas";
-import { formatList, formatMoney, pricesVisible, startingPrice } from "@/lib/format";
+import {
+  formatList,
+  formatMoney,
+  pricesVisible,
+  startingPrice,
+} from "@/lib/format";
 import { formatHours } from "@/lib/hours";
 
 export type FaqItem = {
@@ -27,7 +32,7 @@ export function getFaqs(): FaqItem[] {
     costFaq(),
     {
       id: "areas",
-      question: "Where does Gutter Guys work?",
+      question: `Where does ${business.name} work?`,
       answer: [
         `${business.name} is based in ${business.baseCity} and works across the San Francisco Bay Area: ${formatList(
           counties.filter((c) => c.tier === "core").map((c) => c.name),
@@ -39,8 +44,15 @@ export function getFaqs(): FaqItem[] {
     },
     {
       id: "services",
-      question: "What services does Gutter Guys offer?",
-      answer: [`${formatList(enabledServices.map((s) => s.name))}, for homes across the Bay Area.`],
+      question: `What services does ${business.name} offer?`,
+      answer: [
+        `${formatList(enabledServices.map((s) => s.name))}, for homes across the Bay Area.`,
+        ...(handyman.enabled
+          ? [
+              `We also take on small handyman jobs and other home care needs. Describe the job when you call or in the quote form, and we will tell you if it is something we do.`,
+            ]
+          : []),
+      ],
     },
     {
       id: "best-time",
@@ -106,7 +118,9 @@ export function getFaqs(): FaqItem[] {
       ? {
           id: "hours",
           question: "What are your hours?",
-          answer: [`${formatHours(business.hours)}. Call ${business.phone.display}.`],
+          answer: [
+            `${formatHours(business.hours)}. Call ${business.phone.display}.`,
+          ],
         }
       : null,
     licenseFaq(),
@@ -116,7 +130,9 @@ export function getFaqs(): FaqItem[] {
 
 export function getFaqsById(ids: string[]): FaqItem[] {
   const all = getFaqs();
-  return ids.map((id) => all.find((f) => f.id === id)).filter((f): f is FaqItem => Boolean(f));
+  return ids
+    .map((id) => all.find((f) => f.id === id))
+    .filter((f): f is FaqItem => Boolean(f));
 }
 
 function enabled(slug: string): boolean {
@@ -139,16 +155,24 @@ function costFaq(): FaqItem {
   return {
     id: "cost",
     question: "How much does gutter cleaning cost?",
-    answer: [`${base} Call ${business.phone.display} or request a quote, and we will give you a price before any work starts.`],
+    answer: [
+      `${base} Call ${business.phone.display} or request a quote, and we will give you a price before any work starts.`,
+    ],
   };
 }
 
 function licenseFaq(): FaqItem | null {
   const parts: string[] = [];
   if (business.license) {
-    parts.push(`${business.name} holds ${business.license.label} number ${business.license.number}.`);
+    parts.push(
+      `${business.name} holds ${business.license.label} number ${business.license.number}.`,
+    );
   }
   if (business.insurance) parts.push(`${business.insurance}.`);
   if (parts.length === 0) return null;
-  return { id: "license", question: "What license and insurance do you carry?", answer: parts };
+  return {
+    id: "license",
+    question: "What license and insurance do you carry?",
+    answer: parts,
+  };
 }

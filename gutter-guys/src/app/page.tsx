@@ -32,7 +32,7 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20 lg:grid-cols-[1.35fr_1fr]">
           <div>
             <p className="text-sm font-semibold tracking-[0.14em] text-steel-light uppercase">
-              Gutter cleaning &amp; care · {business.region}
+              {business.tagline} · {business.region}
             </p>
             <h1 id="hero-heading" className="mt-4 text-[2.6rem] leading-[1.02] sm:text-6xl">
               <span className="text-sky">{business.name},</span> {business.baseCity} gutter cleaning
@@ -58,7 +58,7 @@ export default function HomePage() {
         intro="Everything your gutters need to carry winter rain off the roof and away from the house."
         tone="off-white"
       >
-        <ServicesGrid />
+        <ServicesGrid withHandyman />
       </Section>
 
       <Section id="how" heading={homeCopy.howHeading} intro="Three steps, no runaround.">

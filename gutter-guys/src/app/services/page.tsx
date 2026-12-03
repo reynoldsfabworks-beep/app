@@ -3,6 +3,8 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Section } from "@/components/layout/Section";
 import { ServicesGrid } from "@/components/home/ServicesGrid";
 import { HowItWorks } from "@/components/home/HowItWorks";
+import { HandymanSection } from "@/components/home/HandymanSection";
+import { handyman } from "@config/services";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { howItWorks, pages } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo";
@@ -21,7 +23,12 @@ export default function ServicesPage() {
       <Section id="list" heading="Which gutter service do you need?" tone="off-white">
         <ServicesGrid />
       </Section>
-      <Section id="how" heading="How does booking work?">
+      {handyman.enabled ? (
+        <Section id={handyman.slug} heading="Handyman work and other home care needs">
+          <HandymanSection />
+        </Section>
+      ) : null}
+      <Section id="how" heading="How does booking work?" tone={handyman.enabled ? "off-white" : "white"}>
         <HowItWorks steps={howItWorks} />
       </Section>
       <CtaBand location="services-cta" />

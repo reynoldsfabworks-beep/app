@@ -11,8 +11,11 @@ const token = (name: string) => {
 };
 
 function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = [1, 3, 5].map(
+    (i) => parseInt(hex.slice(i, i + 2), 16) / 255,
+  );
+  const lin = (c: number) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
@@ -47,7 +50,9 @@ describe("color contrast (WCAG AA)", () => {
 
   it("steel on off-white fails AA, which is why muted exists", () => {
     expect(contrast(token("steel"), token("off-white"))).toBeLessThan(4.5);
-    expect(contrast(token("muted"), token("off-white"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("muted"), token("off-white"))).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
 
   it("sky on white fails AA, so sky text is only used on navy", () => {
@@ -59,7 +64,11 @@ describe("color contrast (WCAG AA)", () => {
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
-    return statSync(p).isDirectory() ? sourceFiles(p) : p.endsWith(".tsx") ? [p] : [];
+    return statSync(p).isDirectory()
+      ? sourceFiles(p)
+      : p.endsWith(".tsx")
+        ? [p]
+        : [];
   });
 }
 
@@ -84,6 +93,8 @@ describe("brand assets stay in sync", () => {
 
   it("the favicon is the GG mark", async () => {
     const { markSvg } = await import("@/lib/brand");
-    expect(readFileSync(join(process.cwd(), "src/app/icon.svg"), "utf8").trim()).toBe(markSvg());
+    expect(
+      readFileSync(join(process.cwd(), "src/app/icon.svg"), "utf8").trim(),
+    ).toBe(markSvg());
   });
 });

@@ -4,8 +4,14 @@ import { estimate } from "@/lib/estimate";
 import { inputFromParams, summarizeInput } from "@/lib/estimateParams";
 import { formatHours } from "@/lib/hours";
 import { formatList, pricesVisible } from "@/lib/format";
-import { checkPhotos, fieldsFromFormData, isSpam, quoteSchema } from "@/lib/quoteSchema";
+import {
+  checkPhotos,
+  fieldsFromFormData,
+  isSpam,
+  quoteSchema,
+} from "@/lib/quoteSchema";
 import { createRateLimiter } from "@/lib/rateLimit";
+import { formatQuoteEmail } from "@/lib/email";
 import { seasonForMonth } from "@/content/checklist";
 import { getFaqs } from "@/content/faq";
 
@@ -15,20 +21,37 @@ const pricing: Pricing = {
   perFoot: { 1: [1, 2], 2: [2, 3], 3: [3, 4] },
   homeSizes: [{ id: "m", label: "Medium", feet: [100, 200] }],
   addOns: {
-    "downspout-flushing": { label: "Downspout flushing", unit: "downspout", price: [10, 20], defaultQty: 4 },
-    "roof-edge-debris-removal": { label: "Roof edge", unit: "home", price: [50, 100] },
+    "downspout-flushing": {
+      label: "Downspout flushing",
+      unit: "downspout",
+      price: [10, 20],
+      defaultQty: 4,
+    },
+    "roof-edge-debris-removal": {
+      label: "Roof edge",
+      unit: "home",
+      price: [50, 100],
+    },
   },
   quotedOnSite: [],
 };
 
 describe("estimate", () => {
   it("multiplies feet by the per-foot rate for the stories", () => {
-    const r = estimate(pricing, { stories: 2, size: { kind: "home", id: "m" }, addOns: {} });
+    const r = estimate(pricing, {
+      stories: 2,
+      size: { kind: "home", id: "m" },
+      addOns: {},
+    });
     expect(r?.total).toEqual([200, 600]);
   });
 
   it("applies the minimum job price", () => {
-    const r = estimate(pricing, { stories: 1, size: { kind: "feet", feet: 50 }, addOns: {} });
+    const r = estimate(pricing, {
+      stories: 1,
+      size: { kind: "feet", feet: 50 },
+      addOns: {},
+    });
     expect(r?.total).toEqual([150, 150]);
     expect(r?.minimumApplied).toBe(true);
   });
@@ -45,31 +68,59 @@ describe("estimate", () => {
   });
 
   it("rejects bad input", () => {
-    expect(estimate(pricing, { stories: 1, size: { kind: "feet", feet: 5 }, addOns: {} })).toBeNull();
-    expect(estimate(pricing, { stories: 1, size: { kind: "home", id: "nope" }, addOns: {} })).toBeNull();
+    expect(
+      estimate(pricing, {
+        stories: 1,
+        size: { kind: "feet", feet: 5 },
+        addOns: {},
+      }),
+    ).toBeNull();
+    expect(
+      estimate(pricing, {
+        stories: 1,
+        size: { kind: "home", id: "nope" },
+        addOns: {},
+      }),
+    ).toBeNull();
   });
 
   it("works with the real config", () => {
     for (const h of business.pricing.homeSizes) {
       for (const s of [1, 2, 3] as const) {
-        const r = estimate(business.pricing, { stories: s, size: { kind: "home", id: h.id }, addOns: {} });
+        const r = estimate(business.pricing, {
+          stories: s,
+          size: { kind: "home", id: h.id },
+          addOns: {},
+        });
         expect(r && r.total[0] <= r.total[1]).toBe(true);
       }
     }
   });
 
   it("reads the estimator's query string and summarizes it for the quote form", () => {
-    const params = new URLSearchParams("stories=2&size=m&addon-downspout-flushing=on&qty-downspout-flushing=6");
+    const params = new URLSearchParams(
+      "stories=2&size=m&addon-downspout-flushing=on&qty-downspout-flushing=6",
+    );
     const input = inputFromParams(pricing, params);
-    expect(input).toEqual({ stories: 2, size: { kind: "home", id: "m" }, addOns: { "downspout-flushing": 6 } });
-    expect(summarizeInput(pricing, input!)).toBe("2 stories, Medium, downspout flushing (6)");
-    expect(inputFromParams(pricing, new URLSearchParams("stories=9&size=m"))).toBeNull();
+    expect(input).toEqual({
+      stories: 2,
+      size: { kind: "home", id: "m" },
+      addOns: { "downspout-flushing": 6 },
+    });
+    expect(summarizeInput(pricing, input!)).toBe(
+      "2 stories, Medium, downspout flushing (6)",
+    );
+    expect(
+      inputFromParams(pricing, new URLSearchParams("stories=9&size=m")),
+    ).toBeNull();
   });
 });
 
 describe("prices on the live site", () => {
   it("are hidden in production until published", () => {
-    expect(pricesVisible({ VERCEL_ENV: "production" })).toBe(business.pricing.published);
+    expect(pricesVisible({ VERCEL_ENV: "production" })).toBe(
+      business.pricing.published,
+    );
     expect(pricesVisible({ VERCEL_ENV: "preview" })).toBe(true);
   });
 });
@@ -80,6 +131,7 @@ describe("quote form validation", () => {
     phone: "(510) 555-0100",
     email: "",
     location: "Fremont",
+    consent: "yes",
     service: "gutter-cleaning",
     message: "",
     company: "",
@@ -92,7 +144,50 @@ describe("quote form validation", () => {
   });
 
   it("accepts an email-only request", () => {
-    expect(quoteSchema.safeParse({ ...valid, phone: "", email: "pat@example.com" }).success).toBe(true);
+    expect(
+      quoteSchema.safeParse({ ...valid, phone: "", email: "pat@example.com" })
+        .success,
+    ).toBe(true);
+  });
+
+  it("records the consent and its time in the email", () => {
+    const parsed = quoteSchema.parse(valid);
+    const { text } = formatQuoteEmail(
+      parsed,
+      0,
+      new Date("2026-12-03T18:00:00Z"),
+    );
+    expect(text).toContain(
+      "Consent:  agreed to be contacted about this request (2026-12-03T18:00:00.000Z)",
+    );
+    expect(text).toContain("Location: Fremont");
+  });
+
+  it("needs the contact consent box ticked", () => {
+    expect(quoteSchema.safeParse({ ...valid, consent: "" }).success).toBe(
+      false,
+    );
+    expect(quoteSchema.safeParse({ ...valid, consent: "on" }).success).toBe(
+      false,
+    );
+  });
+
+  it("accepts handyman requests", () => {
+    expect(
+      quoteSchema.safeParse({ ...valid, service: "handyman" }).success,
+    ).toBe(true);
+  });
+
+  it("reports a missing phone and email along with other problems", () => {
+    const r = quoteSchema.safeParse({
+      ...valid,
+      phone: "",
+      name: "",
+      consent: "",
+    });
+    expect(r.success).toBe(false);
+    const paths = r.error!.issues.map((i) => i.path[0]);
+    expect(paths).toEqual(expect.arrayContaining(["name", "consent", "phone"]));
   });
 
   it("needs a phone or an email", () => {
@@ -101,9 +196,15 @@ describe("quote form validation", () => {
   });
 
   it("rejects bad phone numbers, bad emails, unknown services and missing names", () => {
-    expect(quoteSchema.safeParse({ ...valid, phone: "123" }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...valid, email: "nope" }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...valid, service: "roofing" }).success).toBe(false);
+    expect(quoteSchema.safeParse({ ...valid, phone: "123" }).success).toBe(
+      false,
+    );
+    expect(quoteSchema.safeParse({ ...valid, email: "nope" }).success).toBe(
+      false,
+    );
+    expect(
+      quoteSchema.safeParse({ ...valid, service: "roofing" }).success,
+    ).toBe(false);
     expect(quoteSchema.safeParse({ ...valid, name: " " }).success).toBe(false);
   });
 
@@ -117,7 +218,8 @@ describe("quote form validation", () => {
   });
 
   it("limits photo count, type and size", () => {
-    const img = (bytes: number, type = "image/jpeg") => new File([new Uint8Array(bytes)], "p.jpg", { type });
+    const img = (bytes: number, type = "image/jpeg") =>
+      new File([new Uint8Array(bytes)], "p.jpg", { type });
     expect(checkPhotos([img(1000)]).ok).toBe(true);
     expect(checkPhotos([img(10), img(10), img(10), img(10)]).ok).toBe(false);
     expect(checkPhotos([img(10, "application/pdf")]).ok).toBe(false);
@@ -141,9 +243,22 @@ describe("rate limiter", () => {
 describe("helpers", () => {
   it("formats lists and hours", () => {
     expect(formatList(["a", "b", "c"])).toBe("a, b and c");
-    expect(formatHours([{ days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "07:00", closes: "18:00" }])).toBe(
-      "Monday to Saturday, 7 AM to 6 PM",
-    );
+    expect(
+      formatHours([
+        {
+          days: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+          ],
+          opens: "07:00",
+          closes: "18:00",
+        },
+      ]),
+    ).toBe("Monday to Saturday, 7 AM to 6 PM");
   });
 
   it("maps months to checklist seasons", () => {
@@ -155,7 +270,9 @@ describe("helpers", () => {
 
   it("only includes license and hours FAQs when those facts exist", () => {
     const ids = getFaqs().map((f) => f.id);
-    expect(ids.includes("license")).toBe(Boolean(business.license || business.insurance));
+    expect(ids.includes("license")).toBe(
+      Boolean(business.license || business.insurance),
+    );
     expect(ids.includes("hours")).toBe(Boolean(business.hours?.length));
   });
 });

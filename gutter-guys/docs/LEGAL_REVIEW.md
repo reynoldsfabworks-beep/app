@@ -1,0 +1,264 @@
+# Legal and risk review
+
+**This is not legal advice.** It is a checklist of the legal questions a
+small California home-service business usually runs into, written while
+building this site. Laws and dollar limits change. Before you launch, have a
+California business lawyer read this list, the privacy policy, the terms of
+use and the cookie policy (`src/content/legal.ts`). Many lawyers and local
+Small Business Development Centers (SBDCs) offer a low-cost first meeting.
+
+Each item says what the risk is, what the site already does about it, and
+what you need to do.
+
+---
+
+## 1. Contractor license (most important)
+
+**The risk.** In California, anyone who advertises or does construction or
+repair work on a home needs a license from the Contractors State License
+Board (CSLB), unless the job is "minor work". As of 2025 the minor-work limit
+is **under $1,000 per job, counting labor and materials**, and only for work
+that needs no building permit (Business and Professions Code 7048, as changed
+by AB 2622). Splitting one job into smaller bills to stay under the limit is
+not allowed. Working without a license when one is needed is a crime, and an
+unlicensed contractor cannot sue a customer to get paid.
+
+- **Gutter cleaning, downspout flushing and roof-edge debris removal** are
+  maintenance and generally do not need a license.
+- **Gutter repair, gutter guard installation and most handyman work** are
+  repair or improvement work. Jobs of $1,000 or more, or any job that needs a
+  permit (most electrical, plumbing and structural work), need a license.
+
+**Advertising rules.**
+
+- **If you hold a license:** every ad, including this website, must show
+  your license number (B&P Code 7030.5). Fill in `license` in
+  `config/business.ts`; the number then shows in the footer, on the contact
+  page, in the trust strip, in an FAQ answer and in the structured data.
+- **If you do not hold a license:** you may still advertise minor work, but
+  the ad must say you are not licensed (B&P Code 7027.2). Set
+  `notLicensedDisclosure: true` in `config/business.ts`, and the site shows
+  "Gutter Guys is not licensed by the California Contractors State License
+  Board." in the footer and on the contact page. Then only take repair,
+  guard and handyman jobs under $1,000 that need no permit.
+
+Right now **neither is set**, so the site shows neither statement. Pick one
+before launch.
+
+**Also, for licensed work:** home improvement jobs over $500 need a written
+contract with specific notices (B&P Code 7159), and contracts signed in the
+customer's home usually carry a three-day right to cancel.
+
+## 2. The words "home care"
+
+**The risk.** In California, "home care" usually means non-medical in-home
+care for seniors and people with disabilities (bathing, meals, companionship).
+That is a licensed industry, regulated by the Department of Social Services
+under the Home Care Services Consumer Protection Act. Gutter and handyman
+work is not that, so the site is very unlikely to break that law. But:
+
+- Some visitors and search engines may think you offer senior care.
+- Google may show the site for "home care near me" searches, which brings
+  the wrong visitors, and may make a Google Business Profile category choice
+  confusing.
+
+**What the site does.** It always pairs the phrase with gutters or repairs
+("gutter cleaning and other home care needs", "small repairs and odd jobs").
+
+**Your call.** "Home maintenance", "home upkeep" or "home repair" say the
+same thing without the overlap. It is a one-line change to `tagline` in
+`config/business.ts` plus a few sentences in `src/content/pages.ts`.
+
+## 3. Business name
+
+- **Fictitious business name (DBA).** If you trade as "Gutter Guys" and that
+  is not your legal name or your registered LLC/corporation name, California
+  requires a Fictitious Business Name statement with the county clerk
+  (Alameda County, if Newark is your base) within 40 days of starting, and a
+  newspaper notice (B&P Code 17910 and following).
+- **Trademark.** "Gutter Guys" is used by many gutter companies across the
+  country, and some may hold a registered trademark. Search the USPTO
+  trademark database (tmsearch.uspto.gov) and the California Secretary of
+  State trademark records **before** paying for signs, vehicle wraps or a
+  domain. A descriptive name is also hard to protect for yourself. Adding the
+  place ("Gutter Guys Newark", or "Bay Area Gutter Guys") helps both search
+  and distinctiveness.
+- **City business licenses.** Newark, and most Bay Area cities you work in,
+  require a city business license or business tax registration. Some
+  (Oakland, San Francisco, San Jose) require it even for out-of-town
+  businesses doing jobs there.
+
+## 4. Privacy (CalOPPA, CCPA, GPC)
+
+- **CalOPPA** (B&P Code 22575 and following) requires a privacy policy on
+  any website that collects personal information from Californians, with set
+  contents, including how the site responds to Do Not Track. **Done:** the
+  privacy policy at `/privacy` covers every required item and is linked from
+  every page.
+- **CCPA/CPRA** applies to businesses with over $25 million a year in
+  revenue (adjusted for inflation), or that buy, sell or share data on
+  100,000 or more people, or earn half their revenue from selling data. A
+  gutter business almost certainly does not qualify. The site still honors
+  Global Privacy Control and Do Not Track, and offers the same access and
+  deletion requests, because it costs nothing and builds trust.
+- **Data kept to a minimum. Done:** the quote form asks for a city or ZIP
+  code, not a street address. It needs a phone number or an email, not both.
+  Photos are re-saved in the browser to remove hidden GPS location data.
+  Nothing is stored in a database: the request goes to your inbox by email.
+- **Your part:**
+  - Delete old quote emails that never became jobs. The policy promises
+    within 12 months (`quoteRetentionMonths` in `src/content/legal.ts`).
+    Change that number if you prefer, and keep to it.
+  - If you later add a CRM, booking tool, chat widget, Google Maps embed,
+    ads pixel or Google Analytics, update the privacy policy and cookie
+    policy first. Ad pixels may count as "sharing" under the CCPA and need
+    more notices.
+
+## 5. Cookies and analytics
+
+**Done.** The site sets no cookies. Vercel Web Analytics and Speed Insights
+load only after a visitor clicks "Allow analytics". A browser sending Global
+Privacy Control or Do Not Track is treated as "no". The choice can be changed
+from "Cookie settings" in the footer of every page. Neither tool sets cookies
+or follows visitors to other sites.
+
+California does not strictly require cookie consent for cookieless
+analytics, so this goes beyond what is required. Remember to turn on Web
+Analytics in the Vercel dashboard. Included usage depends on your Vercel
+plan, so check it before turning on anything paid.
+
+## 6. Calls, texts and the quote form (TCPA)
+
+**The risk.** Federal law (the TCPA) and California law restrict marketing
+calls and texts, especially automated ones, without written consent. Fines
+are per message.
+
+**What the site does.** The quote form has a required checkbox: "I agree that
+Gutter Guys may contact me by phone, text or email about this request". The
+email you receive records that consent and the time. The privacy policy says
+details are not used for unrelated marketing.
+
+**Your part:**
+
+- Replying to someone who asked for a quote is fine.
+- Do **not** add form contacts to marketing texts, "spring special"
+  blasts or newsletters without a separate, clear opt-in, and always honor
+  "stop".
+- If you buy a texting or calling tool that sends automated messages, check
+  its consent rules.
+
+## 7. Reviews and claims (FTC rules)
+
+**The risk.** The FTC's rule on fake reviews and testimonials (16 CFR Part
+465, in force since October 2024) bans fake or AI-written reviews, buying
+reviews, paying for positive ones only, posting reviews by family or staff
+without saying so, and hiding negative reviews. Civil penalties run over
+$50,000 per violation. California law also bars contracts that stop
+customers from posting honest reviews (Civil Code 1670.8). Google bans
+offering discounts for reviews and asking only happy customers.
+
+**What the site does.**
+
+- There are no reviews, ratings, testimonials, customer counts, "years of
+  experience", awards, "licensed and insured" badges or guarantees anywhere
+  on the site.
+- The review list in `config/business.ts` is empty. A test fails the build if
+  page copy invents any of these claims.
+- The about page invites "an honest review, good or bad".
+
+**Your part:**
+
+- Only add real reviews, copied word for word from where customers posted
+  them.
+- Ask every customer for a review, not just the happy ones.
+- Never offer anything in return for a review.
+
+**Promises.** I removed lines like "on time", "we leave your place clean" and
+"no surprises", because I could not confirm them. If they are true and you
+want them back, add them to `commitments` in `config/business.ts`.
+"Insured" shows only if you fill in `insurance`, and only say it if you can
+show the certificate.
+
+## 8. Accessibility (ADA and the Unruh Act)
+
+**The risk.** California's Unruh Civil Rights Act allows lawsuits with $4,000
+minimum damages per violation for websites people with disabilities cannot
+use, and small businesses are frequent targets.
+
+**What the site does.** It aims at WCAG 2.2 AA and has been tested:
+
+- An automated axe-core scan of all 70 pages at desktop and phone width found
+  no violations.
+- Forms work by keyboard alone, with a visible focus outline.
+- Errors are listed at the top of the form and the list gets focus.
+- Text contrast meets AA, and a test enforces it.
+- Pages fit without sideways scrolling at 200% and 400% zoom.
+- Links that open a new tab say so to screen readers.
+- The build fails if an image has no `alt` text.
+- There is an accessibility statement at `/accessibility`.
+
+**Your part.** When you add photos in `config/photos.ts`, write a real
+description in each `alt` (for example, "Gutter full of oak leaves on a
+two-story home in Fremont"). Don't embed videos without captions.
+
+## 9. Photos and copyright
+
+**Done.** Every graphic on the site is drawn in code. The fonts (Barlow and
+Rubik) are under the SIL Open Font License, which allows commercial use; the
+license file sits next to them in `src/assets/fonts/OFL.txt`. There are no
+stock photos.
+
+**Your part:**
+
+- Only use photos you took, or ones you have a written license for. Never use
+  pictures from Google Images or other companies' sites.
+- Before posting a photo of a customer's home, get their OK, in a text or
+  email you keep.
+- Leave out faces, house numbers and car plates.
+- The terms of use already tell customers you will ask before publishing
+  their photos.
+
+## 10. Insurance and safety
+
+Not a website item, but the biggest real-world risk for ladder and roof work:
+
+- **General liability insurance** covers damage to a customer's home.
+- **Workers' compensation** is required by California law as soon as you have
+  any employee, even part time (Labor Code 3700).
+- Cal/OSHA fall-protection rules apply to employees working at height.
+
+## 11. Storm drains
+
+Gutter debris and the water from downspout flushing must not be washed into
+the street or storm drains. Bay Area cities fine this under their stormwater
+rules. Bag the debris and point flush water at landscaping.
+
+## 12. Terms of use
+
+The terms at `/terms` are plain and short:
+
+- Website prices and estimates are guides, not offers.
+- A quote request commits no one.
+- The work itself is covered by a separate agreement.
+- California law applies.
+
+There is no arbitration clause or class-action waiver. Those need a
+lawyer's drafting and are often unenforceable against consumers if done
+badly.
+
+**Your part.** Ask your lawyer whether you want a written job agreement or
+estimate template. It's required for licensed jobs over $500.
+
+---
+
+## Checklist
+
+- [ ] Decide: CSLB license number, or `notLicensedDisclosure: true` (section 1)
+- [ ] Decide: keep "home care" or switch to "home maintenance" (section 2)
+- [ ] File a Fictitious Business Name statement, if needed (section 3)
+- [ ] Run a trademark search on "Gutter Guys" (section 3)
+- [ ] Get city business licenses where you work (section 3)
+- [ ] Confirm the 12-month quote retention, and set a reminder to delete (section 4)
+- [ ] Get general liability insurance, and workers' comp if you hire (section 10)
+- [ ] Have a lawyer read `src/content/legal.ts` and this file
+- [ ] Turn on Vercel Web Analytics (section 5)

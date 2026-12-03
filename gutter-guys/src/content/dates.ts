@@ -14,4 +14,7 @@ export const contentDates = {
   quote: "2026-12-03",
   guides: "2026-12-03",
   privacy: "2026-12-03",
+  terms: "2026-12-03",
+  cookies: "2026-12-03",
+  accessibility: "2026-12-03",
 } as const;

@@ -5,7 +5,10 @@
  * TODO(owner): read each "What does it include?" list and the "How it works"
  * steps, and change anything that does not match how you actually work.
  */
+import { business } from "@config/business";
 import { p, ul, table, type ContentSection } from "./types";
+
+const name = business.name;
 
 export type ServiceContent = {
   /** Page H1. */
@@ -63,11 +66,11 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
       {
         title: "Get a clear price",
-        body: "We confirm the price with you before any work starts, so there are no surprises.",
+        body: "We confirm the price with you before any work starts.",
       },
       {
         title: "We clean and check",
-        body: "We clear the gutters, check the downspouts, clean up after ourselves and tell you about anything worth keeping an eye on.",
+        body: "We clear the gutters, remove the debris, check the downspouts and tell you about anything worth keeping an eye on.",
       },
     ],
     sections: [
@@ -95,7 +98,11 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["how-often", "cost", "best-time", "diy"],
-    guides: ["how-often-to-clean-gutters-bay-area", "signs-your-gutters-are-clogged", "gutter-cleaning-cost-bay-area"],
+    guides: [
+      "how-often-to-clean-gutters-bay-area",
+      "signs-your-gutters-are-clogged",
+      "gutter-cleaning-cost-bay-area",
+    ],
     showcase: true,
   },
 
@@ -155,14 +162,16 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["downspout-flushing", "signs", "if-not-cleaned"],
-    guides: ["what-is-downspout-flushing", "what-winter-storms-do-to-clogged-gutters"],
+    guides: [
+      "what-is-downspout-flushing",
+      "what-winter-storms-do-to-clogged-gutters",
+    ],
   },
 
   "gutter-repair": {
     heading: "Gutter repair",
     title: "Gutter Repair in the Bay Area",
-    description:
-      "Gutter repair for sagging gutters, leaky seams, loose hangers and detached downspouts. Send photos for a quote from Gutter Guys.",
+    description: `Gutter repair for sagging gutters, leaky seams, loose hangers and detached downspouts. Send photos for a quote from ${name}.`,
     answer:
       "Gutter repair fixes the problems that stop gutters from doing their job: loose or broken hangers, leaky seams and end caps, sagging runs that hold standing water, and downspouts that have pulled away from the wall. Most of these repairs are smaller, quicker jobs than replacing the whole gutter system.",
     includes: [
@@ -213,7 +222,10 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["photos", "signs", "if-not-cleaned"],
-    guides: ["signs-your-gutters-are-clogged", "what-winter-storms-do-to-clogged-gutters"],
+    guides: [
+      "signs-your-gutters-are-clogged",
+      "what-winter-storms-do-to-clogged-gutters",
+    ],
   },
 
   "gutter-guard-installation": {
@@ -257,10 +269,26 @@ export const serviceContent: Record<string, ServiceContent> = {
             "Common gutter guard types",
             ["Type", "Good for", "Watch out for"],
             [
-              ["Screens", "Large leaves from oaks, maples and sycamores", "Pine needles and seed pods can slip through or lodge in the openings"],
-              ["Micro-mesh", "Fine debris such as pine and redwood needles", "Pollen and fine dirt can coat the mesh and need brushing off"],
-              ["Reverse-curve covers", "Shedding leaves off the roof edge", "Very heavy rain can overshoot the curve, and they are visible from the street"],
-              ["Foam and brush inserts", "Simple, low-cost installs", "They trap fine debris and break down over time"],
+              [
+                "Screens",
+                "Large leaves from oaks, maples and sycamores",
+                "Pine needles and seed pods can slip through or lodge in the openings",
+              ],
+              [
+                "Micro-mesh",
+                "Fine debris such as pine and redwood needles",
+                "Pollen and fine dirt can coat the mesh and need brushing off",
+              ],
+              [
+                "Reverse-curve covers",
+                "Shedding leaves off the roof edge",
+                "Very heavy rain can overshoot the curve, and they are visible from the street",
+              ],
+              [
+                "Foam and brush inserts",
+                "Simple, low-cost installs",
+                "They trap fine debris and break down over time",
+              ],
             ],
           ),
         ],
@@ -299,7 +327,11 @@ export const serviceContent: Record<string, ServiceContent> = {
       "Clearing the lower few feet of roof just above the gutter",
       "Removing small fallen branches",
     ],
-    excludes: ["Pressure washing", "Moss or algae treatment", "Roof repairs or tile replacement"],
+    excludes: [
+      "Pressure washing",
+      "Moss or algae treatment",
+      "Roof repairs or tile replacement",
+    ],
     signs: [
       "Leaves or needles piled in roof valleys or behind the chimney",
       "Gutters refill with debris soon after a cleaning",
@@ -352,6 +384,9 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["if-not-cleaned", "best-time"],
-    guides: ["how-often-to-clean-gutters-bay-area", "what-winter-storms-do-to-clogged-gutters"],
+    guides: [
+      "how-often-to-clean-gutters-bay-area",
+      "what-winter-storms-do-to-clogged-gutters",
+    ],
   },
 };

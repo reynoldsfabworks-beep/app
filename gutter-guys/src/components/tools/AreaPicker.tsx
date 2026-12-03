@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
 
-export type PickerCounty = { slug: string; name: string; cities: { slug: string; name: string }[] };
+export type PickerCounty = {
+  slug: string;
+  name: string;
+  cities: { slug: string; name: string }[];
+};
 
 const subscribe = () => () => {};
 
@@ -13,7 +17,11 @@ const subscribe = () => () => {};
  * crawlers follow.
  */
 export function AreaPicker({ counties }: { counties: PickerCounty[] }) {
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const router = useRouter();
   const id = useId();
   const [county, setCounty] = useState("");
@@ -22,7 +30,9 @@ export function AreaPicker({ counties }: { counties: PickerCounty[] }) {
   if (!mounted) return null;
 
   const selected = counties.find((c) => c.slug === county);
-  const href = selected ? `/service-areas/${selected.slug}${city ? `/${city}` : ""}` : "";
+  const href = selected
+    ? `/service-areas/${selected.slug}${city ? `/${city}` : ""}`
+    : "";
 
   return (
     <form
@@ -64,7 +74,11 @@ export function AreaPicker({ counties }: { counties: PickerCounty[] }) {
           disabled={!selected || selected.cities.length === 0}
           className="mt-2 block min-h-12 w-full rounded-lg border-2 border-white/30 bg-white px-3 text-base text-navy disabled:bg-off-white disabled:text-muted"
         >
-          <option value="">{selected && selected.cities.length === 0 ? "Whole county" : "All of the county"}</option>
+          <option value="">
+            {selected && selected.cities.length === 0
+              ? "Whole county"
+              : "All of the county"}
+          </option>
           {selected?.cities.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.name}
@@ -77,7 +91,7 @@ export function AreaPicker({ counties }: { counties: PickerCounty[] }) {
         disabled={!href}
         className="min-h-12 rounded-lg bg-sky px-6 font-semibold text-navy hover:bg-sky-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Go
+        Show my area
       </button>
     </form>
   );

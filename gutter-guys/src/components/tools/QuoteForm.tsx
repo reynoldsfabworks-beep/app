@@ -13,25 +13,58 @@ import {
   serviceOptions,
 } from "@/lib/quoteSchema";
 
-type Errors = Partial<Record<"name" | "phone" | "email" | "location" | "service" | "message" | "photos", string>>;
+type Errors = Partial<
+  Record<
+    | "name"
+    | "phone"
+    | "email"
+    | "location"
+    | "service"
+    | "message"
+    | "photos"
+    | "consent",
+    string
+  >
+>;
+
+/** The order fields appear in, so the error list reads top to bottom. */
+const fieldOrder: (keyof Errors)[] = [
+  "name",
+  "phone",
+  "email",
+  "location",
+  "service",
+  "message",
+  "photos",
+  "consent",
+];
 type Status = "idle" | "sending" | "sent" | "failed";
 
 const MAX_EDGE = 1600;
 
-/** Shrinks a photo in the browser so uploads stay small and fast. Falls back to the original file. */
+/**
+ * Re-saves a photo in the browser: shrinks it so uploads stay small, and drops
+ * hidden metadata such as GPS location. Falls back to the original file.
+ */
 async function shrinkPhoto(file: File): Promise<File> {
-  if (file.size < 400_000 || typeof createImageBitmap !== "function") return file;
+  if (typeof createImageBitmap !== "function") return file;
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    canvas
+      .getContext("2d")
+      ?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-    if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.82),
+    );
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", {
+      type: "image/jpeg",
+    });
   } catch {
     return file;
   }
@@ -72,7 +105,12 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
 
   const fieldId = (name: string) => `${uid}-${name}`;
   const describedBy = (name: keyof Errors, hint?: boolean) =>
-    [errors[name] ? `${fieldId(name)}-error` : "", hint ? `${fieldId(name)}-hint` : ""].filter(Boolean).join(" ") || undefined;
+    [
+      errors[name] ? `${fieldId(name)}-error` : "",
+      hint ? `${fieldId(name)}-hint` : "",
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -109,19 +147,32 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
     for (const p of shrunk) data.append("photos", p);
 
     try {
-      const res = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; issues?: { path: string; message: string }[] };
+      const res = await fetch(form.action, {
+        method: "POST",
+        body: data,
+        headers: { Accept: "application/json" },
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        issues?: { path: string; message: string }[];
+      };
       if (res.ok && body.ok) {
         trackEvent({
           name: "Quote Submitted",
-          props: { service: String(data.get("service")), photos: shrunk.length, source },
+          props: {
+            service: String(data.get("service")),
+            photos: shrunk.length,
+            source,
+          },
         });
         setStatus("sent");
         return;
       }
       if (res.status === 400 && body.issues) {
         const serverErrors: Errors = {};
-        for (const i of body.issues) serverErrors[i.path as keyof Errors] ??= i.message;
+        for (const i of body.issues)
+          serverErrors[i.path as keyof Errors] ??= i.message;
         setErrors(serverErrors);
         setStatus("idle");
         requestAnimationFrame(() => summaryRef.current?.focus());
@@ -134,20 +185,29 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
       );
       setStatus("failed");
     } catch {
-      setFailMessage("Your request could not be sent. Please check your connection.");
+      setFailMessage(
+        "Your request could not be sent. Please check your connection.",
+      );
       setStatus("failed");
     }
   }
 
   if (status === "sent") {
     return (
-      <div className="rounded-card bg-white p-6 ring-2 ring-navy sm:p-8" role="status">
+      <div
+        className="rounded-card bg-white p-6 ring-2 ring-navy sm:p-8"
+        role="status"
+      >
         <h2 ref={successRef} tabIndex={-1} className="text-3xl">
           Thanks, we got your request
         </h2>
         <p className="mt-3 text-lg">
-          {business.name} will get back to you using the phone number or email you gave us. If it is urgent, call{" "}
-          <a href={`tel:${business.phone.e164}`} className="font-semibold underline">
+          {business.name} will get back to you using the phone number or email
+          you gave us. If it is urgent, call{" "}
+          <a
+            href={`tel:${business.phone.e164}`}
+            className="font-semibold underline"
+          >
             {business.phone.display}
           </a>
           .
@@ -156,7 +216,9 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
     );
   }
 
-  const errorList = Object.entries(errors).filter(([, v]) => v) as [keyof Errors, string][];
+  const errorList = fieldOrder
+    .filter((k) => errors[k])
+    .map((k) => [k, errors[k]] as [keyof Errors, string]);
 
   return (
     <form
@@ -171,7 +233,10 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
       <div ref={summaryRef} tabIndex={-1} aria-live="assertive">
         {errorList.length > 0 ? (
           <div className="rounded-lg border-2 border-red-700 bg-red-50 p-4">
-            <h2 className="font-display text-lg text-red-900">Please check {errorList.length === 1 ? "this field" : "these fields"}:</h2>
+            <h2 className="font-display text-lg text-red-900">
+              Please check{" "}
+              {errorList.length === 1 ? "this field" : "these fields"}:
+            </h2>
             <ul className="mt-2 grid gap-1">
               {errorList.map(([k, msg]) => (
                 <li key={k}>
@@ -188,7 +253,10 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
             <p className="font-semibold">{failMessage}</p>
             <p className="mt-1">
               Please call{" "}
-              <a href={`tel:${business.phone.e164}`} className="font-semibold underline">
+              <a
+                href={`tel:${business.phone.e164}`}
+                className="font-semibold underline"
+              >
                 {business.phone.display}
               </a>{" "}
               and we will take your details over the phone.
@@ -230,7 +298,10 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
             aria-describedby={describedBy("phone", true)}
             className={inputClass}
           />
-          <p id={`${fieldId("phone")}-hint`} className="mt-1 text-sm text-steel">
+          <p
+            id={`${fieldId("phone")}-hint`}
+            className="mt-1 text-sm text-steel"
+          >
             A phone number or an email is required.
           </p>
           <FieldError id={`${fieldId("phone")}-error`} message={errors.phone} />
@@ -255,22 +326,29 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
 
         <div className="sm:col-span-2">
           <label htmlFor={fieldId("location")} className="font-semibold">
-            Address or city <span className="font-normal text-steel">(required)</span>
+            City or ZIP code{" "}
+            <span className="font-normal text-steel">(required)</span>
           </label>
           <input
             id={fieldId("location")}
             name="location"
-            autoComplete="street-address"
+            autoComplete="address-level2"
             required
-            maxLength={200}
+            maxLength={120}
             aria-invalid={errors.location ? true : undefined}
             aria-describedby={describedBy("location", true)}
             className={inputClass}
           />
-          <p id={`${fieldId("location")}-hint`} className="mt-1 text-sm text-steel">
-            A city is enough for a price. We only need the full address to book.
+          <p
+            id={`${fieldId("location")}-hint`}
+            className="mt-1 text-sm text-steel"
+          >
+            No street address yet. We only ask for it when we book a visit.
           </p>
-          <FieldError id={`${fieldId("location")}-error`} message={errors.location} />
+          <FieldError
+            id={`${fieldId("location")}-error`}
+            message={errors.location}
+          />
         </div>
 
         <div className="sm:col-span-2">
@@ -294,12 +372,16 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
               </option>
             ))}
           </select>
-          <FieldError id={`${fieldId("service")}-error`} message={errors.service} />
+          <FieldError
+            id={`${fieldId("service")}-error`}
+            message={errors.service}
+          />
         </div>
 
         {estimateSummary ? (
           <p className="rounded-lg bg-off-white px-4 py-3 sm:col-span-2">
-            <span className="font-semibold">From your estimate:</span> {estimateSummary}
+            <span className="font-semibold">From your estimate:</span>{" "}
+            {estimateSummary}
           </p>
         ) : null}
         <input type="hidden" name="estimate" value={estimateSummary} />
@@ -307,7 +389,8 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
 
         <div className="sm:col-span-2">
           <label htmlFor={fieldId("message")} className="font-semibold">
-            Anything we should know? <span className="font-normal text-steel">(optional)</span>
+            What do you need done?{" "}
+            <span className="font-normal text-steel">(optional)</span>
           </label>
           <textarea
             id={fieldId("message")}
@@ -318,15 +401,25 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
             aria-describedby={describedBy("message", true)}
             className={inputClass}
           />
-          <p id={`${fieldId("message")}-hint`} className="mt-1 text-sm text-steel">
-            For example: number of stories, big trees over the roof, a steep driveway, or when works best for you.
+          <p
+            id={`${fieldId("message")}-hint`}
+            className="mt-1 text-sm text-steel"
+          >
+            For example: how many stories, big trees over the roof, a handyman
+            job you need, or what days suit you.
           </p>
-          <FieldError id={`${fieldId("message")}-error`} message={errors.message} />
+          <FieldError
+            id={`${fieldId("message")}-error`}
+            message={errors.message}
+          />
         </div>
 
         <div className="sm:col-span-2">
           <label htmlFor={fieldId("photos")} className="font-semibold">
-            Photos of your gutters <span className="font-normal text-steel">(optional, up to {MAX_PHOTOS})</span>
+            Photos of your gutters{" "}
+            <span className="font-normal text-steel">
+              (optional, up to {MAX_PHOTOS})
+            </span>
           </label>
           <input
             id={fieldId("photos")}
@@ -338,17 +431,68 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
             aria-describedby={describedBy("photos", true)}
             className="mt-2 block w-full rounded-lg border-2 border-dashed border-line bg-off-white px-3 py-3 text-base file:mr-3 file:min-h-10 file:rounded-md file:border-0 file:bg-navy file:px-4 file:font-semibold file:text-white"
           />
-          <p id={`${fieldId("photos")}-hint`} className="mt-1 text-sm text-steel">
-            JPEG, PNG, WebP or HEIC. Up to {MAX_PHOTO_BYTES / 1024 / 1024} MB in total; large photos are shrunk automatically.
+          <p
+            id={`${fieldId("photos")}-hint`}
+            className="mt-1 text-sm text-steel"
+          >
+            JPEG, PNG, WebP or HEIC, up to {MAX_PHOTO_BYTES / 1024 / 1024} MB in
+            total. Photos are resized before sending, which also removes hidden
+            location data.
           </p>
-          <FieldError id={`${fieldId("photos")}-error`} message={errors.photos} />
+          <FieldError
+            id={`${fieldId("photos")}-error`}
+            message={errors.photos}
+          />
         </div>
       </div>
 
+      <div>
+        <div className="flex items-start gap-3">
+          <input
+            id={fieldId("consent")}
+            name="consent"
+            type="checkbox"
+            value="yes"
+            required
+            aria-invalid={errors.consent ? true : undefined}
+            aria-describedby={describedBy("consent", true)}
+            className="mt-1 size-6 shrink-0 accent-navy"
+          />
+          <label htmlFor={fieldId("consent")} className="font-semibold">
+            I agree that {business.name} may contact me by phone, text or email
+            about this request.{" "}
+            <span className="font-normal text-steel">(required)</span>
+          </label>
+        </div>
+        <p
+          id={`${fieldId("consent")}-hint`}
+          className="mt-1 pl-9 text-sm text-steel"
+        >
+          We use your details only for this request, never for unrelated
+          marketing. See the{" "}
+          <a href="/privacy" className="underline">
+            privacy policy
+          </a>
+          .
+        </p>
+        <FieldError
+          id={`${fieldId("consent")}-error`}
+          message={errors.consent}
+        />
+      </div>
+
       {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-px w-px overflow-hidden"
+      >
         <label htmlFor={fieldId("company")}>Company (leave this empty)</label>
-        <input id={fieldId("company")} name="company" tabIndex={-1} autoComplete="off" />
+        <input
+          id={fieldId("company")}
+          name="company"
+          tabIndex={-1}
+          autoComplete="off"
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
@@ -360,9 +504,9 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
           {status === "sending" ? "Sending..." : "Send quote request"}
         </button>
         <p className="text-sm text-steel">
-          We only use your details to reply to you. See our{" "}
-          <a href="/privacy" className="underline">
-            privacy policy
+          By sending, you agree to the{" "}
+          <a href="/terms" className="underline">
+            terms of use
           </a>
           .
         </p>

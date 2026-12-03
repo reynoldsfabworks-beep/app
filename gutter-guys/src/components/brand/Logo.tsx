@@ -10,7 +10,10 @@ type Tone = "dark" | "light";
 function Guys({ block = false }: { block?: boolean }) {
   return (
     <span className={`relative ${block ? "block" : "inline-block"} px-[0.2em]`}>
-      <span aria-hidden="true" className="absolute inset-x-0 top-[0.04em] bottom-[-0.04em] rounded-[0.12em] bg-sky" />
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 top-[0.04em] bottom-[-0.04em] rounded-[0.12em] bg-sky"
+      />
       <span className="relative text-navy">GUYS</span>
     </span>
   );
@@ -34,7 +37,9 @@ export function Wordmark({
   const dark = tone === "dark";
   const stacked = layout === "stacked";
   return (
-    <span className={`flex flex-col leading-none ${stacked ? "items-center text-center" : ""} ${className}`}>
+    <span
+      className={`flex flex-col leading-none ${stacked ? "items-center text-center" : ""} ${className}`}
+    >
       <span
         className={`inline-block -skew-x-10 font-display tracking-[0.01em] whitespace-nowrap ${stacked ? "text-[2.75em]" : "text-[1.375em]"}`}
       >
@@ -44,9 +49,9 @@ export function Wordmark({
       </span>
       {tagline ? (
         <span
-          className={`whitespace-nowrap font-semibold ${stacked ? "mt-[1.1em] text-[0.62em] tracking-[0.24em]" : "mt-[0.4em] text-[0.5em] tracking-[0.2em]"} ${dark ? "text-steel-light" : "text-steel"}`}
+          className={`whitespace-nowrap font-semibold uppercase ${stacked ? "mt-[1.1em] text-[0.5em] tracking-[0.16em]" : "mt-[0.45em] text-[0.42em] tracking-[0.12em]"} ${dark ? "text-steel-light" : "text-steel"}`}
         >
-          GUTTER CLEANING &amp; CARE
+          {business.tagline}
         </span>
       ) : null}
     </span>
@@ -54,17 +59,38 @@ export function Wordmark({
 }
 
 /** Full logo linking home. Uses the final logo files from /public/brand when they are set in config. */
-export function Logo({ tone = "dark", className = "" }: { tone?: Tone; className?: string }) {
-  const file = tone === "dark" ? business.logoFiles.onDark : business.logoFiles.onLight;
+export function Logo({
+  tone = "dark",
+  className = "",
+}: {
+  tone?: Tone;
+  className?: string;
+}) {
+  const file =
+    tone === "dark" ? business.logoFiles.onDark : business.logoFiles.onLight;
   return (
-    <Link href="/" className={`inline-flex items-center gap-3 no-underline ${className}`}>
+    <Link
+      href="/"
+      className={`inline-flex min-w-0 items-center gap-2 no-underline min-[360px]:gap-3 ${className}`}
+    >
       {file ? (
-        <Image src={file.src} width={file.width} height={file.height} alt="" priority className="h-12 w-auto" />
+        <Image
+          src={file.src}
+          width={file.width}
+          height={file.height}
+          alt=""
+          priority
+          className="h-12 w-auto"
+        />
       ) : (
-        <>
-          <BrandMark className="h-11 w-11 shrink-0 sm:h-12 sm:w-12" />
-          <Wordmark tone={tone} className="text-base sm:text-lg" />
-        </>
+        // The visible wordmark is hidden from screen readers; the sr-only name below is read once instead.
+        <span aria-hidden="true" className="contents">
+          <BrandMark className="size-9 shrink-0 min-[360px]:size-11 sm:size-12" />
+          <Wordmark
+            tone={tone}
+            className="text-sm min-[360px]:text-base sm:text-lg"
+          />
+        </span>
       )}
       <span className="sr-only">
         {business.name}, {business.baseCity} gutter cleaning, home page
@@ -77,12 +103,27 @@ export function Logo({ tone = "dark", className = "" }: { tone?: Tone; className
  * The logo as a sign: mark and stacked wordmark on navy, phone number on a sky
  * band below. The phone band is a real call link.
  */
-export function BrandSign({ location, className = "" }: { location: string; className?: string }) {
+export function BrandSign({
+  location,
+  className = "",
+}: {
+  location: string;
+  className?: string;
+}) {
   return (
-    <div className={`overflow-hidden rounded-[1.25rem] bg-navy-deep shadow-2xl ring-1 ring-white/10 ${className}`}>
-      <div className="flex items-center justify-center gap-5 px-6 py-8 sm:gap-7 sm:px-8" aria-hidden="true">
+    <div
+      className={`overflow-hidden rounded-[1.25rem] bg-navy-deep shadow-2xl ring-1 ring-white/10 ${className}`}
+    >
+      <div
+        className="flex items-center justify-center gap-5 px-6 py-8 sm:gap-7 sm:px-8"
+        aria-hidden="true"
+      >
         <BrandMark className="h-24 w-24 shrink-0 sm:h-32 sm:w-32" />
-        <Wordmark tone="dark" layout="stacked" className="text-[0.95rem] sm:text-[1.15rem]" />
+        <Wordmark
+          tone="dark"
+          layout="stacked"
+          className="text-[0.95rem] sm:text-[1.15rem]"
+        />
       </div>
       <CallLink
         location={location}

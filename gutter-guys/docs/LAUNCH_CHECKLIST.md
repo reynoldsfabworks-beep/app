@@ -24,8 +24,14 @@ money is marked; decide on those yourself.
 - [ ] Send a test quote request with a photo; it arrives in `QUOTE_TO_EMAIL`.
 - [ ] `/robots.txt`, `/sitemap.xml` and `/llms.txt` show your real domain,
       not `localhost` or `vercel.app`.
-- [ ] No placeholder prices or photo slots on the live site (they only show
-      on previews until you fill them in).
+- [ ] No placeholder prices, photo slots or Google link boxes on the live
+      site (they only show on previews until you fill them in).
+- [ ] On a first visit the "Can we count your visit?" panel appears; "Don't
+      allow" hides it, and "Cookie settings" in the footer brings it back.
+- [ ] The license number, or the "not licensed" statement, shows in the
+      footer and on the contact page.
+- [ ] Every box in the checklist at the end of `docs/LEGAL_REVIEW.md` is
+      ticked.
 
 ## 3. Google
 

@@ -2,9 +2,12 @@
  * Copy for the fixed pages. Titles get the brand suffix automatically
  * (" | Gutter Guys, <city> Gutter Cleaning") unless `absoluteTitle` is set.
  * Facts (city, phone, services, areas) come from config so they always match.
+ *
+ * Only state what the business does. Promises (arrival times, results,
+ * cleanup) belong in config/business.ts `commitments`, set by the owner.
  */
 import { business } from "@config/business";
-import { enabledServices } from "@config/services";
+import { enabledServices, handyman } from "@config/services";
 import { counties } from "@config/areas";
 import { capitalize, formatList, formatMoney, pricesVisible, startingPrice } from "@/lib/format";
 
@@ -23,6 +26,10 @@ const phone = business.phone.display;
 const coreNames = counties.filter((c) => c.tier === "core").map((c) => c.name.replace(/ County$/, ""));
 const nearbyNames = counties.filter((c) => c.tier === "nearby").map((c) => c.name.replace(/ County$/, ""));
 
+/** Everything offered, as one phrase: "gutter cleaning, ... and handyman work". */
+const offerNouns = [...enabledServices.map((s) => s.noun), ...(handyman.enabled ? [handyman.noun] : [])];
+const offerList = formatList(offerNouns);
+
 /** "Gutter Guys, Newark gutter cleaning": the brand always travels with its place and service. */
 export const brandLine = `${business.name}, ${city} gutter cleaning`;
 export const brandTitle = `${business.name}, ${city} Gutter Cleaning`;
@@ -32,25 +39,25 @@ export const pages = {
     path: "/",
     title: `${brandTitle} | Serving the SF Bay Area`,
     absoluteTitle: true,
-    description: `${brandLine} for homes across the San Francisco Bay Area. Gutters cleared before the storms. Call ${phone} or get a quote.`,
+    description: `${brandLine} and home care for the San Francisco Bay Area. Gutters cleared before the rain. Call ${phone} or get a quote.`,
     heading: brandLine,
-    answer: `${business.name} is a gutter cleaning and gutter care company based in ${city}, CA, serving homes across the San Francisco Bay Area and nearby counties. We clear gutters before the winter storms, show up when we say we will, and leave your place clean. Call ${phone} or request a quote.`,
+    answer: `${business.name}, based in ${city}, CA, handles gutter cleaning and other home care needs for homes across the San Francisco Bay Area and nearby counties. We offer ${offerList}. Call ${phone} or request a quote with a few photos.`,
   },
   services: {
     path: "/services",
-    title: "Gutter Services in the Bay Area",
-    description: `${capitalize(formatList(enabledServices.map((s) => s.name.toLowerCase())))}, from ${brandLine}.`,
-    heading: "Gutter services",
-    answer: `${business.name} offers ${formatList(enabledServices.map((s) => s.noun))} for homes across the San Francisco Bay Area. Gutter cleaning is the core service: most homes need it once a year in late fall, before the storms. ${
-      enabledServices.length > 1 ? "The other services handle the problems a cleaning turns up." : `Call ${phone} to book.`
+    title: "Gutter Services and Handyman Work in the Bay Area",
+    description: `${capitalize(offerList)} from ${business.name} in ${city}, CA.`,
+    heading: "Services",
+    answer: `${business.name} offers ${offerList} for homes across the San Francisco Bay Area. Most homes need a gutter cleaning once a year, in late fall before the heavy rain. ${
+      handyman.enabled ? "For other home care needs, describe the job and we will say if we can help." : `Call ${phone} to book.`
     }`,
   },
   serviceAreas: {
     path: "/service-areas",
     title: "Service Areas: Bay Area Counties and Cities",
-    description: `Where ${business.name} cleans gutters: all ${coreNames.length} Bay Area counties plus ${nearbyNames.length} nearby counties. Find local notes for your city.`,
+    description: `Where ${business.name} works: all ${coreNames.length} Bay Area counties plus ${nearbyNames.length} nearby counties. Find local notes for your city.`,
     heading: "Where we work",
-    answer: `${business.name} cleans gutters across ${coreNames.length === 9 ? "all nine" : coreNames.length} Bay Area counties: ${formatList(coreNames)}. We also serve nearby ${formatList(nearbyNames)} counties. Pick your county or city below for local storm, tree and home details.`,
+    answer: `${business.name} works across ${coreNames.length === 9 ? "all nine" : coreNames.length} Bay Area counties: ${formatList(coreNames)}. We also serve the nearby counties of ${formatList(nearbyNames)}. Pick your county or city below for local notes on storms, trees and homes.`,
   },
   pricing: {
     path: "/pricing",
@@ -58,36 +65,36 @@ export const pages = {
     description: `What gutter cleaning costs with ${business.name} and what changes the price: stories, gutter length, debris and access. Call ${phone}.`,
     heading: "Gutter cleaning prices",
     answer: pricesVisible()
-      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}. The final price depends on how many stories your home has, how many feet of gutter it has, how much debris is in them and how easy they are to reach. Use the estimator below for a range, then request a quote for an exact price.`
-      : `${business.name} prices each job by the home: how many stories it has, how many feet of gutter, how much debris is up there and how easy the gutters are to reach. Call ${phone} or request a quote with a few photos, and you get a clear price before any work starts.`,
+      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}. The final price depends on how many stories your home has, how many feet of gutter it has, how much debris is in them and how easy they are to reach. Use the estimator below for a range, then request a quote for your exact price.`
+      : `${business.name} prices each job by the home: how many stories it has, how many feet of gutter, how much debris is up there and how easy the gutters are to reach. Call ${phone} or send a quote request with a few photos, and we will reply with a price for your home.`,
   },
   faq: {
     path: "/faq",
     title: "Gutter Cleaning FAQ",
     description: `Answers to common gutter questions: how often to clean, cost, timing, gutter guards and downspouts. From ${brandLine}.`,
     heading: "Gutter cleaning questions, answered",
-    answer: `These are straight answers to common questions about gutter cleaning and gutter care in the Bay Area: how often to clean, what affects the cost, when to book, what gutter guards can and cannot do, and what happens if you wait. If your question is not here, call ${business.name} at ${phone}.`,
+    answer: `Straight answers to the questions Bay Area homeowners ask most about gutters: how often to clean them, what affects the cost, when to book, what gutter guards can and cannot do, and what happens if you wait. If your question is not here, call ${business.name} at ${phone}.`,
   },
   about: {
     path: "/about",
     title: "About Us",
-    description: `About ${brandLine}: a local gutter cleaning and gutter care crew serving the San Francisco Bay Area.`,
+    description: `About ${brandLine}: gutter cleaning and home care needs for homes across the San Francisco Bay Area.`,
     heading: `About ${business.name}`,
-    answer: `${business.name} is a local gutter cleaning and gutter care company based in ${city}, CA, serving the San Francisco Bay Area and nearby counties. We are friendly, hardworking neighbors who show up on time, do the job right and leave your place clean. Call ${phone} to talk with us.`,
+    answer: `${business.name} is a local business based in ${city}, CA, that cleans gutters and helps with other home care needs across the San Francisco Bay Area and nearby counties. We come to you, look at the job, give you a price and do the work. Call ${phone} to talk it through.`,
   },
   contact: {
     path: "/contact",
     title: "Contact Us",
-    description: `Call ${business.name} at ${phone} for gutter cleaning in the Bay Area, or send a quote request online.`,
+    description: `Call ${business.name} at ${phone} for gutter cleaning and home care in the Bay Area, or send a quote request online.`,
     heading: `Contact ${business.name}`,
-    answer: `Call ${business.name} at ${phone} for gutter cleaning anywhere in the San Francisco Bay Area and nearby counties, or send the quote form and we will get back to you. We are based in ${city}, CA, and we come to you, so there is no office to visit.`,
+    answer: `Call ${business.name} at ${phone} about gutter cleaning or other home care needs anywhere in the San Francisco Bay Area and nearby counties, or send the quote form and we will get back to you. We are based in ${city}, CA, and we come to you, so there is no office to visit.`,
   },
   quote: {
     path: "/quote",
     title: "Request a Quote",
-    description: `Request a gutter cleaning quote from ${business.name}. Tell us about your home, add photos, and we will get back to you.`,
+    description: `Request a quote from ${business.name} for gutter cleaning or other home care needs. Tell us about the job, add photos, and we will reply.`,
     heading: "Request a quote",
-    answer: `Tell ${business.name} about your home and what you need, and we will get back to you with a price. Add up to three photos of your gutters to help us quote accurately. If you would rather talk it through, call ${phone} and we can sort it out on the phone.`,
+    answer: `Tell ${business.name} what you need and where, and we will get back to you with a price. A city or ZIP code is enough for now. Up to three photos help us price the job without a visit. If you would rather talk it through, call ${phone}.`,
   },
   quoteSent: {
     path: "/quote/sent",
@@ -101,40 +108,61 @@ export const pages = {
     title: "Gutter Guides for Bay Area Homeowners",
     description: `Plain answers to common gutter questions for Bay Area homes: timing, clogs, storms, gutter guards, downspouts and cost.`,
     heading: "Gutter guides",
-    answer: `Plain answers to the gutter questions Bay Area homeowners ask: how often to clean, how to spot clogs, what winter storms do, whether gutter guards are worth it, what downspout flushing is and what gutter cleaning costs. Written by ${business.name}, a gutter cleaning company based in ${city}, CA.`,
+    answer: `Plain answers to the gutter questions Bay Area homeowners ask: how often to clean, how to spot a clog, what winter storms do, whether gutter guards are worth it, what downspout flushing is and what gutter cleaning costs. Written by ${business.name}, a gutter cleaning business based in ${city}, CA.`,
   },
   privacy: {
     path: "/privacy",
     title: "Privacy Policy",
-    description: `How ${business.name} handles the information you send through this website.`,
+    description: `How ${business.name} collects, uses and protects the information you send through this website, and the choices you have.`,
     heading: "Privacy policy",
-    answer: `${business.name} collects only what you choose to send, such as your name, phone number, email, address and photos on the quote form, and uses it only to reply to you and do the work you ask for. We do not sell your information. Site analytics are cookie-free and do not identify you.`,
+    answer: `${business.name} collects only what you choose to send, such as your name, phone number, email, city and photos on the quote form, and uses it to reply to you and do the work you ask for. We do not sell or share your information, and analytics load only if you allow them.`,
+  },
+  terms: {
+    path: "/terms",
+    title: "Terms of Use",
+    description: `The terms for using the ${business.name} website: estimates and prices, quote requests, content you send, links and limits.`,
+    heading: "Terms of use",
+    answer: `These terms cover your use of the ${business.name} website. Prices and estimates shown here are guides, not offers: your price is set when we confirm it for your job. Quote requests do not commit you or us to anything. The agreement for any work we do is made separately with you.`,
+  },
+  cookies: {
+    path: "/cookies",
+    title: "Cookie Policy",
+    description: `${business.name} sets no cookies. See the two settings this site keeps in your browser and how to change your analytics choice.`,
+    heading: "Cookie policy",
+    answer: `The ${business.name} website does not set cookies. It keeps two small settings in your own browser: your analytics choice and your rain-ready checklist ticks. Vercel Web Analytics, which sets no cookies, loads only if you allow it, and you can change that choice at any time.`,
+  },
+  accessibility: {
+    path: "/accessibility",
+    title: "Accessibility Statement",
+    description: `How ${business.name} makes this website usable for everyone, the standard we aim for, and how to tell us about a problem.`,
+    heading: "Accessibility statement",
+    answer: `${business.name} wants everyone to be able to use this website, including people who rely on screen readers, keyboards or zoom. We aim to meet the WCAG 2.2 level AA guidelines and check pages with automated and keyboard tests. If anything is hard to use, call ${phone} and tell us.`,
   },
 } satisfies Record<string, PageCopy>;
 
 /** Home page section headings and short copy. */
 export const homeCopy = {
-  valueProp: "Gutters cleared before the storms, by neighbors who show up on time and leave your place clean.",
-  servicesHeading: `What can ${business.name} do for your gutters?`,
+  valueProp: "Clear gutters before the rain, and a hand with other home care needs.",
+  servicesHeading: `What can ${business.name} do for your home?`,
   howHeading: "How does it work?",
   estimatorHeading: "How much will my gutter cleaning cost?",
   areasHeading: `Where does ${business.name} work?`,
   faqHeading: "Questions homeowners ask",
   ctaHeading: "Ready for the rain?",
-  ctaBody: "Book a cleaning before the next storm. A quick call is the fastest way to get on the schedule.",
+  ctaBody: "Book a gutter cleaning before the next storm. Calling is the quickest way to get on the schedule.",
 };
 
 export const howItWorks = [
   {
     title: "Call or send a request",
-    body: "Tell us your city, how many stories your home has and what you need. Photos help.",
+    body: "Tell us your city, the job and how many stories your home has. Photos help us price it.",
   },
   {
-    title: "Get a clear price",
-    body: "We confirm the price with you before any work starts. No surprises on the day.",
+    title: "Get a price",
+    body: "We reply with a price for your job. You decide whether to book.",
   },
   {
-    title: "We clean up",
-    body: "We clear the gutters, check the downspouts and leave the yard tidy.",
+    title: "We do the work",
+    body: "We do the job you booked and clean up the debris it makes.",
   },
 ];

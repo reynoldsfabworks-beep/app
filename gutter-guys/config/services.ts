@@ -16,7 +16,7 @@ export type ServiceConfig = {
   enabled: boolean;
   /** One line for cards and menus. */
   summary: string;
-  icon: "gutter" | "downspout" | "wrench" | "guard" | "roof";
+  icon: "gutter" | "downspout" | "wrench" | "guard" | "roof" | "toolbox";
 };
 
 export const services: ServiceConfig[] = [
@@ -63,6 +63,31 @@ export const services: ServiceConfig[] = [
 ];
 
 export const enabledServices = services.filter((s) => s.enabled);
+
+export type HandymanTask = {
+  name: string;
+  /** One or two sentences: what you do and what the customer should know. */
+  description: string;
+};
+
+/**
+ * Handyman work and other home care needs: a section on the services page,
+ * a card on the home page and a choice on the quote form.
+ *
+ * TODO(owner): list the handyman jobs you take on in `tasks`. Each one shows
+ * as a card. Until then the section invites people to describe their job.
+ * Before listing jobs, read docs/LEGAL_REVIEW.md (California contractor
+ * license rules decide which jobs you can advertise and how).
+ */
+export const handyman = {
+  enabled: true,
+  slug: "handyman",
+  name: "Handyman Work",
+  noun: "handyman work",
+  summary: "Small repairs and odd jobs around the house. Tell us what you need.",
+  icon: "toolbox" as const,
+  tasks: [] as HandymanTask[],
+};
 
 export function getService(slug: string): ServiceConfig | undefined {
   return enabledServices.find((s) => s.slug === slug);

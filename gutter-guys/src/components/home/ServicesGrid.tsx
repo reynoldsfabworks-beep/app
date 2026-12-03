@@ -1,16 +1,19 @@
 import Link from "next/link";
-import { enabledServices } from "@config/services";
+import { enabledServices, handyman } from "@config/services";
 import { ArrowIcon, ServiceIcon } from "@/components/ui/icons";
 
-/** One card per enabled service. */
-export function ServicesGrid({ exclude }: { exclude?: string }) {
-  const services = enabledServices.filter((s) => s.slug !== exclude);
+/** One card per enabled service, plus a handyman card when asked for. */
+export function ServicesGrid({ exclude, withHandyman = false }: { exclude?: string; withHandyman?: boolean }) {
+  const services = [
+    ...enabledServices.filter((s) => s.slug !== exclude).map((s) => ({ ...s, href: `/services/${s.slug}` })),
+    ...(withHandyman && handyman.enabled ? [{ ...handyman, href: `/services#${handyman.slug}` }] : []),
+  ];
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((s) => (
         <li key={s.slug}>
           <Link
-            href={`/services/${s.slug}`}
+            href={s.href}
             className="group flex h-full flex-col rounded-card border border-line bg-white p-6 text-navy no-underline shadow-sm transition-shadow hover:shadow-md"
           >
             <span className="grid size-12 place-items-center rounded-xl bg-sky text-navy">

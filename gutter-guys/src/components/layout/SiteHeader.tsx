@@ -9,7 +9,7 @@ import { MobileNav } from "./MobileNav";
 export function SiteHeader() {
   return (
     <header className="surface-dark relative z-30 bg-navy text-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
         <Logo tone="dark" />
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -33,7 +33,9 @@ export function SiteHeader() {
             className="hidden min-h-11 items-center gap-2 rounded-lg bg-sky px-4 font-semibold text-navy no-underline hover:bg-sky-deep sm:inline-flex"
           >
             <PhoneIcon className="size-4" />
-            <span className="font-display tracking-wide">{business.phone.display}</span>
+            <span className="font-display tracking-wide">
+              {business.phone.display}
+            </span>
           </CallLink>
           <MobileNav nav={mainNav} />
         </div>

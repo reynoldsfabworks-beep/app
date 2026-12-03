@@ -5,6 +5,9 @@
  * Write what is true about the place: weather, trees, homes, common gutter
  * problems. Never copy a sentence from one county to another.
  */
+import { business } from "@config/business";
+
+const name = business.name;
 
 export type CountyContent = {
   /** 40-60 word direct answer that opens the page. */
@@ -26,14 +29,14 @@ export type CountyContent = {
 
 export const countyContent: Record<string, CountyContent> = {
   "alameda-county": {
-    answer:
-      "Gutter Guys cleans gutters across Alameda County, including Oakland, Hayward, Fremont and Newark. Most of the county's rain arrives between November and March, often in a few big storms, so the best time to book is after the fall leaf drop and before the heaviest winter rain.",
-    description: "Gutter cleaning in Alameda County: Oakland, Fremont, Hayward and Newark. Local storm, tree and home notes from Gutter Guys.",
+    answer: `${name} cleans gutters across Alameda County, including Oakland, Hayward, Fremont and Newark. Most of the county's rain arrives between November and March, often in a few big storms, so the best time to book is after the fall leaf drop and before the heaviest winter rain.`,
+    description: `Gutter cleaning in Alameda County: Oakland, Fremont, Hayward and Newark. Local storm, tree and home notes from ${name}.`,
     storms: [
       "Alameda County gets most of its rain between November and March, often from a handful of large Pacific storms rather than steady drizzle. A single atmospheric river can drop several inches in a couple of days, and that is when a clogged gutter overflows.",
       "Rainfall is not even across the county. The Oakland and Berkeley hills catch more rain than the flatlands along the bay, while the Tri-Valley around Livermore and Pleasanton is drier and swings between hot summers and cold winter nights.",
     ],
-    treesIntro: "The trees that fill gutters here change as you move from the bay up into the hills:",
+    treesIntro:
+      "The trees that fill gutters here change as you move from the bay up into the hills:",
     trees: [
       "Coast live oaks, which shed old leaves in spring as well as in fall",
       "Monterey pines and eucalyptus in the Oakland and Hayward hills, dropping needles, bark strips and seed capsules",
@@ -55,14 +58,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "contra-costa-county": {
-    answer:
-      "Gutter Guys cleans gutters in Contra Costa County, including Walnut Creek, Concord and Richmond. Storms here come mainly from November through March, and inland neighborhoods get a heavy drop of oak and shade-tree leaves in late fall, so late November or December is the time to book.",
-    description: "Gutter cleaning in Contra Costa County: Walnut Creek, Concord and Richmond. Oak leaves, storms and local homes, explained.",
+    answer: `${name} cleans gutters in Contra Costa County, including Walnut Creek, Concord and Richmond. Storms here come mainly from November through March, and inland neighborhoods get a heavy drop of oak and shade-tree leaves in late fall, so late November or December is the time to book.`,
+    description:
+      "Gutter cleaning in Contra Costa County: Walnut Creek, Concord and Richmond. Oak leaves, storms and local homes, explained.",
     storms: [
       "West County cities like Richmond sit on the bay and get winter rain along with steady wind off the water. Central County, including Walnut Creek and Concord, sits behind the Berkeley Hills, so it gets somewhat less rain but hotter summers and colder winter nights.",
       "Big winter storms still reach the whole county. The slopes of Mount Diablo and the hills around Lafayette and Orinda tend to catch more rain than the valley floors, and runoff from those hillsides moves fast.",
     ],
-    treesIntro: "Central County is oak country, and many neighborhoods were built around the trees that were already there:",
+    treesIntro:
+      "Central County is oak country, and many neighborhoods were built around the trees that were already there:",
     trees: [
       "Valley oaks and coast live oaks, which drop leaves, acorns and spring catkins",
       "California sycamores along Walnut Creek, Pine Creek and other creeks, with big leaves that block downspouts fast",
@@ -84,14 +88,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "marin-county": {
-    answer:
-      "Gutter Guys cleans gutters in Marin County, including San Rafael, Novato and Mill Valley. Marin is one of the wettest parts of the Bay Area, especially near Mount Tamalpais, and many homes sit under redwoods, oaks and bay laurels, so gutters fill faster here than in most places.",
-    description: "Gutter cleaning in Marin County: San Rafael, Novato and Mill Valley. Why wet winters and redwoods mean more frequent cleanings.",
+    answer: `${name} cleans gutters in Marin County, including San Rafael, Novato and Mill Valley. Marin is one of the wettest parts of the Bay Area, especially near Mount Tamalpais, and many homes sit under redwoods, oaks and bay laurels, so gutters fill faster here than in most places.`,
+    description:
+      "Gutter cleaning in Marin County: San Rafael, Novato and Mill Valley. Why wet winters and redwoods mean more frequent cleanings.",
     storms: [
       "Marin catches Pacific storms early and hard. The slopes of Mount Tamalpais wring extra rain out of passing systems, and towns such as Mill Valley, Larkspur and Kentfield record some of the highest rainfall totals in the Bay Area.",
       "Northern Marin, around Novato, is warmer and drier than the southern towns, but winter storms still bring long stretches of heavy rain from December through February.",
     ],
-    treesIntro: "Marin's tree cover is dense, and much of it hangs directly over roofs:",
+    treesIntro:
+      "Marin's tree cover is dense, and much of it hangs directly over roofs:",
     trees: [
       "Coast redwoods in canyons and on shaded hillsides, shedding needle sprays and small cones",
       "California bay laurel, coast live oak and madrone mixed into hillside lots",
@@ -113,14 +118,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "napa-county": {
-    answer:
-      "Gutter Guys cleans gutters in Napa County, from the city of Napa and American Canyon up through the Napa Valley. Winter storms here usually run from November to March, and the valley's oaks, sycamores and ornamental trees drop most of their leaves just before the rain.",
-    description: "Gutter cleaning in Napa County, from the city of Napa up the valley. Storm timing, local trees and older homes, explained.",
+    answer: `${name} cleans gutters in Napa County, from the city of Napa and American Canyon up through the Napa Valley. Winter storms here usually run from November to March, and the valley's oaks, sycamores and ornamental trees drop most of their leaves just before the rain.`,
+    description:
+      "Gutter cleaning in Napa County, from the city of Napa up the valley. Storm timing, local trees and older homes, explained.",
     storms: [
       "Napa County's rain comes almost entirely in the cool season. The southern end of the valley near the city of Napa gets cooler bay air and less rain than the north end, where Calistoga and the surrounding mountains see much higher totals in a wet winter.",
       "Storms often arrive with gusty winds that strip the last leaves from the trees in a single afternoon, which is exactly when gutters fill up.",
     ],
-    treesIntro: "Most of what ends up in Napa County gutters comes from a few kinds of trees:",
+    treesIntro:
+      "Most of what ends up in Napa County gutters comes from a few kinds of trees:",
     trees: [
       "Valley oaks and coast live oaks in older neighborhoods and on hillside lots",
       "Sycamores and Modesto ash planted as shade trees",
@@ -142,14 +148,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "san-francisco": {
-    answer:
-      "Gutter Guys cleans gutters on homes in San Francisco. The city's rain falls mostly between November and March, and many homes have flat or low-slope roofs that drain through gutters, scuppers and downspouts, which clog with leaves, grit and moss in the damp western neighborhoods.",
-    description: "Gutter cleaning in San Francisco: flat roofs, scuppers, fog and street trees. What city homeowners should know before winter.",
+    answer: `${name} cleans gutters on homes in San Francisco. The city's rain falls mostly between November and March, and many homes have flat or low-slope roofs that drain through gutters, scuppers and downspouts, which clog with leaves, grit and moss in the damp western neighborhoods.`,
+    description:
+      "Gutter cleaning in San Francisco: flat roofs, scuppers, fog and street trees. What city homeowners should know before winter.",
     storms: [
       "San Francisco gets its rain in winter and its fog in summer. Most storms arrive between November and March, and a strong one can drive rain sideways into west-facing walls and gutters.",
       "The western and southern neighborhoods, including the Sunset, the Richmond District and the slopes around Twin Peaks, stay cooler and damper than the eastern side of the city, so roofs there dry out slowly between storms.",
     ],
-    treesIntro: "What fills gutters in the city is a mix of tree debris and fine roof grit:",
+    treesIntro:
+      "What fills gutters in the city is a mix of tree debris and fine roof grit:",
     trees: [
       "Monterey cypress, Monterey pine and eucalyptus near parks and in the western neighborhoods",
       "London plane trees and other street trees that drop large leaves in fall",
@@ -171,9 +178,9 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "san-mateo-county": {
-    answer:
-      "Gutter Guys cleans gutters in San Mateo County, including Daly City, San Mateo and Redwood City. The Peninsula gets most of its rain from November through March, with foggier, damper weather on the north end and the coast, and warmer, sunnier weather farther south.",
-    description: "Gutter cleaning in San Mateo County: Daly City, San Mateo and Redwood City. Fog, Peninsula storms and local homes, explained.",
+    answer: `${name} cleans gutters in San Mateo County, including Daly City, San Mateo and Redwood City. The Peninsula gets most of its rain from November through March, with foggier, damper weather on the north end and the coast, and warmer, sunnier weather farther south.`,
+    description:
+      "Gutter cleaning in San Mateo County: Daly City, San Mateo and Redwood City. Fog, Peninsula storms and local homes, explained.",
     storms: [
       "Storms reach the Peninsula from the Pacific, and the ridge along Skyline Boulevard catches more rain than the bayside cities below it. Daly City and the coast stay damp and foggy for much of the year, while Redwood City is known for warmer, sunnier weather.",
       "The heaviest rain usually falls from December through February, and hillside neighborhoods in San Mateo and Redwood City see fast runoff when it does.",
@@ -200,14 +207,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "santa-clara-county": {
-    answer:
-      "Gutter Guys cleans gutters in Santa Clara County, including San Jose, Sunnyvale and Palo Alto. The valley floor is one of the drier parts of the Bay Area, but winter storms still arrive in bursts, and mature street trees drop heavy leaf loads in late fall.",
-    description: "Gutter cleaning in Santa Clara County: San Jose, Sunnyvale and Palo Alto. Street trees, Eichler roofs and valley storms.",
+    answer: `${name} cleans gutters in Santa Clara County, including San Jose, Sunnyvale and Palo Alto. The valley floor is one of the drier parts of the Bay Area, but winter storms still arrive in bursts, and mature street trees drop heavy leaf loads in late fall.`,
+    description:
+      "Gutter cleaning in Santa Clara County: San Jose, Sunnyvale and Palo Alto. Street trees, Eichler roofs and valley storms.",
     storms: [
       "The Santa Clara Valley sits in the rain shadow of the Santa Cruz Mountains, so San Jose gets noticeably less rain than San Francisco or Marin. That can be misleading: when a strong storm does arrive, it often drops a lot of water in a short time.",
       "The foothills on both sides of the valley, from Los Gatos and Saratoga to the east foothills above San Jose, get more rain than the valley floor, and homes there tend to sit under more trees.",
     ],
-    treesIntro: "Valley gutters fill mostly with debris from street and yard trees:",
+    treesIntro:
+      "Valley gutters fill mostly with debris from street and yard trees:",
     trees: [
       "Sweetgum, whose spiky seed balls roll into gutters and jam downspouts",
       "London planes and sycamores along older streets",
@@ -229,9 +237,9 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "solano-county": {
-    answer:
-      "Gutter Guys cleans gutters in Solano County, including Vallejo, Fairfield and Vacaville. Solano's rain falls mostly from November through March, and the county's frequent wind carries leaves onto roofs even where no trees hang over the house, so gutters fill faster than you might expect.",
-    description: "Gutter cleaning in Solano County: Vallejo, Fairfield and Vacaville. How wind, shade trees and older homes affect your gutters.",
+    answer: `${name} cleans gutters in Solano County, including Vallejo, Fairfield and Vacaville. Solano's rain falls mostly from November through March, and the county's frequent wind carries leaves onto roofs even where no trees hang over the house, so gutters fill faster than you might expect.`,
+    description:
+      "Gutter cleaning in Solano County: Vallejo, Fairfield and Vacaville. How wind, shade trees and older homes affect your gutters.",
     storms: [
       "Vallejo sits at the edge of San Pablo Bay and gets the cool, breezy weather of the bay, while Fairfield and Vacaville are farther inland, with hot summers and chilly winter nights. Winter storms reach the whole county, usually as a handful of big systems.",
       "Wind is a constant in much of Solano County. The gap in the hills around the Carquinez Strait and Suisun Bay funnels air inland, and gusty days scatter leaves onto roofs well away from the trees they fell from.",
@@ -258,14 +266,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "sonoma-county": {
-    answer:
-      "Gutter Guys cleans gutters in Sonoma County, including Santa Rosa and Petaluma. Sonoma's winters can be very wet, especially toward the coast and along the Russian River, and the oaks, redwoods and firs around many homes drop needles and leaves that fill gutters quickly.",
-    description: "Gutter cleaning in Sonoma County: Santa Rosa and Petaluma. Wet winters, oaks and fire-season debris, explained.",
+    answer: `${name} cleans gutters in Sonoma County, including Santa Rosa and Petaluma. Sonoma's winters can be very wet, especially toward the coast and along the Russian River, and the oaks, redwoods and firs around many homes drop needles and leaves that fill gutters quickly.`,
+    description:
+      "Gutter cleaning in Sonoma County: Santa Rosa and Petaluma. Wet winters, oaks and fire-season debris, explained.",
     storms: [
       "Sonoma County sits in the path of many of Northern California's big winter storms. The western part of the county, near the coast and along the lower Russian River, is far wetter than the inland valleys, and some spots there rank among the rainiest places in the state.",
       "Santa Rosa and Petaluma get moderate totals by comparison, but atmospheric rivers can stall over the county for days. Petaluma also sits in a gap in the coastal hills that pulls cool marine air and wind inland.",
     ],
-    treesIntro: "Sonoma's mix of oak woodland and redwood forest reaches right into many neighborhoods:",
+    treesIntro:
+      "Sonoma's mix of oak woodland and redwood forest reaches right into many neighborhoods:",
     trees: [
       "Valley oaks, coast live oaks and black oaks throughout the hills",
       "Coast redwoods and Douglas fir in western Sonoma and along creeks",
@@ -287,14 +296,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "santa-cruz-county": {
-    answer:
-      "Gutter Guys serves Santa Cruz County, including homes along the coast and up in the Santa Cruz Mountains. The mountains get some of the heaviest rain in the region, and homes there often sit under redwoods and firs that drop needles through the whole wet season.",
-    description: "Gutter cleaning in Santa Cruz County, from the coast to the mountains. Redwood needles, heavy rain and steep lots, explained.",
+    answer: `${name} serves Santa Cruz County, including homes along the coast and up in the Santa Cruz Mountains. The mountains get some of the heaviest rain in the region, and homes there often sit under redwoods and firs that drop needles through the whole wet season.`,
+    description:
+      "Gutter cleaning in Santa Cruz County, from the coast to the mountains. Redwood needles, heavy rain and steep lots, explained.",
     storms: [
       "Santa Cruz County's winter storms come straight off Monterey Bay. Coastal towns get moderate rain, but the Santa Cruz Mountains, around Ben Lomond, Boulder Creek and Felton, pull far more water out of each storm.",
       "Wet winters here can mean days of steady rain, and on steep mountain lots an overflowing gutter can quickly send water toward foundations and hillsides.",
     ],
-    treesIntro: "In much of the county, the forest comes right up to the roofline:",
+    treesIntro:
+      "In much of the county, the forest comes right up to the roofline:",
     trees: [
       "Coast redwoods, which dominate many mountain neighborhoods",
       "Douglas fir and tanoak on wooded hillsides",
@@ -315,9 +325,9 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "san-joaquin-county": {
-    answer:
-      "Gutter Guys serves San Joaquin County, including Stockton and Tracy. The county gets less rain than the Bay Area, but winter storms still arrive between November and March, and large shade trees in established neighborhoods drop heavy loads of leaves in late fall.",
-    description: "Gutter cleaning in San Joaquin County: Stockton and Tracy. Big shade trees, tule fog and Altamont winds, explained.",
+    answer: `${name} serves San Joaquin County, including Stockton and Tracy. The county gets less rain than the Bay Area, but winter storms still arrive between November and March, and large shade trees in established neighborhoods drop heavy loads of leaves in late fall.`,
+    description:
+      "Gutter cleaning in San Joaquin County: Stockton and Tracy. Big shade trees, tule fog and Altamont winds, explained.",
     storms: [
       "San Joaquin County sits in the Central Valley, where summers are hot and dry and most of the year's rain falls in winter. Totals are lower than in the Bay Area, so gutters can go a long time without being tested, then get overwhelmed in a single storm.",
       "Winter also brings tule fog, a dense ground fog that can sit over the valley for days and keep roofs damp. Near Tracy, strong winds through the Altamont Pass push leaves and dust onto roofs.",
@@ -343,14 +353,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "sacramento-county": {
-    answer:
-      "Gutter Guys serves Sacramento County. Sacramento is known as the City of Trees, and its street canopy drops leaves heavily from late October into January, right as winter storms arrive. A cleaning after the leaves fall helps homes handle the wettest months.",
-    description: "Gutter cleaning in Sacramento County. Why the City of Trees needs a winter gutter cleaning, plus local homes and storms.",
+    answer: `${name} serves Sacramento County. Sacramento is known as the City of Trees, and its street canopy drops leaves heavily from late October into January, right as winter storms arrive. A cleaning after the leaves fall helps homes handle the wettest months.`,
+    description:
+      "Gutter cleaning in Sacramento County. Why the City of Trees needs a winter gutter cleaning, plus local homes and storms.",
     storms: [
       "Sacramento's rain falls mostly from November through March, with long dry summers in between. Storms moving down the valley can bring steady rain for days, and the region has a long history of winter flooding along its rivers.",
       "Cold, foggy stretches between storms mean wet leaves stay wet, and a gutter full of them gets heavy.",
     ],
-    treesIntro: "The street trees that give Sacramento its shade also fill its gutters:",
+    treesIntro:
+      "The street trees that give Sacramento its shade also fill its gutters:",
     trees: [
       "London plane trees, elms and sycamores lining older streets",
       "Valley oaks, including large heritage trees",
@@ -371,14 +382,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "yolo-county": {
-    answer:
-      "Gutter Guys serves Yolo County, including Davis and Woodland. Yolo gets most of its rain from November through March, and mature street trees in both cities drop leaves through late fall, so a December cleaning prepares gutters for the wettest weeks of winter.",
-    description: "Gutter cleaning in Yolo County: Davis and Woodland. Shade trees, north winds and flat lots, explained.",
+    answer: `${name} serves Yolo County, including Davis and Woodland. Yolo gets most of its rain from November through March, and mature street trees in both cities drop leaves through late fall, so a December cleaning prepares gutters for the wettest weeks of winter.`,
+    description:
+      "Gutter cleaning in Yolo County: Davis and Woodland. Shade trees, north winds and flat lots, explained.",
     storms: [
       "Yolo County is flat, open farm country on the west side of the Sacramento Valley, with hot summers and cool, wet winters. Storms are less frequent than in the Bay Area, but winter systems can bring heavy rain and strong wind across the open fields.",
       "Dry north winds are common in the valley in fall and winter, and they can strip trees bare quickly and scatter leaves across roofs.",
     ],
-    treesIntro: "Most Yolo County gutter debris comes from shade and orchard trees:",
+    treesIntro:
+      "Most Yolo County gutter debris comes from shade and orchard trees:",
     trees: [
       "Valley oaks and sycamores, including large old trees in Davis and Woodland",
       "Chinese pistache, Modesto ash, elms and other shade trees along residential streets",
@@ -399,9 +411,9 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "san-benito-county": {
-    answer:
-      "Gutter Guys serves San Benito County, including Hollister. San Benito is drier than the Bay Area, with most rain falling from November through March, so gutters can sit full of dry debris for months and then overflow in the first real storm of the season.",
-    description: "Gutter cleaning in San Benito County and Hollister. Dry summers, first-storm overflow and local trees, explained.",
+    answer: `${name} serves San Benito County, including Hollister. San Benito is drier than the Bay Area, with most rain falling from November through March, so gutters can sit full of dry debris for months and then overflow in the first real storm of the season.`,
+    description:
+      "Gutter cleaning in San Benito County and Hollister. Dry summers, first-storm overflow and local trees, explained.",
     storms: [
       "San Benito County is inland and hilly, sheltered from much of the coastal rain. Hollister gets fairly light rainfall and long dry spells are normal, but winter storms can still bring heavy downpours.",
       "Because rain is infrequent, many homeowners only notice a clogged gutter when it spills over during the first strong storm of the year.",
@@ -426,14 +438,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "stanislaus-county": {
-    answer:
-      "Gutter Guys serves Stanislaus County, including Modesto. The county gets fairly light winter rain, but Modesto's large street trees drop heavy leaf loads in late fall and winter fog keeps them wet, so gutters often clog right before the year's biggest storms.",
-    description: "Gutter cleaning in Stanislaus County and Modesto. Shade trees, tule fog and winter storms, explained.",
+    answer: `${name} serves Stanislaus County, including Modesto. The county gets fairly light winter rain, but Modesto's large street trees drop heavy leaf loads in late fall and winter fog keeps them wet, so gutters often clog right before the year's biggest storms.`,
+    description:
+      "Gutter cleaning in Stanislaus County and Modesto. Shade trees, tule fog and winter storms, explained.",
     storms: [
       "Stanislaus County is in the northern San Joaquin Valley, with hot, dry summers and mild, damp winters. Most of the year's rain falls from November through March, and dense tule fog is common in December and January.",
       "Rain totals are low compared with the Bay Area, but gutters that filled with leaves over the fall can still overflow in a single storm.",
     ],
-    treesIntro: "Shade trees are a big part of life in the valley heat, and they shape what ends up in gutters:",
+    treesIntro:
+      "Shade trees are a big part of life in the valley heat, and they shape what ends up in gutters:",
     trees: [
       "Modesto ash, a shade tree named for the city and once planted widely across California",
       "Valley oaks, sycamores and elms on older streets",
@@ -454,14 +467,15 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "lake-county": {
-    answer:
-      "Gutter Guys serves Lake County, around Clear Lake. The hills here get more rain than the Central Valley, homes are often surrounded by oaks and pines, and dry debris in gutters is a real concern during fire season, so cleanings in both fall and spring make sense.",
-    description: "Gutter cleaning in Lake County around Clear Lake. Pine needles, oak leaves and fire-season debris, explained.",
+    answer: `${name} serves Lake County, around Clear Lake. The hills here get more rain than the Central Valley, homes are often surrounded by oaks and pines, and dry debris in gutters is a real concern during fire season, so cleanings in both fall and spring make sense.`,
+    description:
+      "Gutter cleaning in Lake County around Clear Lake. Pine needles, oak leaves and fire-season debris, explained.",
     storms: [
       "Lake County's rain falls mainly from November through March. The mountains around Clear Lake catch more rain than the lakeshore, and higher areas such as Cobb Mountain can see snow in a cold storm.",
       "Summers are hot and dry, and the county has lived through several large wildfires, so what sits in your gutters during the dry months matters as much as winter drainage.",
     ],
-    treesIntro: "Rural lots here are often surrounded by trees that drop heavy debris:",
+    treesIntro:
+      "Rural lots here are often surrounded by trees that drop heavy debris:",
     trees: [
       "Blue oaks, black oaks and valley oaks on hillsides and rural lots",
       "Gray pines and ponderosa pines, which drop long needles and heavy cones",
@@ -482,9 +496,9 @@ export const countyContent: Record<string, CountyContent> = {
   },
 
   "monterey-county": {
-    answer:
-      "Gutter Guys serves Monterey County. Homes on the Monterey Peninsula sit among Monterey pines, cypress and oaks that drop needles all year, and the damp, foggy coastal weather keeps that debris wet, so gutters clog and grow moss faster than you might expect.",
-    description: "Gutter cleaning in Monterey County: the peninsula and the Salinas Valley. Pines, cypress, fog and salt air, explained.",
+    answer: `${name} serves Monterey County. Homes on the Monterey Peninsula sit among Monterey pines, cypress and oaks that drop needles all year, and the damp, foggy coastal weather keeps that debris wet, so gutters clog and grow moss faster than you might expect.`,
+    description:
+      "Gutter cleaning in Monterey County: the peninsula and the Salinas Valley. Pines, cypress, fog and salt air, explained.",
     storms: [
       "Monterey County's rain falls mostly from November through March. The peninsula and coast get moderate totals with frequent fog, the Big Sur mountains get much more, and the Salinas Valley is drier and often windy in the afternoons.",
       "Summer fog is not rain, but it keeps shaded coastal roofs damp for much of the year, which helps moss and algae take hold in gutters.",

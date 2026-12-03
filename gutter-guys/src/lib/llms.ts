@@ -1,6 +1,6 @@
 import { business } from "@config/business";
 import { counties } from "@config/areas";
-import { enabledServices } from "@config/services";
+import { enabledServices, handyman } from "@config/services";
 import { getFaqsById } from "@/content/faq";
 import { brandLine, pages } from "@/content/pages";
 import { serviceContent } from "@/content/services";
@@ -18,15 +18,26 @@ export function buildLlmsTxt(): string {
     `- Based in: ${business.baseCity}, ${business.state} (service-area business; no storefront)`,
     `- Phone: ${business.phone.display}`,
     ...(business.email ? [`- Email: ${business.email}`] : []),
-    ...(business.hours?.length ? [`- Hours: ${formatHours(business.hours)}`] : []),
-    `- Services: ${formatList(enabledServices.map((s) => s.name))}`,
-    ...(business.pricing.published ? [`- Gutter cleaning starts at ${formatMoney(business.pricing.minimumJob)}`] : []),
+    ...(business.hours?.length
+      ? [`- Hours: ${formatHours(business.hours)}`]
+      : []),
+    `- Services: ${formatList([...enabledServices.map((s) => s.name), ...(handyman.enabled ? [handyman.name] : [])])}`,
+    ...(business.license
+      ? [`- License: ${business.license.label} #${business.license.number}`]
+      : []),
+    ...(business.pricing.published
+      ? [
+          `- Gutter cleaning starts at ${formatMoney(business.pricing.minimumJob)}`,
+        ]
+      : []),
     `- Website: ${absoluteUrl("/")}`,
   ];
 
   const areaLines = counties.map((c) => {
     const cities = allCities().filter((city) => city.county.slug === c.slug);
-    const cityLinks = cities.map((city) => `[${city.name}](${absoluteUrl(cityPath(city))})`);
+    const cityLinks = cities.map(
+      (city) => `[${city.name}](${absoluteUrl(cityPath(city))})`,
+    );
     return `- [${c.name}](${absoluteUrl(countyPath(c))})${cityLinks.length ? `: ${cityLinks.join(", ")}` : ""}`;
   });
 
@@ -43,7 +54,15 @@ export function buildLlmsTxt(): string {
     "",
     ...enabledServices
       .filter((s) => serviceContent[s.slug])
-      .map((s) => `- [${s.name}](${absoluteUrl(`/services/${s.slug}`)}): ${serviceContent[s.slug].answer}`),
+      .map(
+        (s) =>
+          `- [${s.name}](${absoluteUrl(`/services/${s.slug}`)}): ${serviceContent[s.slug].answer}`,
+      ),
+    ...(handyman.enabled
+      ? [
+          `- [${handyman.name}](${absoluteUrl(`/services#${handyman.slug}`)}): ${handyman.summary}`,
+        ]
+      : []),
     "",
     "## Service area",
     "",
@@ -52,12 +71,21 @@ export function buildLlmsTxt(): string {
     "## Pages",
     "",
     ...indexableRoutes()
-      .filter((r) => !r.path.startsWith("/service-areas/") && !r.path.startsWith("/services/"))
+      .filter(
+        (r) =>
+          !r.path.startsWith("/service-areas/") &&
+          !r.path.startsWith("/services/"),
+      )
       .map((r) => `- [${r.label}](${absoluteUrl(r.path)})`),
     "",
     "## Common questions",
     "",
-    ...getFaqsById(["how-often", "cost", "areas", "best-time"]).flatMap((f) => [`### ${f.question}`, "", f.answer.join(" "), ""]),
+    ...getFaqsById(["how-often", "cost", "areas", "best-time"]).flatMap((f) => [
+      `### ${f.question}`,
+      "",
+      f.answer.join(" "),
+      "",
+    ]),
   ];
   return lines.join("\n");
 }

@@ -2,10 +2,13 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { business } from "@config/business";
 import { counties } from "@config/areas";
-import { enabledServices } from "@config/services";
+import { enabledServices, handyman } from "@config/services";
 import { Wordmark } from "@/components/brand/Logo";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { CallLink } from "@/components/ui/CallLink";
+import { GoogleLinks } from "@/components/business/GoogleLinks";
+import { LicenseNotice } from "@/components/business/LicenseNotice";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { brandLine } from "@/content/pages";
 import { countyPath } from "@/lib/areas";
 import { formatHours } from "@/lib/hours";
@@ -31,8 +34,9 @@ const linkClass = "text-steel-light no-underline hover:text-white hover:underlin
 
 export async function SiteFooter() {
   const year = await currentYear();
+  // Google has its own buttons (GoogleLinks); the rest are listed as text links.
   const profiles = (Object.keys(business.profiles) as (keyof typeof business.profiles)[]).filter(
-    (k) => business.profiles[k].trim() !== "",
+    (k) => k !== "googleBusinessProfile" && business.profiles[k].trim() !== "",
   );
 
   return (
@@ -59,18 +63,16 @@ export async function SiteFooter() {
               </a>
             ) : null}
             {business.hours?.length ? <span className="text-steel-light">{formatHours(business.hours)}</span> : null}
-            {business.license ? (
-              <span className="text-steel-light">
-                {business.license.label} #{business.license.number}
-              </span>
-            ) : null}
           </address>
+          <LicenseNotice className="mt-3 text-steel-light" />
+          <GoogleLinks tone="dark" className="mt-5" />
           {profiles.length > 0 ? (
             <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2" aria-label="Find us online">
               {profiles.map((k) => (
                 <li key={k}>
                   <a href={business.profiles[k]} className={linkClass} rel="me noopener" target="_blank">
                     {profileLabels[k]}
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 </li>
               ))}
@@ -88,6 +90,13 @@ export async function SiteFooter() {
                 </Link>
               </li>
             ))}
+            {handyman.enabled ? (
+              <li>
+                <Link href={`/services#${handyman.slug}`} className={linkClass}>
+                  {handyman.name}
+                </Link>
+              </li>
+            ) : null}
             <li>
               <Link href="/pricing" className={linkClass}>
                 Pricing
@@ -125,7 +134,6 @@ export async function SiteFooter() {
               { href: "/faq", label: "FAQ" },
               { href: "/contact", label: "Contact" },
               { href: "/quote", label: "Get a quote" },
-              { href: "/privacy", label: "Privacy" },
             ].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={linkClass}>
@@ -137,10 +145,30 @@ export async function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-steel-light sm:px-6">
-          © {year} {business.legalName ?? business.name}. Gutter cleaning and gutter care in the{" "}
-          {business.region}.
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-steel-light sm:px-6 md:flex-row md:items-center md:justify-between">
+          <p>
+            © {year} {business.legalName ?? business.name}. Gutter cleaning and home care needs in the {business.region}.
+          </p>
+          <nav aria-label="Legal">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {[
+                { href: "/privacy", label: "Privacy policy" },
+                { href: "/terms", label: "Terms" },
+                { href: "/cookies", label: "Cookie policy" },
+                { href: "/accessibility", label: "Accessibility" },
+              ].map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={linkClass}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <CookieSettingsButton className="text-steel-light underline-offset-4 hover:text-white hover:underline" />
+              </li>
+            </ul>
+          </nav>
+        </div>
       </div>
     </footer>
   );

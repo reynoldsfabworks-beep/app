@@ -53,6 +53,8 @@ export type Business = {
   foundedYear?: number;
   /** A few short paragraphs for /about. Hidden when empty. */
   aboutStory?: string[];
+  /** Promises you are willing to keep on every job, e.g. { title: "We call ahead", body: "..." }. Hidden when empty. */
+  commitments?: { title: string; body: string }[];
   /** Profile links. Empty strings are ignored. */
   profiles: {
     googleBusinessProfile: string;
@@ -62,6 +64,10 @@ export type Business = {
     nextdoor: string;
     angi: string;
   };
+  /** Link that opens your Google "write a review" box. Empty hides the review buttons. */
+  googleReviewUrl: string;
+  /** True when you are NOT licensed by the CSLB, so the site states it (Cal. Bus. & Prof. Code 7027.2). */
+  notLicensedDisclosure: boolean;
   reviews: Review[];
   /**
    * Final logo files in /public/brand. When set, they replace the built-in
@@ -110,7 +116,7 @@ export const business: Business = {
   baseCity: "Newark",
   state: "CA",
   region: "San Francisco Bay Area",
-  tagline: "Gutter cleaning & care",
+  tagline: "Gutter cleaning & home care needs",
 
   phone: {
     display: "(510) 371-4872",
@@ -136,6 +142,10 @@ export const business: Business = {
   // TODO(owner): two or three short paragraphs about who you are.
   aboutStory: undefined,
 
+  // TODO(owner): only promises you keep on every job (for example calling
+  // ahead, or hauling away all debris). Shown on the About page.
+  commitments: undefined,
+
   // TODO(owner): paste your profile URLs once they exist.
   profiles: {
     googleBusinessProfile: "",
@@ -145,6 +155,16 @@ export const business: Business = {
     nextdoor: "",
     angi: "",
   },
+
+  // TODO(owner): the "Write a review" link from your Google Business Profile
+  // (in the profile, choose "Ask for reviews" and copy the link).
+  googleReviewUrl: "",
+
+  // TODO(owner): are you licensed by the California Contractors State License
+  // Board (CSLB)? If yes, fill in `license` above. If no, set this to true and
+  // the site will say so, as California law requires for contractor ads by
+  // unlicensed businesses. See docs/LEGAL_REVIEW.md.
+  notLicensedDisclosure: false,
 
   // TODO(owner): real customer reviews only, copied from where they were posted.
   reviews: [],

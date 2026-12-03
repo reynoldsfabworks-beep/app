@@ -47,7 +47,8 @@ describe("sitemap routes", () => {
   const paths = routes.map((r) => r.path);
 
   it("covers every service, county, city and guide", () => {
-    for (const s of enabledServices) expect(paths).toContain(`/services/${s.slug}`);
+    for (const s of enabledServices)
+      expect(paths).toContain(`/services/${s.slug}`);
     for (const c of counties) expect(paths).toContain(countyPath(c));
     for (const c of allCities()) expect(paths).toContain(cityPath(c));
     for (const g of guides) expect(paths).toContain(`/guides/${g.slug}`);
@@ -55,8 +56,14 @@ describe("sitemap routes", () => {
 
   it("has unique paths, real dates and no noindex pages", () => {
     expect(new Set(paths).size).toBe(paths.length);
-    for (const r of routes) expect(r.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of routes)
+      expect(r.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(paths).not.toContain("/quote/sent");
+  });
+
+  it("includes the legal pages", () => {
+    for (const p of ["/privacy", "/terms", "/cookies", "/accessibility"])
+      expect(paths).toContain(p);
   });
 
   it("uses the requested URL shapes", () => {
@@ -67,14 +74,28 @@ describe("sitemap routes", () => {
 
 describe("metadata", () => {
   it("adds the brand line to titles and a canonical URL", () => {
-    const m = pageMetadata({ title: "Gutter Cleaning in Fremont, CA", description: "x", path: "/service-areas/alameda-county/fremont" });
-    expect(m.title).toEqual({ absolute: expect.stringMatching(/^Gutter Cleaning in Fremont, CA \| Gutter Guys, .+ Gutter Cleaning$/) });
-    expect(String(m.alternates?.canonical)).toMatch(/\/service-areas\/alameda-county\/fremont$/);
+    const m = pageMetadata({
+      title: "Gutter Cleaning in Fremont, CA",
+      description: "x",
+      path: "/service-areas/alameda-county/fremont",
+    });
+    expect(m.title).toEqual({
+      absolute: expect.stringMatching(
+        /^Gutter Cleaning in Fremont, CA \| Gutter Guys, .+ Gutter Cleaning$/,
+      ),
+    });
+    expect(String(m.alternates?.canonical)).toMatch(
+      /\/service-areas\/alameda-county\/fremont$/,
+    );
   });
 
   it("reads the domain from SITE_URL", () => {
-    expect(resolveSiteUrl({ SITE_URL: "https://example.com/" })).toBe("https://example.com");
-    expect(resolveSiteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "gg.vercel.app" })).toBe("https://gg.vercel.app");
+    expect(resolveSiteUrl({ SITE_URL: "https://example.com/" })).toBe(
+      "https://example.com",
+    );
+    expect(
+      resolveSiteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "gg.vercel.app" }),
+    ).toBe("https://gg.vercel.app");
     expect(resolveSiteUrl({})).toBe("http://localhost:3000");
   });
 });

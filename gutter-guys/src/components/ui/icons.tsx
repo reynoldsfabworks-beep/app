@@ -140,12 +140,22 @@ export const RoofIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const ToolboxIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 9h18v10H3z" />
+    <path d="M9 9V6h6v3" />
+    <path d="M3 13h18" />
+    <path d="M10 12v2M14 12v2" />
+  </Icon>
+);
+
 const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.Element> = {
   gutter: GutterIcon,
   downspout: DownspoutIcon,
   wrench: WrenchIcon,
   guard: GuardIcon,
   roof: RoofIcon,
+  toolbox: ToolboxIcon,
 };
 
 export function ServiceIcon({ name, ...p }: IconProps & { name: ServiceConfig["icon"] }) {

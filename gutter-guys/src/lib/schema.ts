@@ -10,7 +10,7 @@
  */
 import { business, type Business } from "@config/business";
 import { counties, type AreaCounty } from "@config/areas";
-import { enabledServices, type ServiceConfig } from "@config/services";
+import { enabledServices, handyman, type ServiceConfig } from "@config/services";
 import type { FaqItem } from "@/content/faq";
 import type { Guide } from "@/content/guides";
 import { brandLine } from "@/content/pages";
@@ -58,7 +58,7 @@ export function businessSchema(b: Business = business): JsonLd {
     "@id": businessId,
     name: b.name,
     alternateName: `${b.name} ${b.baseCity}`,
-    description: `${brandLine}: gutter cleaning and gutter care for homes across the ${b.region} and nearby counties.`,
+    description: `${brandLine}: gutter cleaning, gutter services and handyman work for homes across the ${b.region} and nearby counties.`,
     slogan: b.tagline,
     url: absoluteUrl("/"),
     logo: { "@type": "ImageObject", url: absoluteUrl(logoPath) },
@@ -73,11 +73,16 @@ export function businessSchema(b: Business = business): JsonLd {
     areaServed: areaServed(),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Gutter services",
-      itemListElement: enabledServices.map((s) => ({
-        "@type": "Offer",
-        itemOffered: { "@type": "Service", name: s.name, url: absoluteUrl(`/services/${s.slug}`) },
-      })),
+      name: "Gutter and home care services",
+      itemListElement: [
+        ...enabledServices.map((s) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: s.name, url: absoluteUrl(`/services/${s.slug}`) },
+        })),
+        ...(handyman.enabled
+          ? [{ "@type": "Offer", itemOffered: { "@type": "Service", name: handyman.name, url: absoluteUrl(`/services#${handyman.slug}`) } }]
+          : []),
+      ],
     },
     knowsAbout: ["Gutter cleaning", "Downspouts", "Rain gutters", "Gutter guards", "Winter storm preparation"],
   };

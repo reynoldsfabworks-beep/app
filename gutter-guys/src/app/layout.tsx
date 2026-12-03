@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { Barlow, Rubik } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { business } from "@config/business";
 import { pages } from "@/content/pages";
 import { siteGraph } from "@/lib/schema";
@@ -11,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MobileCallBar } from "@/components/layout/MobileCallBar";
+import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import "./globals.css";
 
 // Every public page is fully prerendered, so its whole text is in the initial HTML.
@@ -30,7 +28,7 @@ const barlow = Barlow({
   variable: "--font-barlow",
 });
 
-/** Vercel sets VERCEL=1 during its builds; the analytics scripts only exist there. */
+/** Vercel sets VERCEL=1 during its builds; the analytics scripts only exist there, and load only after consent. */
 const onVercel = process.env.VERCEL === "1";
 
 export const metadata: Metadata = {
@@ -64,12 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         <MobileCallBar />
-        {onVercel ? (
-          <Suspense fallback={null}>
-            <Analytics />
-            <SpeedInsights />
-          </Suspense>
-        ) : null}
+        <ConsentBanner analytics={onVercel} />
       </body>
     </html>
   );

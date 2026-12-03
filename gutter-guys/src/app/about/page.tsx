@@ -6,18 +6,19 @@ import { Section } from "@/components/layout/Section";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
+import { GoogleLinks } from "@/components/business/GoogleLinks";
 import { brandLine, pages } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo";
+import { showPlaceholders } from "@/lib/site";
 
 const copy = pages.about;
 
 export const metadata = pageMetadata(copy);
 
-const values = [
-  { title: "On time", body: "We show up when we say we will. Your time matters as much as ours." },
-  { title: "Clean", body: "We leave your yard, walkways and driveway the way we found them." },
-  { title: "Straight talk", body: "Plain answers and a clear price before any work starts." },
-];
+const hasGoogleLinks = Boolean(
+  business.profiles.googleBusinessProfile.trim() ||
+  business.googleReviewUrl.trim(),
+);
 
 export default function AboutPage() {
   return (
@@ -44,26 +45,54 @@ export default function AboutPage() {
         </Section>
       ) : null}
 
-      <Section id="values" heading="What can you expect from us?" tone="off-white">
-        <ul className="grid gap-6 md:grid-cols-3">
-          {values.map((v) => (
-            <li key={v.title} className="rounded-card bg-white p-6 ring-1 ring-line">
-              <span className="grid size-10 place-items-center rounded-full bg-sky">
-                <CheckIcon className="size-5" />
-              </span>
-              <h3 className="mt-4 text-xl">{v.title}</h3>
-              <p className="mt-2 text-steel">{v.body}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {business.commitments && business.commitments.length > 0 ? (
+        <Section
+          id="values"
+          heading="What can you expect from us?"
+          tone="off-white"
+        >
+          <ul className="grid gap-6 md:grid-cols-3">
+            {business.commitments.map((v) => (
+              <li
+                key={v.title}
+                className="rounded-card bg-white p-6 ring-1 ring-line"
+              >
+                <span className="grid size-10 place-items-center rounded-full bg-sky">
+                  <CheckIcon className="size-5" />
+                </span>
+                <h3 className="mt-4 text-xl">{v.title}</h3>
+                <p className="mt-2 text-steel">{v.body}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      {hasGoogleLinks || showPlaceholders ? (
+        <Section
+          id="google"
+          heading={`Where can you find ${business.name} online?`}
+          tone="off-white"
+        >
+          <p className="max-w-3xl text-lg">
+            You can find {business.name} on Google. If we have worked for you,
+            an honest review there, good or bad, helps other homeowners decide
+            and helps us improve.
+          </p>
+          <GoogleLinks className="mt-6" />
+        </Section>
+      ) : null}
 
       <Section id="name" heading={`Which ${business.name} is this?`}>
         <p className="max-w-3xl text-lg">
-          This is {brandLine}: a gutter cleaning and gutter care company based in {business.baseCity},{" "}
-          {business.state}, reachable at {business.phone.display}.
-          {business.legalName ? ` Our registered business name is ${business.legalName}.` : ""} Other companies around the
-          country use similar names; if you are in the {business.region}, you are in the right place.
+          This is {brandLine}: gutter cleaning and other home care needs, based
+          in {business.baseCity}, {business.state}, and reachable at{" "}
+          {business.phone.display}.
+          {business.legalName
+            ? ` Our registered business name is ${business.legalName}.`
+            : ""}{" "}
+          Other companies around the country use similar names; if you are in
+          the {business.region}, you are in the right place.
         </p>
       </Section>
 

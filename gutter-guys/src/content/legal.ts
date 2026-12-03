@@ -1,0 +1,339 @@
+/**
+ * Privacy policy, terms of use, cookie policy and accessibility statement.
+ * Plain language, written for a small California service business.
+ *
+ * TODO(owner): have a California lawyer review all four before launch, and
+ * update them whenever you add a tool that touches visitor data (a CRM,
+ * booking software, ads, chat, embedded maps or videos). See
+ * docs/LEGAL_REVIEW.md.
+ */
+import { business } from "@config/business";
+import { MAX_PHOTOS } from "@/lib/quoteSchema";
+import { p, table, ul, type ContentSection } from "./types";
+
+const name = business.name;
+const who = business.legalName ? `${business.legalName}, doing business as ${name}` : name;
+const contactLine = business.email
+  ? `call ${business.phone.display} or email ${business.email}`
+  : `call ${business.phone.display}`;
+
+/** How long quote requests that never became a job are kept. TODO(owner): confirm. */
+export const quoteRetentionMonths = 12;
+
+export type LegalDoc = { updated: string; sections: ContentSection[] };
+
+export const privacyPolicy: LegalDoc = {
+  updated: "2026-12-03",
+  sections: [
+    {
+      heading: "Who is responsible for your information?",
+      blocks: [
+        p(
+          `This website is run by ${who}, a gutter cleaning and home care business based in ${business.baseCity}, ${business.state}. When this policy says "we" or "us", it means ${name}. To reach us about your information, ${contactLine}.`,
+        ),
+      ],
+    },
+    {
+      heading: "What information do we collect?",
+      blocks: [
+        p("Only what we need to answer you and do the job. From the quote form:"),
+        ul(
+          "Your name",
+          "A phone number, an email address, or both (we need at least one to reply)",
+          "Your city or ZIP code (we ask for the street address only when we book a visit)",
+          "The service you need, and any message you choose to write",
+          `Up to ${MAX_PHOTOS} photos, if you choose to add them`,
+          "That you agreed to be contacted about your request, with the date and time",
+        ),
+        p(
+          "If you call, text or email us, we get your number or address and whatever you tell us. If you become a customer, we also keep the job details, the address of the work and billing records.",
+        ),
+        p(
+          "Like every website, our hosting provider, Vercel, receives technical details such as your IP address, browser type and the pages you open, so it can deliver the site and protect it from attacks. To stop form spam, the site keeps your IP address in memory for up to 10 minutes to count how many requests come from it.",
+        ),
+      ],
+    },
+    {
+      heading: "What about photos?",
+      blocks: [
+        p(
+          "Phone photos can carry hidden details, such as where they were taken. When your browser allows it, the quote form re-saves each photo before sending it, which removes those details. Please avoid photos that show people, car plates or anything you would rather we did not see. We use photos only to understand and price your job.",
+        ),
+      ],
+    },
+    {
+      heading: "How do we use your information?",
+      blocks: [
+        ul(
+          "To reply to your request and give you a price",
+          "To schedule and do the work, and follow up about that work",
+          "To keep the business and tax records the law requires",
+          "To keep the website working and free of spam",
+        ),
+        p(
+          "We do not use your details for unrelated marketing. If we ever want to send you reminders or offers, we will ask first, and you can say no.",
+        ),
+      ],
+    },
+    {
+      heading: "Do we sell or share your information?",
+      blocks: [
+        p(
+          `No. ${name} does not sell your personal information and does not share it for advertising. We do not give it to other businesses for their own marketing. We also do not let other companies use this website to collect information about what you do across other websites over time.`,
+        ),
+        p("We only pass information to the service providers that help us run the business, and only what each one needs:"),
+        ul(
+          "Vercel, which hosts this website and, if you allow it, runs our page-view analytics",
+          "Resend, which delivers quote requests from the website to our inbox",
+          "The email and phone services we use to talk with you",
+        ),
+        p("We may also share information when the law requires it, or to protect people or property."),
+      ],
+    },
+    {
+      heading: "Does this site use cookies or analytics?",
+      blocks: [
+        p(
+          "We do not set cookies. If you allow it, we use Vercel Web Analytics and Speed Insights to count page views and see how fast pages load. They do not set cookies and are not used to identify you or to follow you to other sites. Without your OK, they do not load at all.",
+        ),
+        p(
+          'If your browser sends a Global Privacy Control or Do Not Track signal, analytics stay off unless you turn them on yourself. You can change your choice at any time with the "Cookie settings" link at the bottom of every page. The cookie policy has the details.',
+        ),
+      ],
+    },
+    {
+      heading: "How long do we keep it?",
+      blocks: [
+        p(
+          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them.`,
+        ),
+      ],
+    },
+    {
+      heading: "What can you ask us to do?",
+      blocks: [
+        p(`Wherever you live, you can ask us to:`),
+        ul(
+          "Tell you what information we have about you",
+          "Correct anything that is wrong",
+          "Delete your information, unless we must keep it by law or for work we have done for you",
+          "Stop contacting you",
+        ),
+        p(
+          `To ask, ${contactLine}. We will confirm it is you before we act, reply within 45 days, and never charge you or treat you differently for asking.`,
+        ),
+      ],
+    },
+    {
+      heading: "How do we protect it?",
+      blocks: [
+        p(
+          "The site only works over a secure (HTTPS) connection, the quote form is checked for spam, and only the people who run the business can see your requests. No system is perfectly secure, so please do not send anything through the form that you would not want to share, such as payment card numbers.",
+        ),
+      ],
+    },
+    {
+      heading: "Is this site for children?",
+      blocks: [
+        p(
+          "No. This site is for adults arranging work on their homes. We do not knowingly collect information from children under 13. If you think a child has sent us information, contact us and we will delete it.",
+        ),
+      ],
+    },
+    {
+      heading: "What happens if this policy changes?",
+      blocks: [
+        p(
+          'We will post the new version on this page and change the "Last updated" date at the top. If a change affects how we use information you already gave us, we will ask you first.',
+        ),
+      ],
+    },
+  ],
+};
+
+export const termsOfUse: LegalDoc = {
+  updated: "2026-12-03",
+  sections: [
+    {
+      heading: "Who are these terms with?",
+      blocks: [
+        p(
+          `These terms are between you and ${who}, based in ${business.baseCity}, ${business.state}. By using this website, you agree to them. If you do not agree, please do not use the site.`,
+        ),
+      ],
+    },
+    {
+      heading: "Are the prices and estimates on this site final?",
+      blocks: [
+        p(
+          "No. Prices, price ranges and the online estimator are guides to help you plan. They are not offers. Your price is set only when we confirm it for your specific home and job, after we have seen photos or the home itself. Steep roofs, heavy debris, hard access or damage we find on the day can change the work needed; if so, we will tell you before doing extra work.",
+        ),
+      ],
+    },
+    {
+      heading: "Does sending a quote request commit me to anything?",
+      blocks: [
+        p(
+          "No, and it does not commit us either. We may decline a job, for example if it is outside our service area or something we do not do. Booked dates can move because of weather or safety; we will let you know as soon as we can.",
+        ),
+      ],
+    },
+    {
+      heading: "What terms cover the work itself?",
+      blocks: [
+        p(
+          "The work we do at your home is covered by the quote or agreement we make with you for that job, including what is included, the price and how payment works. Any guarantee or warranty applies only if it is written in that agreement. Nothing on this website is a guarantee.",
+        ),
+      ],
+    },
+    {
+      heading: "Is the information in the guides advice for my home?",
+      blocks: [
+        p(
+          "The guides and answers on this site are general information about gutters and home care in the Bay Area. Every home is different. Use them to understand the topic, not as instructions for work on your own home. Working on ladders and roofs is dangerous; if you do it yourself, you do so at your own risk.",
+        ),
+      ],
+    },
+    {
+      heading: "What should I not do on this site?",
+      blocks: [
+        ul(
+          "Send false information, or information about someone else without their permission",
+          "Send spam, harmful files or automated requests through the forms",
+          "Try to break into, overload or interfere with the site",
+          "Copy the site's text, logo or design for your own business",
+        ),
+      ],
+    },
+    {
+      heading: "Who owns the photos and messages I send?",
+      blocks: [
+        p(
+          "You do. By sending them, you confirm you are allowed to, and you let us use them to answer your request and do the job. We will not publish your photos, your home or your name without asking you first.",
+        ),
+      ],
+    },
+    {
+      heading: "Who owns the content of this site?",
+      blocks: [
+        p(
+          `The text, logo, graphics and design of this site belong to ${name} and are protected by copyright and trademark law. You may share links to any page and quote short parts with a link back. The fonts are used under the SIL Open Font License.`,
+        ),
+      ],
+    },
+    {
+      heading: "What about links to other sites?",
+      blocks: [
+        p(
+          "Some links go to other websites, such as Google. We do not control those sites and are not responsible for their content or how they handle your information.",
+        ),
+      ],
+    },
+    {
+      heading: "What are the limits of our responsibility for this website?",
+      blocks: [
+        p(
+          `We work to keep this site accurate and available, but we provide it "as is", without promises that it will always be error-free or online. To the extent the law allows, ${name} is not responsible for losses that come from using the website's general information. This does not limit any rights you have under California law that cannot be limited, and it does not change what we owe you under an agreement for work.`,
+        ),
+      ],
+    },
+    {
+      heading: "Which law applies?",
+      blocks: [
+        p(
+          "California law applies to these terms. Any dispute about this website will be handled in the state or federal courts located in California, unless the law gives you the right to bring it somewhere else.",
+        ),
+      ],
+    },
+    {
+      heading: "Can these terms change?",
+      blocks: [
+        p(
+          `Yes. We will post the new version on this page with a new date. The terms in place when you used the site apply to that use. Questions? ${contactLine.charAt(0).toUpperCase()}${contactLine.slice(1)}.`,
+        ),
+      ],
+    },
+  ],
+};
+
+export const cookiePolicy: LegalDoc = {
+  updated: "2026-12-03",
+  sections: [
+    {
+      heading: "Does this site use cookies?",
+      blocks: [
+        p(
+          `No. ${name} does not set cookies on this website. There are no advertising, social media or tracking cookies, and no embedded videos, maps or chat widgets that could set their own.`,
+        ),
+      ],
+    },
+    {
+      heading: "What does the site store in my browser?",
+      blocks: [
+        p("Two small settings, kept in your browser's local storage. They stay on your device and are never sent to us:"),
+        table(
+          "What the site stores in your browser",
+          ["Name", "What it is for", "How long it stays"],
+          [
+            ["gg-consent-v1", "Remembers whether you allowed analytics, so we do not ask on every page", "Until you clear it or change your choice"],
+            ["gg-rain-ready-v1", "Remembers which rain-ready checklist items you ticked", "Until you clear it or untick the items"],
+          ],
+        ),
+      ],
+    },
+    {
+      heading: "What analytics do you use?",
+      blocks: [
+        p(
+          "Vercel Web Analytics, which counts page views and the pages people come from, and Vercel Speed Insights, which measures how fast pages load. Both are made by Vercel, the company that hosts this site. They do not set cookies and are not used to identify you or follow you to other sites.",
+        ),
+        p(
+          "They load only after you choose \"Allow analytics\". If your browser sends a Global Privacy Control or Do Not Track signal, we treat that as a no until you say otherwise.",
+        ),
+      ],
+    },
+    {
+      heading: "How do I change my choice?",
+      blocks: [
+        p(
+          'Use the "Cookie settings" button below or at the bottom of any page. You can also clear this site\'s data in your browser settings; the site will then ask again.',
+        ),
+      ],
+    },
+  ],
+};
+
+export const accessibilityStatement: LegalDoc = {
+  updated: "2026-12-03",
+  sections: [
+    {
+      heading: "What have we done to make the site accessible?",
+      blocks: [
+        ul(
+          "Every page works with a keyboard alone, with a visible focus outline and a skip link to the main content",
+          "Text and buttons meet WCAG AA color contrast, and text can be zoomed to 200% without breaking the layout",
+          "Headings, landmarks and labels are marked up for screen readers; decorative graphics are hidden from them",
+          "Forms have visible labels, say which fields are required, and explain errors in words, with a list of problems at the top",
+          "Animations are turned off when your device asks for reduced motion",
+          "The phone number is on every page for anyone who would rather call",
+        ),
+      ],
+    },
+    {
+      heading: "What are the known limits?",
+      blocks: [
+        p(
+          "Links to other websites, such as Google, follow those sites' own accessibility. If you find anything on this site that is hard to use, we want to know.",
+        ),
+      ],
+    },
+    {
+      heading: "How do I report a problem?",
+      blocks: [
+        p(
+          `Please ${contactLine}. Tell us the page and what went wrong, and we will help you get what you need another way while we fix it.`,
+        ),
+      ],
+    },
+  ],
+};

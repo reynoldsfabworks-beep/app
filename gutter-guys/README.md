@@ -142,6 +142,21 @@ Vercel's current pricing before you pick.
 3. Keep the old domain registered for at least a year so links and search
    results that still use it keep working.
 
+## Privacy, consent and legal pages
+
+- `/privacy`, `/terms`, `/cookies` and `/accessibility` are written in
+  `src/content/legal.ts` and linked from every page's footer.
+- The site sets no cookies. Vercel Web Analytics and Speed Insights load only
+  after a visitor clicks "Allow analytics" (`src/components/consent/`); Global
+  Privacy Control and Do Not Track count as "no". `trackEvent` sends nothing
+  without consent.
+- The quote form needs a ticked consent box, asks for a city or ZIP code
+  instead of a street address, and strips location data from photos before
+  upload. The email you get records the consent and its time.
+- `docs/LEGAL_REVIEW.md` lists the legal questions to settle before launch
+  (contractor license, business name, "home care" wording and more). It is
+  not legal advice.
+
 ## Quote form email (Resend)
 
 1. Create a Resend account and add your domain under **Domains**.
