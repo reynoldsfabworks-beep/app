@@ -17,11 +17,14 @@ import { RadioGroup, TextArea, TextField } from "./fields";
 type Props = {
   /** Where the form is embedded, for analytics ("home" or "quote-page"). */
   source: string;
+  /** Heading level for step titles: 3 when embedded under an h2, 2 on /quote. */
+  headingLevel?: 2 | 3;
 };
 
 const LAST_INPUT_STEP = 2;
 
-export function QuoteWizard({ source }: Props) {
+export function QuoteWizard({ source, headingLevel = 3 }: Props) {
+  const H = headingLevel === 2 ? "h2" : "h3";
   const uid = useId();
   const [step, setStep] = useState(0);
   const [area, setArea] = useState<AreaCheckResult | null>(null);
@@ -101,9 +104,9 @@ export function QuoteWizard({ source }: Props) {
           onSubmit={step === LAST_INPUT_STEP ? handleSubmit(onSubmit) : (e) => (e.preventDefault(), void next())}
           className="mt-8"
         >
-          <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-3xl text-navy sm:text-4xl">
+          <H id={headingId} ref={headingRef} tabIndex={-1} className="text-3xl text-navy sm:text-4xl">
             {stepHeadings[step]}
-          </h3>
+          </H>
 
           {/* Honeypot: hidden from people and assistive tech. Bots tend to fill it. */}
           <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
@@ -230,9 +233,9 @@ export function QuoteWizard({ source }: Props) {
         </form>
       ) : (
         <div className="mt-8">
-          <h3 ref={headingRef} tabIndex={-1} className="text-3xl text-navy sm:text-4xl">
+          <H ref={headingRef} tabIndex={-1} className="text-3xl text-navy sm:text-4xl">
             {quoteCopy.done.title(submittedName)}
-          </h3>
+          </H>
           <p className="mt-4 text-lg">{quoteCopy.done.body}</p>
           <p className="mt-2 text-muted">Need to add something? Give us a call.</p>
           <div className="mt-6">
