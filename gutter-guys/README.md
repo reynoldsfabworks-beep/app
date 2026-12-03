@@ -1,0 +1,182 @@
+# Gutter Guys website
+
+The website for **Gutter Guys, Newark gutter cleaning**: gutter cleaning and
+gutter care for homes across the San Francisco Bay Area.
+
+Built with Next.js (App Router), TypeScript and Tailwind CSS. Every public
+page is prerendered as static HTML. The only server code is the quote form's
+`/api/quote` route.
+
+- What still needs your input: [TODO.md](./TODO.md)
+- What to do around launch: [docs/LAUNCH_CHECKLIST.md](./docs/LAUNCH_CHECKLIST.md)
+
+## Where things live
+
+| To change | Edit |
+| --- | --- |
+| Name, phone, email, hours, base city, license, insurance, reviews, profiles, prices | `config/business.ts` |
+| Which services you offer | `config/services.ts` (`enabled: true/false`) |
+| Counties and cities | `config/areas.ts` (drives pages, schema, the picker and the sitemap) |
+| Job photos and the before/after slider | `config/photos.ts` and `public/photos/` |
+| Page wording | `src/content/` (services, counties, cities, guides, FAQ, page intros) |
+| Colors | `src/app/globals.css` (tokens) and `src/lib/brand.ts` (icons, share image) |
+
+Empty values hide themselves. If a fact such as hours, license, reviews or a
+profile link is not filled in, nothing about it appears on the site or in the
+structured data. Prices stay hidden on the live site until you set
+`pricing.published: true`. Preview and local builds show the placeholder
+prices with a note so you can test the estimator.
+
+## Run it locally
+
+Needs Node.js 22.12 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+Checks (run all of these before pushing):
+
+```bash
+npm run lint
+```
+
+```bash
+npm run typecheck
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+`npm run build` also runs `scripts/check-html.mjs`. It fails the build if any
+page is missing its H1, title, description, canonical, phone number or
+business JSON-LD, or if "TODO", "[YOUR" or lorem ipsum text would show on the
+site.
+
+To try the production build locally:
+
+```bash
+npm start
+```
+
+## Deploy on Vercel
+
+The repository holds other code at its root, so this app lives in the
+`gutter-guys/` folder. Vercel needs to be told that.
+
+1. Push this branch to GitHub and merge it into the branch you deploy from
+   (usually `main`).
+2. In Vercel, choose **Add New > Project**, then **Import** the
+   `reynoldsfabworks-beep/app` repository.
+3. On the configure screen:
+   - **Root Directory**: click **Edit** and pick `gutter-guys`.
+   - **Framework Preset**: Next.js (detected automatically).
+   - Leave the build, output and install commands at their defaults.
+4. Open **Environment Variables** and add the values from the table below
+   for **Production** (and Preview if you want the form to send email from
+   previews too).
+5. Click **Deploy**. When it finishes you get a `*.vercel.app` address to
+   check the site on.
+6. In the project, open the **Analytics** tab and enable Web Analytics, then
+   the **Speed Insights** tab and enable it. The site already includes both
+   scripts.
+
+Plan choice: Vercel's Hobby plan is meant for personal, non-commercial use,
+so a business site generally belongs on a paid plan. That is your call. Check
+Vercel's current pricing before you pick.
+
+### Environment variables
+
+| Name | Required | Value |
+| --- | --- | --- |
+| `SITE_URL` | Yes | `https://your-domain.com` (apex, https, no trailing slash) |
+| `RESEND_API_KEY` | For the quote form | API key from Resend |
+| `QUOTE_TO_EMAIL` | For the quote form | The inbox that should get quote requests |
+| `QUOTE_FROM_EMAIL` | For the quote form | e.g. `Gutter Guys <quotes@your-domain.com>`, on a domain verified in Resend |
+| `OLD_DOMAINS` | If you had an old domain | e.g. `old-name.com,www.old-name.com` |
+| `GOOGLE_SITE_VERIFICATION` | Optional | The `content` value of Google's HTML tag |
+| `BING_SITE_VERIFICATION` | Optional | The `content` value of Bing's HTML tag |
+
+`SITE_URL` is read at build time. After changing it, redeploy.
+
+### Connect your domain
+
+1. In the Vercel project, open **Settings > Domains**.
+2. Add your apex domain, e.g. `your-domain.com`.
+3. Add `www.your-domain.com` too. Set it to **redirect** to
+   `your-domain.com`, and pick **301 Moved Permanently** as the status code.
+   The site also redirects www to the apex on its own, as a backup.
+4. Vercel then shows the DNS records each domain needs. At your domain
+   registrar's DNS settings, add:
+   - for the apex (`@`): an **A** record
+   - for `www`: a **CNAME** record
+
+   **Copy the exact values from Vercel's Domains screen.** Do not use values
+   from this README or anywhere else. They can differ between projects and
+   change over time.
+5. Delete any older A, AAAA or CNAME records for `@` and `www` that point
+   somewhere else (for example the registrar's parking page). Leave MX and
+   TXT records alone; your email depends on them.
+6. Wait until Vercel shows both domains as valid. It issues the HTTPS
+   certificate on its own. DNS changes can take from minutes to a few hours.
+7. Set `SITE_URL` to `https://your-domain.com` and redeploy.
+
+### Redirect an old domain
+
+1. Add the old domain (and its `www`) to the same Vercel project under
+   **Settings > Domains**, and point its DNS at Vercel the same way as above.
+2. Either set each one to **redirect** to your new domain with a 301 in that
+   screen, or list them in `OLD_DOMAINS` and redeploy. Both send every old
+   URL to the same path on the new domain.
+3. Keep the old domain registered for at least a year so links and search
+   results that still use it keep working.
+
+## Quote form email (Resend)
+
+1. Create a Resend account and add your domain under **Domains**.
+2. Add the DNS records Resend shows (copy them exactly) at your registrar,
+   then wait for Resend to verify the domain.
+3. Create an API key with sending access.
+4. Put it in `RESEND_API_KEY` on Vercel, along with `QUOTE_TO_EMAIL` and
+   `QUOTE_FROM_EMAIL`, and redeploy.
+5. Send a test request from the live `/quote` page.
+
+The form checks every field on the server, has a hidden spam trap, allows 5
+requests per visitor per 10 minutes, and accepts up to 3 photos (they are
+shrunk in the browser first). On the live site the server logs nothing from
+the form except Resend's error status code if a send fails.
+
+## Tell search engines about changes (IndexNow)
+
+After each production deploy that changes pages:
+
+```bash
+SITE_URL=https://your-domain.com npm run indexnow
+```
+
+It reads the live sitemap and sends every URL to IndexNow (used by Bing and
+others). The key file `public/e0f3e468f42f3a3e13e1ee9989a21f12.txt` must stay
+in place.
+
+## Search and AI crawlers
+
+- `/robots.txt` allows search engines and AI assistants' crawlers, with a
+  comment above each saying who it belongs to. Edit the list in
+  `src/lib/robots.ts`.
+- `/sitemap.xml` lists every indexable page with its last-changed date, taken
+  from `src/content/dates.ts` and each guide's `dateModified`. When you change
+  a page's wording, update the matching date there.
+- `/llms.txt` gives AI tools a plain-text summary of the business and links.
+- Every page has JSON-LD structured data: the business, the website, and,
+  where they apply, services, FAQs, breadcrumbs and articles.

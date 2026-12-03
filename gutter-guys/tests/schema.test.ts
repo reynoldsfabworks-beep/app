@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { business, type Business } from "@config/business";
+import { counties } from "@config/areas";
+import { enabledServices } from "@config/services";
+import { allCities } from "@/lib/areas";
+import { areaServed, businessSchema, sameAs, serializeJsonLd, siteGraph } from "@/lib/schema";
+
+describe("business structured data", () => {
+  const node = businessSchema();
+
+  it("pairs the brand with its city and service", () => {
+    expect(node.name).toBe("Gutter Guys");
+    expect(node.alternateName).toBe(`Gutter Guys ${business.baseCity}`);
+    expect(String(node.description)).toContain(`Gutter Guys, ${business.baseCity} gutter cleaning`);
+  });
+
+  it("uses the configured phone and no street address", () => {
+    expect(node.telephone).toBe("+15103714872");
+    const address = node.address as Record<string, string>;
+    expect(address.addressLocality).toBe(business.baseCity);
+    expect(address.streetAddress).toBeUndefined();
+  });
+
+  it("lists every county and every city in areaServed", () => {
+    const names = areaServed().map((a) => a.name);
+    for (const c of counties) expect(names).toContain(c.schemaName);
+    for (const c of allCities()) expect(names).toContain(`${c.name}, CA`);
+    expect(names).toContain("San Francisco, CA");
+  });
+
+  it("offers only enabled services", () => {
+    const catalog = node.hasOfferCatalog as { itemListElement: { itemOffered: { name: string } }[] };
+    expect(catalog.itemListElement.map((o) => o.itemOffered.name)).toEqual(enabledServices.map((s) => s.name));
+  });
+
+  it("leaves out facts that are not filled in", () => {
+    const empty: Business = {
+      ...business,
+      legalName: undefined,
+      email: undefined,
+      hours: undefined,
+      reviews: [],
+      profiles: { googleBusinessProfile: "", yelp: "", facebook: "", instagram: "", nextdoor: "", angi: "" },
+      pricing: { ...business.pricing, published: false },
+    };
+    const n = businessSchema(empty);
+    for (const key of ["legalName", "email", "openingHoursSpecification", "aggregateRating", "review", "sameAs", "priceRange"]) {
+      expect(n[key], key).toBeUndefined();
+    }
+  });
+
+  it("adds ratings, hours, sameAs and price only from real config values", () => {
+    const filled: Business = {
+      ...business,
+      legalName: "Example LLC",
+      hours: [{ days: ["Monday"], opens: "07:00", closes: "18:00" }],
+      reviews: [{ author: "A", rating: 5, body: "Great", date: "2026-01-01" }],
+      profiles: { ...business.profiles, yelp: "https://www.yelp.com/biz/example" },
+      pricing: { ...business.pricing, published: true },
+    };
+    const n = businessSchema(filled);
+    expect(n.legalName).toBe("Example LLC");
+    expect(n.openingHoursSpecification).toBeDefined();
+    expect((n.aggregateRating as { reviewCount: number }).reviewCount).toBe(1);
+    expect(sameAs(filled)).toEqual(["https://www.yelp.com/biz/example"]);
+    expect(n.priceRange).toMatch(/^From \$/);
+  });
+
+  it("site graph holds WebSite and the business", () => {
+    const graph = siteGraph()["@graph"] as { "@type": string }[];
+    expect(graph.map((g) => g["@type"])).toEqual(["WebSite", "HomeAndConstructionBusiness"]);
+  });
+
+  it("escapes < so JSON-LD cannot close its script tag", () => {
+    expect(serializeJsonLd({ x: "</script>" })).not.toContain("</script>");
+  });
+});
