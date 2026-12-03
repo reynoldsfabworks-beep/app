@@ -1,7 +1,7 @@
 type LogoMarkProps = {
   /** Towers, cables and suspenders. */
   bridgeColor?: string;
-  /** Gutter channel and water drop. */
+  /** Gutter channel and downspout. */
   baseColor?: string;
   /** Accessible name. Omit when the mark sits next to visible brand text. */
   title?: string;
@@ -10,7 +10,7 @@ type LogoMarkProps = {
 
 /**
  * Golden Gate Gutters mark: a suspension bridge on a gutter channel with a
- * water drop below. Geometry from the brand sheet (viewBox 160 x 136).
+ * downspout. Bridge and gutter geometry from the brand sheet (viewBox 160 x 136).
  */
 export function LogoMark({
   bridgeColor = "var(--color-orange)",
@@ -43,7 +43,9 @@ export function LogoMark({
         <path strokeWidth="1.8" d="M56 57V90M64 67V90M72 74V90M80 76V90M88 74V90M96 67V90M104 57V90" />
       </g>
       <path fill={baseColor} d="M0 90H160V98Q160 105 153 105H7Q0 105 0 98Z" />
-      <path fill={baseColor} d="M80 107C74 116 70 120 70 125A10 10 0 0 0 90 125C90 120 86 116 80 107Z" />
+      {/* Downspout: outlet collar under the gutter, a straight run, then an elbow kicking out. */}
+      <rect fill={baseColor} x="133" y="103" width="16" height="5" rx="1.5" />
+      <path fill={baseColor} d="M136 107V120A13 13 0 0 0 149 133H158V123H149A3 3 0 0 1 146 120V107Z" />
     </svg>
   );
 }
