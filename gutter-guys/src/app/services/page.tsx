@@ -1,0 +1,30 @@
+import { CtaBand } from "@/components/layout/CtaBand";
+import { PageIntro } from "@/components/layout/PageIntro";
+import { Section } from "@/components/layout/Section";
+import { ServicesGrid } from "@/components/home/ServicesGrid";
+import { HowItWorks } from "@/components/home/HowItWorks";
+import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { howItWorks, pages } from "@/content/pages";
+import { pageMetadata } from "@/lib/seo";
+
+const copy = pages.services;
+
+export const metadata = pageMetadata(copy);
+
+export default function ServicesPage() {
+  return (
+    <>
+      <PageIntro heading={copy.heading} answer={copy.answer} trail={[{ name: "Services", path: copy.path }]}>
+        <CallButton location="services-intro" />
+        <QuoteButton tone="dark" />
+      </PageIntro>
+      <Section id="list" heading="Which gutter service do you need?" tone="off-white">
+        <ServicesGrid />
+      </Section>
+      <Section id="how" heading="How does booking work?">
+        <HowItWorks steps={howItWorks} />
+      </Section>
+      <CtaBand location="services-cta" />
+    </>
+  );
+}

@@ -1,0 +1,154 @@
+/**
+ * Frequently asked questions. Answers that depend on business facts (prices,
+ * hours, license, insurance) are built from config/business.ts, and the
+ * question is left out entirely when the fact is not set.
+ */
+import { business } from "@config/business";
+import { enabledServices } from "@config/services";
+import { counties } from "@config/areas";
+import { formatList, formatMoney, pricesVisible, startingPrice } from "@/lib/format";
+import { formatHours } from "@/lib/hours";
+
+export type FaqItem = {
+  id: string;
+  question: string;
+  answer: string[];
+};
+
+export function getFaqs(): FaqItem[] {
+  const items: (FaqItem | null)[] = [
+    {
+      id: "how-often",
+      question: "How often should gutters be cleaned in the Bay Area?",
+      answer: [
+        "At least once a year for most homes, in late fall after the leaves drop and before the big winter storms. Homes under pines, oaks, redwoods or eucalyptus often need a second cleaning in late winter or spring, and homes near wildland benefit from one before fire season.",
+      ],
+    },
+    costFaq(),
+    {
+      id: "areas",
+      question: "Where does Gutter Guys work?",
+      answer: [
+        `${business.name} is based in ${business.baseCity} and works across the San Francisco Bay Area: ${formatList(
+          counties.filter((c) => c.tier === "core").map((c) => c.name),
+        )}.`,
+        `We also serve nearby ${formatList(
+          counties.filter((c) => c.tier === "nearby").map((c) => c.name),
+        )}. Call ${business.phone.display} to check your street.`,
+      ],
+    },
+    {
+      id: "services",
+      question: "What services does Gutter Guys offer?",
+      answer: [`${formatList(enabledServices.map((s) => s.name))}, for homes across the Bay Area.`],
+    },
+    {
+      id: "best-time",
+      question: "When is the best time to book a gutter cleaning?",
+      answer: [
+        "Late fall, after most of the leaves have dropped and before the biggest storms of December through February. Fall is when most people want their gutters cleaned, so booking early gives you more choice of dates. If the trees near you hold their leaves late, schedule after most have fallen.",
+      ],
+    },
+    {
+      id: "quote",
+      question: "How do I get a quote?",
+      answer: [
+        `Call ${business.phone.display}, or fill out the quote form with your name, a phone number or email, your city and the service you need. Photos of your gutters help us give an accurate price.`,
+      ],
+    },
+    {
+      id: "photos",
+      question: "Can I send photos of my gutters?",
+      answer: [
+        "Yes. The quote form takes up to three photos. Pictures taken from the ground showing the gutters, any sagging or leaks, and the trees over the roof help us understand the job before we arrive.",
+      ],
+    },
+    {
+      id: "signs",
+      question: "How do I know if my gutters are clogged?",
+      answer: [
+        "Look for water spilling over the edge during rain, plants growing in the gutter, sagging sections, downspouts that stay dry in a storm, stains on the siding below, and puddles or washed-out soil along the foundation.",
+      ],
+    },
+    enabled("gutter-guard-installation")
+      ? {
+          id: "gutter-guards",
+          question: "Do gutter guards mean I never have to clean my gutters?",
+          answer: [
+            "No. Gutter guards keep most leaves out, but fine needles, pollen and roof grit still build up on top or slip through. Guarded gutters still need a check and a brush-off about once a year, and a full cleaning when water stops flowing freely.",
+          ],
+        }
+      : null,
+    enabled("downspout-flushing")
+      ? {
+          id: "downspout-flushing",
+          question: "What is downspout flushing?",
+          answer: [
+            "It means running water through each downspout to find and clear clogs, which usually form at the elbows where the pipe bends. A blocked downspout makes even a clean gutter overflow, so flushing is often done right after a gutter cleaning.",
+          ],
+        }
+      : null,
+    {
+      id: "if-not-cleaned",
+      question: "What happens if gutters are not cleaned?",
+      answer: [
+        "Water spills over the edge instead of reaching the downspouts. Over a wet winter that can rot fascia boards, damage siding, wash soil away from the foundation and let water into crawl spaces. Heavy, waterlogged gutters can also sag and pull away from the house.",
+      ],
+    },
+    {
+      id: "diy",
+      question: "Is it safe to clean my own gutters?",
+      answer: [
+        "On a single-story home with a sturdy ladder on firm, level ground, many people do. Avoid ladders in rain or wind, never lean a ladder on the gutter, and get help for second-story homes, steep roofs and hillside lots. Ladder falls are a common cause of serious injuries at home.",
+      ],
+    },
+    business.hours && business.hours.length > 0
+      ? {
+          id: "hours",
+          question: "What are your hours?",
+          answer: [`${formatHours(business.hours)}. Call ${business.phone.display}.`],
+        }
+      : null,
+    licenseFaq(),
+  ];
+  return items.filter((i): i is FaqItem => i !== null);
+}
+
+export function getFaqsById(ids: string[]): FaqItem[] {
+  const all = getFaqs();
+  return ids.map((id) => all.find((f) => f.id === id)).filter((f): f is FaqItem => Boolean(f));
+}
+
+function enabled(slug: string): boolean {
+  return enabledServices.some((s) => s.slug === slug);
+}
+
+function costFaq(): FaqItem {
+  const base =
+    "The price depends on how many stories your home has, how many feet of gutter it has, how much debris is in them and how easy they are to reach.";
+  if (pricesVisible()) {
+    const from = startingPrice();
+    return {
+      id: "cost",
+      question: "How much does gutter cleaning cost?",
+      answer: [
+        `${base} Gutter cleaning starts at ${formatMoney(from)}. Try the instant estimate for a range for your home, or request a quote for an exact price.`,
+      ],
+    };
+  }
+  return {
+    id: "cost",
+    question: "How much does gutter cleaning cost?",
+    answer: [`${base} Call ${business.phone.display} or request a quote, and we will give you a price before any work starts.`],
+  };
+}
+
+function licenseFaq(): FaqItem | null {
+  const parts: string[] = [];
+  if (business.license) {
+    parts.push(`${business.name} holds ${business.license.label} number ${business.license.number}.`);
+  }
+  if (business.insurance) parts.push(`${business.insurance}.`);
+  if (parts.length === 0) return null;
+  return { id: "license", question: "What license and insurance do you carry?", answer: parts };
+}

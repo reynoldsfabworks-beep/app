@@ -1,0 +1,154 @@
+import type { SVGProps } from "react";
+import type { ServiceConfig } from "@config/services";
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+/** Simple line icons (24px grid, 2px stroke, currentColor). Decorative by default. */
+function Icon({ children, ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const PhoneIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+  </Icon>
+);
+
+export const ArrowIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);
+
+export const CheckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M20 6 9 17l-5-5" />
+  </Icon>
+);
+
+export const PinIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z" />
+    <circle cx="12" cy="10" r="3" />
+  </Icon>
+);
+
+export const MapIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
+    <path d="M9 4v14M15 6v14" />
+  </Icon>
+);
+
+export const ClockIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+);
+
+export const ShieldIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    <path d="m9 12 2 2 4-4" />
+  </Icon>
+);
+
+export const StarIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" />
+  </Icon>
+);
+
+export const CalendarIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </Icon>
+);
+
+export const RainIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3" />
+    <path d="M8 19v2M8 13v2M16 19v2M16 13v2M12 21v2M12 15v2" />
+  </Icon>
+);
+
+export const CameraIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" />
+    <circle cx="12" cy="13" r="3" />
+  </Icon>
+);
+
+export const MenuIcon = ({ open, ...p }: IconProps & { open?: boolean }) => (
+  <Icon {...p}>{open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 6h16M4 12h16M4 18h16" />}</Icon>
+);
+
+/* Service icons */
+
+export const GutterIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 8h20" />
+    <path d="M3 8v4a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V8" />
+    <path d="M7 11.5c1.5-1 3-1 4.5 0s3 1 4.5 0" />
+  </Icon>
+);
+
+export const DownspoutIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 4h12v3H3z" />
+    <path d="M11 7v4a3 3 0 0 0 3 3h0a3 3 0 0 1 3 3v4" />
+    <path d="M15 7v2" />
+    <path d="M20 21v-2" />
+  </Icon>
+);
+
+export const WrenchIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M14.7 6.3a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 0-5-5l2.6 2.6-.6 2.4-2.4.6z" />
+  </Icon>
+);
+
+export const GuardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 9v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V9" />
+    <path d="M2 9h20" />
+    <path d="M5 6l2 3M9 6l2 3M13 6l2 3M17 6l2 3" />
+  </Icon>
+);
+
+export const RoofIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 12 12 4l10 8" />
+    <path d="M5 10v10h14V10" />
+    <path d="M14 7.5l1.5-1.5M8 9l1-1" />
+  </Icon>
+);
+
+const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.Element> = {
+  gutter: GutterIcon,
+  downspout: DownspoutIcon,
+  wrench: WrenchIcon,
+  guard: GuardIcon,
+  roof: RoofIcon,
+};
+
+export function ServiceIcon({ name, ...p }: IconProps & { name: ServiceConfig["icon"] }) {
+  const C = serviceIcons[name];
+  return <C {...p} />;
+}

@@ -1,0 +1,156 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { beforeAfter, jobPhotos } from "@config/photos";
+import { enabledServices, getService } from "@config/services";
+import { Sections } from "@/components/content/Blocks";
+import { FaqList } from "@/components/content/FaqList";
+import { HowItWorks } from "@/components/home/HowItWorks";
+import { ServicesGrid } from "@/components/home/ServicesGrid";
+import { CtaBand } from "@/components/layout/CtaBand";
+import { PageIntro } from "@/components/layout/PageIntro";
+import { Section } from "@/components/layout/Section";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { BeforeAfterSlider } from "@/components/tools/BeforeAfterSlider";
+import { PhotoSlot } from "@/components/tools/PhotoSlot";
+import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { CheckIcon } from "@/components/ui/icons";
+import { getFaqsById } from "@/content/faq";
+import { getGuide } from "@/content/guides";
+import { serviceContent } from "@/content/services";
+import { faqSchema, serviceSchema } from "@/lib/schema";
+import { pageMetadata } from "@/lib/seo";
+import { showPlaceholders } from "@/lib/site";
+
+/** Keeps the build valid if every service is switched off. */
+const PLACEHOLDER = "__none__";
+
+// The whole page depends on the slug, so a shared App Shell would be empty.
+export const instant = false;
+
+export function generateStaticParams() {
+  const slugs = enabledServices.filter((s) => serviceContent[s.slug]).map((s) => ({ slug: s.slug }));
+  return slugs.length > 0 ? slugs : [{ slug: PLACEHOLDER }];
+}
+
+function load(slug: string) {
+  const service = getService(slug);
+  const content = serviceContent[slug];
+  return service && content ? { service, content } : null;
+}
+
+export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
+  const data = load((await params).slug);
+  if (!data) return {};
+  return pageMetadata({ title: data.content.title, description: data.content.description, path: `/services/${data.service.slug}` });
+}
+
+export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
+  const data = load((await params).slug);
+  if (!data) notFound();
+  const { service, content } = data;
+  const faqs = getFaqsById(content.faqIds);
+  const guides = content.guides.map(getGuide).filter((g) => g !== undefined);
+  const photos = jobPhotos.slice(0, 3);
+  const showShowcase = content.showcase && (beforeAfter || photos.length > 0 || showPlaceholders);
+
+  return (
+    <>
+      <JsonLd data={serviceSchema(service, content.answer)} />
+      {faqs.length > 0 ? <JsonLd data={faqSchema(faqs)} /> : null}
+
+      <PageIntro
+        heading={content.heading}
+        answer={content.answer}
+        trail={[
+          { name: "Services", path: "/services" },
+          { name: service.name, path: `/services/${service.slug}` },
+        ]}
+      >
+        <CallButton location={`service-${service.slug}`} />
+        <QuoteButton tone="dark" href={`/quote?service=${service.slug}`} />
+      </PageIntro>
+
+      <Section id="includes" heading={`What does ${service.noun} include?`}>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <ul className="grid gap-3">
+            {content.includes.map((item) => (
+              <li key={item} className="flex gap-3 text-lg">
+                <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-sky">
+                  <CheckIcon className="size-4" />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div className="rounded-card bg-off-white p-6">
+            <h3 className="text-xl">When do you need {service.noun}?</h3>
+            <ul className="mt-4 grid list-disc gap-2 pl-5 text-lg marker:text-navy">
+              {content.signs.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            {content.excludes ? (
+              <>
+                <h3 className="mt-6 text-xl">What is not included?</h3>
+                <ul className="mt-3 grid list-disc gap-2 pl-5 text-lg">
+                  {content.excludes.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
+        </div>
+      </Section>
+
+      <Section id="how" heading={`How does ${service.noun} work?`} tone="off-white">
+        <HowItWorks steps={content.steps} />
+      </Section>
+
+      <section aria-label={`More about ${service.noun}`} className="bg-white">
+        <div className="prose-gg mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20 [&>h2:first-child]:mt-0">
+          <Sections sections={content.sections} />
+        </div>
+      </section>
+
+      {showShowcase ? (
+        <Section id="results" heading="What does a cleaned gutter look like?" tone="off-white">
+          <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+            {beforeAfter || showPlaceholders ? <BeforeAfterSlider pair={beforeAfter} /> : null}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {photos.length > 0
+                ? photos.map((p) => <PhotoSlot key={p.src} photo={p} label={p.alt} />)
+                : showPlaceholders
+                  ? ["gutter full of leaves", "cleaned gutter and downspout"].map((l) => <PhotoSlot key={l} label={l} />)
+                  : null}
+            </div>
+          </div>
+        </Section>
+      ) : null}
+
+      {faqs.length > 0 ? (
+        <Section id="faq" heading={`Questions about ${service.noun}`}>
+          <FaqList items={faqs} />
+        </Section>
+      ) : null}
+
+      <Section id="related" heading="Related services and guides" tone="off-white">
+        <ServicesGrid exclude={service.slug} />
+        {guides.length > 0 ? (
+          <ul className="mt-8 grid gap-2">
+            {guides.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/guides/${g.slug}`} className="text-lg font-semibold underline decoration-2 underline-offset-4">
+                  {g.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </Section>
+
+      <CtaBand location={`service-${service.slug}-cta`} />
+    </>
+  );
+}
