@@ -17,6 +17,10 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { QuoteButton, CallButton } from "@/components/ui/buttons";
 import { ArrowIcon } from "@/components/ui/icons";
 
+// The whole page depends on the URL slug, so a shared App Shell would be empty.
+// Navigation waits for this page's prerendered HTML instead (still fully static).
+export const instant = false;
+
 export function generateStaticParams() {
   return confirmedServices.map((s) => ({ slug: s.slug }));
 }

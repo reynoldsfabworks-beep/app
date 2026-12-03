@@ -22,6 +22,10 @@ import { CheckIcon } from "@/components/ui/icons";
  */
 const PLACEHOLDER = "__no-city-pages__";
 
+// The whole page depends on the URL slug, so a shared App Shell would be empty.
+// Navigation waits for this page's prerendered HTML instead (still fully static).
+export const instant = false;
+
 export function generateStaticParams() {
   const cities = cityPageCities();
   return cities.length > 0 ? cities.map((c) => ({ city: c.slug })) : [{ city: PLACEHOLDER }];

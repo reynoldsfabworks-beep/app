@@ -35,15 +35,23 @@ export function QuoteWizard({ source, headingLevel = 3 }: Props) {
 
   const form = useForm<QuoteInput, unknown, QuoteData>({
     resolver: zodResolver(quoteSchema),
-    mode: "onTouched",
+    // Validate when the user presses Next/Send; clear a field's error as soon as it changes.
+    // (Re-validating on blur would move the buttons under the pointer mid-click.)
+    mode: "onSubmit",
     defaultValues: { location: "", name: "", phone: "", email: "", notes: "", company: "" },
   });
   const {
-    register,
+    register: rawRegister,
+    clearErrors,
     trigger,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = form;
+
+  const register = (name: keyof QuoteInput) =>
+    rawRegister(name, {
+      onChange: () => clearErrors(name === "phone" || name === "email" ? ["phone", "email"] : name),
+    });
 
   // Move focus to the new step's heading after the user changes steps.
   useEffect(() => {

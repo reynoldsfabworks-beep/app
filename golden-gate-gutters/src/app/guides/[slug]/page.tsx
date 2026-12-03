@@ -14,6 +14,10 @@ import { QuoteButton } from "@/components/ui/buttons";
 /** Placeholder keeps the build valid when every guide is a hidden draft. */
 const PLACEHOLDER = "__no-published-guides__";
 
+// The whole page depends on the URL slug, so a shared App Shell would be empty.
+// Navigation waits for this page's prerendered HTML instead (still fully static).
+export const instant = false;
+
 export function generateStaticParams() {
   const guides = publishedGuides();
   return guides.length > 0 ? guides.map((g) => ({ slug: g.slug })) : [{ slug: PLACEHOLDER }];
