@@ -70,6 +70,8 @@ export type Business = {
   };
   /** A few short paragraphs for /about. Hidden when empty. */
   aboutStory?: string[];
+  /** True when the owner does every job personally, with no crew. */
+  ownerOperated?: boolean;
   /** Promises you are willing to keep on every job, e.g. { title: "We call ahead", body: "..." }. Hidden when empty. */
   commitments?: { title: string; body: string }[];
   /** Profile links. Empty strings are ignored. */
@@ -202,6 +204,8 @@ export const business: Business = {
 
   // Jacob's own promises (Dec 2026). Shown on the About page. Only list what
   // happens on every job.
+  // Jacob works alone (Dec 2026).
+  ownerOperated: true,
   commitments: [
     {
       title: "A price before we start",

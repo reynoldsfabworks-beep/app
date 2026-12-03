@@ -286,3 +286,25 @@ describe("no invented claims in copy", () => {
       expect(s).toMatch(/\b(nothing|only if it is written|not)\b/i);
   });
 });
+
+describe("home page lists", async () => {
+  const { whyChooseUs, gutterSigns } = await import("@/content/pages");
+  const { business } = await import("@config/business");
+  const { getGuide } = await import("@/content/guides");
+
+  it("'why choose us' only uses facts from config", () => {
+    const items = whyChooseUs();
+    for (const c of business.commitments ?? [])
+      expect(items.map((i) => i.title)).toContain(c.title);
+    if (!business.insurance)
+      expect(items.some((i) => /insured/i.test(i.title))).toBe(false);
+    if (!business.ownerOperated)
+      expect(items.some((i) => /owner/i.test(i.title))).toBe(false);
+    for (const i of items) expect(i.body.length).toBeGreaterThan(10);
+  });
+
+  it("the signs list links to a real guide", () => {
+    expect(getGuide(gutterSigns.guideSlug)).toBeDefined();
+    expect(gutterSigns.items.length).toBeGreaterThanOrEqual(4);
+  });
+});

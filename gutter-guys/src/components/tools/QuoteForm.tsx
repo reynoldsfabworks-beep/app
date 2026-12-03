@@ -97,6 +97,11 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration
     if (s && serviceOptions.some((o) => o.value === s)) setService(s);
     if (input) setEstimateSummary(summarizeInput(business.pricing, input));
+    // From the ZIP code box on other pages. The field is uncontrolled.
+    const place = params.get("location")?.trim().slice(0, 120);
+    const field = formRef.current?.elements.namedItem("location");
+    if (place && field instanceof HTMLInputElement && !field.value)
+      field.value = place;
   }, []);
 
   useEffect(() => {

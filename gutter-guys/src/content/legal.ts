@@ -12,7 +12,9 @@ import { MAX_PHOTOS } from "@/lib/quoteSchema";
 import { p, table, ul, type ContentSection } from "./types";
 
 const name = business.name;
-const who = business.legalName ? `${business.legalName}, doing business as ${name}` : name;
+const who = business.legalName
+  ? `${business.legalName}, doing business as ${name}`
+  : name;
 const contactLine = business.email
   ? `call ${business.phone.display} or email ${business.email}`
   : `call ${business.phone.display}`;
@@ -36,7 +38,9 @@ export const privacyPolicy: LegalDoc = {
     {
       heading: "What information do we collect?",
       blocks: [
-        p("Only what we need to answer you and do the job. From the quote form:"),
+        p(
+          "Only what we need to answer you and do the job. From the quote form:",
+        ),
         ul(
           "Your name",
           "A phone number, an email address, or both (we need at least one to reply)",
@@ -81,20 +85,24 @@ export const privacyPolicy: LegalDoc = {
         p(
           `No. ${name} does not sell your personal information and does not share it for advertising. We do not give it to other businesses for their own marketing. We also do not let other companies use this website to collect information about what you do across other websites over time.`,
         ),
-        p("We only pass information to the service providers that help us run the business, and only what each one needs:"),
+        p(
+          "We only pass information to the service providers that help us run the business, and only what each one needs:",
+        ),
         ul(
           "Vercel, which hosts this website and, if you allow it, runs our page-view analytics",
           "Resend, which delivers quote requests from the website to our inbox",
           "The email and phone services we use to talk with you",
         ),
-        p("We may also share information when the law requires it, or to protect people or property."),
+        p(
+          "We may also share information when the law requires it, or to protect people or property.",
+        ),
       ],
     },
     {
       heading: "Does this site use cookies or analytics?",
       blocks: [
         p(
-          "We do not set cookies. If you allow it, we use Vercel Web Analytics and Speed Insights to count page views and see how fast pages load. They do not set cookies and are not used to identify you or to follow you to other sites. Without your OK, they do not load at all.",
+          "We do not set cookies. If you allow it, we use Vercel Web Analytics and Speed Insights to count page views and see how fast pages load. They do not set cookies and are not used to identify you or to follow you to other sites. We cut off anything after the question mark in a page address before it is sent, so what you type into a form, like your ZIP code, is not included. Without your OK, they do not load at all.",
         ),
         p(
           'If your browser sends a Global Privacy Control or Do Not Track signal, analytics stay off unless you turn them on yourself. You can change your choice at any time with the "Cookie settings" link at the bottom of every page. The cookie policy has the details.',
@@ -270,13 +278,23 @@ export const cookiePolicy: LegalDoc = {
     {
       heading: "What does the site store in my browser?",
       blocks: [
-        p("Two small settings, kept in your browser's local storage. They stay on your device and are never sent to us:"),
+        p(
+          "Two small settings, kept in your browser's local storage. They stay on your device and are never sent to us:",
+        ),
         table(
           "What the site stores in your browser",
           ["Name", "What it is for", "How long it stays"],
           [
-            ["gg-consent-v1", "Remembers whether you allowed analytics, so we do not ask on every page", "Until you clear it or change your choice"],
-            ["gg-rain-ready-v1", "Remembers which rain-ready checklist items you ticked", "Until you clear it or untick the items"],
+            [
+              "gg-consent-v1",
+              "Remembers whether you allowed analytics, so we do not ask on every page",
+              "Until you clear it or change your choice",
+            ],
+            [
+              "gg-rain-ready-v1",
+              "Remembers which rain-ready checklist items you ticked",
+              "Until you clear it or untick the items",
+            ],
           ],
         ),
       ],
@@ -285,10 +303,10 @@ export const cookiePolicy: LegalDoc = {
       heading: "What analytics do you use?",
       blocks: [
         p(
-          "Vercel Web Analytics, which counts page views and the pages people come from, and Vercel Speed Insights, which measures how fast pages load. Both are made by Vercel, the company that hosts this site. They do not set cookies and are not used to identify you or follow you to other sites.",
+          "Vercel Web Analytics, which counts page views and the pages people come from, and Vercel Speed Insights, which measures how fast pages load. Both are made by Vercel, the company that hosts this site. They do not set cookies and are not used to identify you or follow you to other sites. We cut off anything after the question mark in a page address before it is sent to them.",
         ),
         p(
-          "They load only after you choose \"Allow analytics\". If your browser sends a Global Privacy Control or Do Not Track signal, we treat that as a no until you say otherwise.",
+          'They load only after you choose "Allow analytics". If your browser sends a Global Privacy Control or Do Not Track signal, we treat that as a no until you say otherwise.',
         ),
       ],
     },

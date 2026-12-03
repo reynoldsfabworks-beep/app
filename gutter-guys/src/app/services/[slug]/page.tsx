@@ -29,7 +29,9 @@ const PLACEHOLDER = "__none__";
 export const instant = false;
 
 export function generateStaticParams() {
-  const slugs = enabledServices.filter((s) => serviceContent[s.slug]).map((s) => ({ slug: s.slug }));
+  const slugs = enabledServices
+    .filter((s) => serviceContent[s.slug])
+    .map((s) => ({ slug: s.slug }));
   return slugs.length > 0 ? slugs : [{ slug: PLACEHOLDER }];
 }
 
@@ -39,20 +41,29 @@ function load(slug: string) {
   return service && content ? { service, content } : null;
 }
 
-export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/services/[slug]">): Promise<Metadata> {
   const data = load((await params).slug);
   if (!data) return {};
-  return pageMetadata({ title: data.content.title, description: data.content.description, path: `/services/${data.service.slug}` });
+  return pageMetadata({
+    title: data.content.title,
+    description: data.content.description,
+    path: `/services/${data.service.slug}`,
+  });
 }
 
-export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
+export default async function ServicePage({
+  params,
+}: PageProps<"/services/[slug]">) {
   const data = load((await params).slug);
   if (!data) notFound();
   const { service, content } = data;
   const faqs = getFaqsById(content.faqIds);
   const guides = content.guides.map(getGuide).filter((g) => g !== undefined);
   const photos = jobPhotos.slice(0, 3);
-  const showShowcase = content.showcase && (beforeAfter || photos.length > 0 || showPlaceholders);
+  const showShowcase =
+    content.showcase && (beforeAfter || photos.length > 0 || showPlaceholders);
 
   return (
     <>
@@ -104,7 +115,11 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         </div>
       </Section>
 
-      <Section id="how" heading={`How does ${service.noun} work?`} tone="off-white">
+      <Section
+        id="how"
+        heading={`How does ${service.noun} work?`}
+        tone="off-white"
+      >
         <HowItWorks steps={content.steps} />
       </Section>
 
@@ -115,14 +130,25 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       </section>
 
       {showShowcase ? (
-        <Section id="results" heading="What does a cleaned gutter look like?" tone="off-white">
+        <Section
+          id="results"
+          heading="What does a cleaned gutter look like?"
+          tone="off-white"
+        >
           <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-            {beforeAfter || showPlaceholders ? <BeforeAfterSlider pair={beforeAfter} /> : null}
+            {beforeAfter || showPlaceholders ? (
+              <BeforeAfterSlider pair={beforeAfter} />
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
               {photos.length > 0
-                ? photos.map((p) => <PhotoSlot key={p.src} photo={p} label={p.alt} />)
+                ? photos.map((p) => (
+                    <PhotoSlot key={p.src} photo={p} label={p.alt} />
+                  ))
                 : showPlaceholders
-                  ? ["gutter full of leaves", "cleaned gutter and downspout"].map((l) => <PhotoSlot key={l} label={l} />)
+                  ? [
+                      "gutter full of leaves",
+                      "cleaned gutter and downspout",
+                    ].map((l) => <PhotoSlot key={l} label={l} />)
                   : null}
             </div>
           </div>
@@ -135,13 +161,20 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         </Section>
       ) : null}
 
-      <Section id="related" heading="Related services and guides" tone="off-white">
+      <Section
+        id="related"
+        heading="Related services and guides"
+        tone="off-white"
+      >
         <ServicesGrid exclude={service.slug} />
         {guides.length > 0 ? (
           <ul className="mt-8 grid gap-2">
             {guides.map((g) => (
               <li key={g.slug}>
-                <Link href={`/guides/${g.slug}`} className="text-lg font-semibold underline decoration-2 underline-offset-4">
+                <Link
+                  href={`/guides/${g.slug}`}
+                  className="text-lg font-semibold underline decoration-2 underline-offset-4"
+                >
                   {g.title}
                 </Link>
               </li>
@@ -150,7 +183,10 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         ) : null}
       </Section>
 
-      <CtaBand location={`service-${service.slug}-cta`} />
+      <CtaBand
+        location={`service-${service.slug}-cta`}
+        service={service.slug}
+      />
     </>
   );
 }

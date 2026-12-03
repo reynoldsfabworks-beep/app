@@ -7,6 +7,7 @@
  * cleanup) belong in config/business.ts `commitments`, set by the owner.
  */
 import { business } from "@config/business";
+import { isAlwaysOpen } from "@/lib/hours";
 import { enabledServices, handyman } from "@config/services";
 import { counties } from "@config/areas";
 import {
@@ -165,12 +166,49 @@ export const homeCopy = {
     "Clear gutters before the rain, and a hand with other home care needs.",
   servicesHeading: `What can ${business.name} do for your home?`,
   howHeading: "How does it work?",
+  whyHeading: `Why choose ${business.name}?`,
   estimatorHeading: "How much will my gutter cleaning cost?",
   areasHeading: `Where does ${business.name} work?`,
   faqHeading: "Questions homeowners ask",
   ctaHeading: "Ready for the rain?",
   ctaBody:
     "Book a gutter cleaning before the next storm. Calling is the quickest way to get on the schedule.",
+};
+
+/** "Why choose us" checklist on the home page, built only from real facts in config. */
+export function whyChooseUs(): { title: string; body: string }[] {
+  const items: { title: string; body: string }[] = [];
+  if (business.ownerOperated)
+    items.push({
+      title: "The owner does the job",
+      body: `${business.name} is a one-person business. The person you talk to on the phone is the person who shows up and does the work.`,
+    });
+  if (isAlwaysOpen(business.hours))
+    items.push({
+      title: "Open 24 hours",
+      body: `${business.phone.texts ? "Call or text" : "Call"} any time, day or night, 7 days a week.`,
+    });
+  if (business.insurance)
+    items.push({
+      title: business.insurance.short,
+      body: business.insurance.detail,
+    });
+  return [...items, ...(business.commitments ?? [])];
+}
+
+/** Short list of warning signs on the home page. The full guide has more. */
+export const gutterSigns = {
+  heading: "Do your gutters need cleaning?",
+  intro: "Watch for these signs from the ground, during or after a rain.",
+  items: [
+    "Water spills over the edge of the gutter when it rains",
+    "Plants, grass or moss grow in the gutter",
+    "A gutter sags or pulls away from the roof",
+    "A downspout stays dry during a storm",
+    "Stains or peeling paint on the siding below the gutter",
+    "Puddles or washed-out soil along the foundation",
+  ],
+  guideSlug: "signs-your-gutters-are-clogged",
 };
 
 export const howItWorks = [

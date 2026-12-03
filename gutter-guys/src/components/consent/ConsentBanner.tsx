@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { withoutQuery } from "@/lib/analytics";
 import {
   onOpenConsentSettings,
   readConsent,
@@ -58,8 +59,8 @@ export function ConsentBanner({ analytics }: { analytics: boolean }) {
     <>
       {analytics && state === "granted" ? (
         <Suspense fallback={null}>
-          <Analytics />
-          <SpeedInsights />
+          <Analytics beforeSend={withoutQuery} />
+          <SpeedInsights beforeSend={withoutQuery} />
         </Suspense>
       ) : null}
       {showPanel ? (

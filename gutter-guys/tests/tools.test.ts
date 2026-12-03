@@ -307,3 +307,20 @@ describe("helpers", () => {
     if (!business.license && faq) expect(faq.question).not.toMatch(/license/i);
   });
 });
+
+describe("analytics URLs", async () => {
+  const { withoutQuery } = await import("@/lib/analytics");
+  it("drops the query string and fragment", () => {
+    expect(
+      withoutQuery({
+        type: "pageview",
+        url: "https://x.test/quote?location=94560&service=a#top",
+      }).url,
+    ).toBe("https://x.test/quote");
+    expect(
+      withoutQuery({ type: "pageview", url: "https://x.test/faq#cost" }).url,
+    ).toBe("https://x.test/faq");
+    const plain = { type: "pageview", url: "https://x.test/" };
+    expect(withoutQuery(plain)).toBe(plain);
+  });
+});

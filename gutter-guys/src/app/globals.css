@@ -87,6 +87,11 @@
     outline-color: var(--color-sky);
   }
 
+  /* A white card inside a dark section goes back to the navy outline. */
+  .surface-dark .surface-light :focus-visible {
+    outline-color: var(--color-navy);
+  }
+
   ::selection {
     background: var(--color-sky);
     color: var(--color-navy);
@@ -125,7 +130,8 @@
     height: 0.875rem;
     border-radius: 999px;
     background:
-      linear-gradient(rgb(16 42 72 / 0.35), rgb(16 42 72 / 0.35)) center / calc(100% - 1rem) 0.25rem no-repeat,
+      linear-gradient(rgb(16 42 72 / 0.35), rgb(16 42 72 / 0.35)) center /
+        calc(100% - 1rem) 0.25rem no-repeat,
       var(--color-sky);
   }
 
