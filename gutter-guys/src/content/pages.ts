@@ -9,7 +9,13 @@
 import { business } from "@config/business";
 import { enabledServices, handyman } from "@config/services";
 import { counties } from "@config/areas";
-import { capitalize, formatList, formatMoney, pricesVisible, startingPrice } from "@/lib/format";
+import {
+  capitalize,
+  formatList,
+  formatMoney,
+  pricesVisible,
+  startingPrice,
+} from "@/lib/format";
 
 export type PageCopy = {
   path: string;
@@ -23,11 +29,18 @@ export type PageCopy = {
 
 const city = business.baseCity;
 const phone = business.phone.display;
-const coreNames = counties.filter((c) => c.tier === "core").map((c) => c.name.replace(/ County$/, ""));
-const nearbyNames = counties.filter((c) => c.tier === "nearby").map((c) => c.name.replace(/ County$/, ""));
+const coreNames = counties
+  .filter((c) => c.tier === "core")
+  .map((c) => c.name.replace(/ County$/, ""));
+const nearbyNames = counties
+  .filter((c) => c.tier === "nearby")
+  .map((c) => c.name.replace(/ County$/, ""));
 
 /** Everything offered, as one phrase: "gutter cleaning, ... and handyman work". */
-const offerNouns = [...enabledServices.map((s) => s.noun), ...(handyman.enabled ? [handyman.noun] : [])];
+const offerNouns = [
+  ...enabledServices.map((s) => s.noun),
+  ...(handyman.enabled ? [handyman.noun] : []),
+];
 const offerList = formatList(offerNouns);
 
 /** "Gutter Guys, Newark gutter cleaning": the brand always travels with its place and service. */
@@ -49,7 +62,9 @@ export const pages = {
     description: `${capitalize(offerList)} from ${business.name} in ${city}, CA.`,
     heading: "Services",
     answer: `${business.name} offers ${offerList} for homes across the San Francisco Bay Area. Most homes need a gutter cleaning once a year, in late fall before the heavy rain. ${
-      handyman.enabled ? "For other home care needs, describe the job and we will say if we can help." : `Call ${phone} to book.`
+      handyman.enabled
+        ? "For other home care needs, describe the job and we will say if we can help."
+        : `Call ${phone} to book.`
     }`,
   },
   serviceAreas: {
@@ -78,9 +93,13 @@ export const pages = {
   about: {
     path: "/about",
     title: "About Us",
-    description: `About ${brandLine}: gutter cleaning and home care needs for homes across the San Francisco Bay Area.`,
+    description: `About ${brandLine}${business.founder ? `, started by ${business.founder.name}` : ""}: gutter cleaning and home care needs across the San Francisco Bay Area.`,
     heading: `About ${business.name}`,
-    answer: `${business.name} is a local business based in ${city}, CA, that cleans gutters and helps with other home care needs across the San Francisco Bay Area and nearby counties. We come to you, look at the job, give you a price and do the work. Call ${phone} to talk it through.`,
+    answer: `${business.name} is a local business based in ${city}, CA, that cleans gutters and helps with other home care needs across the San Francisco Bay Area and nearby counties. ${
+      business.founder
+        ? `${business.founder.name} started it ${business.founder.reason}.`
+        : "We come to you, look at the job, give you a price and do the work."
+    } Call ${phone} to talk it through.`,
   },
   contact: {
     path: "/contact",
@@ -142,14 +161,16 @@ export const pages = {
 
 /** Home page section headings and short copy. */
 export const homeCopy = {
-  valueProp: "Clear gutters before the rain, and a hand with other home care needs.",
+  valueProp:
+    "Clear gutters before the rain, and a hand with other home care needs.",
   servicesHeading: `What can ${business.name} do for your home?`,
   howHeading: "How does it work?",
   estimatorHeading: "How much will my gutter cleaning cost?",
   areasHeading: `Where does ${business.name} work?`,
   faqHeading: "Questions homeowners ask",
   ctaHeading: "Ready for the rain?",
-  ctaBody: "Book a gutter cleaning before the next storm. Calling is the quickest way to get on the schedule.",
+  ctaBody:
+    "Book a gutter cleaning before the next storm. Calling is the quickest way to get on the schedule.",
 };
 
 export const howItWorks = [

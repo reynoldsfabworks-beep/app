@@ -36,11 +36,23 @@ export default function AboutPage() {
       <TrustStrip />
 
       {business.aboutStory && business.aboutStory.length > 0 ? (
-        <Section id="story" heading={`Who is ${business.name}?`}>
+        <Section
+          id="story"
+          heading={
+            business.founder
+              ? `Who is behind ${business.name}?`
+              : `Who is ${business.name}?`
+          }
+        >
           <div className="prose-gg max-w-3xl">
             {business.aboutStory.map((p) => (
               <p key={p}>{p}</p>
             ))}
+            {business.founder ? (
+              <p className="font-semibold">
+                {business.founder.name}, {business.founder.title}
+              </p>
+            ) : null}
           </div>
         </Section>
       ) : null}

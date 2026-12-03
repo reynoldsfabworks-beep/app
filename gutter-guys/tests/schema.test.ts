@@ -14,6 +14,14 @@ import {
 describe("business structured data", () => {
   const node = businessSchema();
 
+  it("names the founder as a person", () => {
+    expect(node.founder).toEqual({
+      "@type": "Person",
+      name: "Jacob Reynolds",
+      jobTitle: "Founder",
+    });
+  });
+
   it("pairs the brand with its city and service", () => {
     expect(node.name).toBe("Gutter Guys");
     expect(node.alternateName).toBe(`Gutter Guys ${business.baseCity}`);
@@ -49,6 +57,7 @@ describe("business structured data", () => {
   it("leaves out facts that are not filled in", () => {
     const empty: Business = {
       ...business,
+      founder: undefined,
       legalName: undefined,
       email: undefined,
       hours: undefined,
@@ -65,6 +74,7 @@ describe("business structured data", () => {
     };
     const n = businessSchema(empty);
     for (const key of [
+      "founder",
       "legalName",
       "email",
       "openingHoursSpecification",

@@ -15,6 +15,7 @@ export function buildLlmsTxt(): string {
   const facts = [
     `- Name: ${business.name} (${brandLine})`,
     ...(business.legalName ? [`- Legal name: ${business.legalName}`] : []),
+    ...(business.founder ? [`- Founder: ${business.founder.name}`] : []),
     `- Based in: ${business.baseCity}, ${business.state} (service-area business; no storefront)`,
     `- Phone: ${business.phone.display}`,
     ...(business.email ? [`- Email: ${business.email}`] : []),
@@ -50,6 +51,9 @@ export function buildLlmsTxt(): string {
     "",
     ...facts,
     "",
+    ...(business.aboutStory?.length
+      ? ["## About", "", ...business.aboutStory.flatMap((p) => [p, ""])]
+      : []),
     "## Services",
     "",
     ...enabledServices

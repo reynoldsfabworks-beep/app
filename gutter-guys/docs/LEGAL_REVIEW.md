@@ -249,6 +249,32 @@ badly.
 **Your part.** Ask your lawyer whether you want a written job agreement or
 estimate template. It's required for licensed jobs over $500.
 
+## 13. Giving back and hiring
+
+The About page says Gutter Guys gives back through donations and charity and
+wants to help people who are down on their luck find work. That is fine as
+long as it stays true. Two things to know as it grows:
+
+- **Tying sales to a charity.** If you ever advertise that a job benefits a
+  specific charity (for example, "5% of every cleaning goes to the food
+  bank"), California treats that as a "commercial coventurer" arrangement
+  (Government Code 12599.2). Get the charity's written permission first,
+  pay the money promptly, and keep records; otherwise you may need to
+  register with the Attorney General's Registry of Charities. General
+  statements that you give back don't trigger this. Never name a charity
+  without its OK.
+- **Hiring.** In California, almost anyone who works for you is an
+  employee, not a 1099 contractor (the "ABC test", Labor Code 2775). You
+  need workers' comp from the first hire, payroll taxes and at least
+  California minimum wage. Two things help when hiring people who are
+  having a hard time:
+  - The federal **Work Opportunity Tax Credit** gives you a tax credit for
+    hiring from certain groups, including people with a felony conviction,
+    the long-term unemployed, veterans and people on SNAP. File IRS Form
+    8850 with the state within 28 days of their start date.
+  - Once you have five or more employees, California's **Fair Chance Act**
+    bars asking about criminal history before you make a job offer.
+
 ---
 
 ## Checklist
@@ -262,3 +288,4 @@ estimate template. It's required for licensed jobs over $500.
 - [ ] Get general liability insurance, and workers' comp if you hire (section 10)
 - [ ] Have a lawyer read `src/content/legal.ts` and this file
 - [ ] Turn on Vercel Web Analytics (section 5)
+- [ ] Before your first hire: payroll, workers' comp and WOTC paperwork (section 13)

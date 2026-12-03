@@ -76,8 +76,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     add made-up ones, and never pay or give discounts for reviews.
 19. **Insurance** (`insurance`): only if you can show proof.
 20. **Year founded** (`foundedYear`).
-21. **About story** (`aboutStory`): two or three short paragraphs about who
-    you are. The About page shows them under "Who is Gutter Guys?".
+21. **About story.** Done: written from what you told me, signed by you as
+    founder (`founder` and `aboutStory`). Read it on the About page and change
+    anything that doesn't sound like you.
 22. **Commitments** (`commitments`): promises you are willing to stand behind,
     such as arriving in a set window or hauling away all debris. The About
     page shows them; nothing is promised until you add them.

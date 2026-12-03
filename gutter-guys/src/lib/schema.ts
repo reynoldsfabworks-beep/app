@@ -10,7 +10,11 @@
  */
 import { business, type Business } from "@config/business";
 import { counties, type AreaCounty } from "@config/areas";
-import { enabledServices, handyman, type ServiceConfig } from "@config/services";
+import {
+  enabledServices,
+  handyman,
+  type ServiceConfig,
+} from "@config/services";
 import type { FaqItem } from "@/content/faq";
 import type { Guide } from "@/content/guides";
 import { brandLine } from "@/content/pages";
@@ -27,7 +31,11 @@ const ogImage = () => absoluteUrl("/opengraph-image");
 const california = { "@type": "State", name: "California" };
 
 export function countyNode(county: AreaCounty): JsonLd {
-  return { "@type": "AdministrativeArea", name: county.schemaName, containedInPlace: california };
+  return {
+    "@type": "AdministrativeArea",
+    name: county.schemaName,
+    containedInPlace: california,
+  };
 }
 
 export function cityNode(city: CityWithCounty): JsonLd {
@@ -42,7 +50,12 @@ export function cityNode(city: CityWithCounty): JsonLd {
 export function areaServed(): JsonLd[] {
   const nodes: JsonLd[] = counties.map(countyNode);
   for (const county of counties) {
-    if (county.cityCounty) nodes.push({ "@type": "City", name: `${county.name}, CA`, containedInPlace: california });
+    if (county.cityCounty)
+      nodes.push({
+        "@type": "City",
+        name: `${county.name}, CA`,
+        containedInPlace: california,
+      });
   }
   for (const city of allCities()) nodes.push(cityNode(city));
   return nodes;
@@ -77,22 +90,48 @@ export function businessSchema(b: Business = business): JsonLd {
       itemListElement: [
         ...enabledServices.map((s) => ({
           "@type": "Offer",
-          itemOffered: { "@type": "Service", name: s.name, url: absoluteUrl(`/services/${s.slug}`) },
+          itemOffered: {
+            "@type": "Service",
+            name: s.name,
+            url: absoluteUrl(`/services/${s.slug}`),
+          },
         })),
         ...(handyman.enabled
-          ? [{ "@type": "Offer", itemOffered: { "@type": "Service", name: handyman.name, url: absoluteUrl(`/services#${handyman.slug}`) } }]
+          ? [
+              {
+                "@type": "Offer",
+                itemOffered: {
+                  "@type": "Service",
+                  name: handyman.name,
+                  url: absoluteUrl(`/services#${handyman.slug}`),
+                },
+              },
+            ]
           : []),
       ],
     },
-    knowsAbout: ["Gutter cleaning", "Downspouts", "Rain gutters", "Gutter guards", "Winter storm preparation"],
+    knowsAbout: [
+      "Gutter cleaning",
+      "Downspouts",
+      "Rain gutters",
+      "Gutter guards",
+      "Winter storm preparation",
+    ],
   };
 
   if (b.legalName) node.legalName = b.legalName;
   if (b.email) node.email = b.email;
   if (b.foundedYear) node.foundingDate = String(b.foundedYear);
+  if (b.founder)
+    node.founder = {
+      "@type": "Person",
+      name: b.founder.name,
+      jobTitle: b.founder.title,
+    };
   const links = sameAs(b);
   if (links.length > 0) node.sameAs = links;
-  if (b.pricing.published) node.priceRange = `From ${formatMoney(b.pricing.minimumJob)}`;
+  if (b.pricing.published)
+    node.priceRange = `From ${formatMoney(b.pricing.minimumJob)}`;
   if (b.hours && b.hours.length > 0) {
     node.openingHoursSpecification = b.hours.map((h) => ({
       "@type": "OpeningHoursSpecification",
@@ -115,7 +154,12 @@ export function businessSchema(b: Business = business): JsonLd {
       author: { "@type": "Person", name: r.author },
       datePublished: r.date,
       reviewBody: r.body,
-      reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: r.rating,
+        bestRating: 5,
+        worstRating: 1,
+      },
     }));
   }
   return node;
@@ -135,12 +179,22 @@ export function websiteSchema(b: Business = business): JsonLd {
 
 /** Site-wide graph, rendered once in the root layout. */
 export function siteGraph(): JsonLd {
-  return { "@context": "https://schema.org", "@graph": [websiteSchema(), businessSchema()] };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [websiteSchema(), businessSchema()],
+  };
 }
 
-const provider = () => ({ "@type": "HomeAndConstructionBusiness", "@id": businessId, name: business.name });
+const provider = () => ({
+  "@type": "HomeAndConstructionBusiness",
+  "@id": businessId,
+  name: business.name,
+});
 
-export function serviceSchema(service: ServiceConfig, description: string): JsonLd {
+export function serviceSchema(
+  service: ServiceConfig,
+  description: string,
+): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -155,7 +209,12 @@ export function serviceSchema(service: ServiceConfig, description: string): Json
 }
 
 /** "Gutter cleaning in Fremont" on a city or county page. */
-export function localServiceSchema(opts: { name: string; description: string; path: string; area: JsonLd }): JsonLd {
+export function localServiceSchema(opts: {
+  name: string;
+  description: string;
+  path: string;
+  area: JsonLd;
+}): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -193,7 +252,12 @@ export function articleSchema(guide: Guide): JsonLd {
     dateModified: guide.dateModified,
     inLanguage: "en-US",
     image: ogImage(),
-    author: { "@type": "Organization", "@id": businessId, name: business.name, url: absoluteUrl("/") },
+    author: {
+      "@type": "Organization",
+      "@id": businessId,
+      name: business.name,
+      url: absoluteUrl("/"),
+    },
     publisher: { "@id": businessId },
   };
 }

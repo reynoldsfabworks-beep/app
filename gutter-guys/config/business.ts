@@ -10,7 +10,14 @@
  *   prices that are not real.
  */
 
-export type DayOfWeek = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
+export type DayOfWeek =
+  | "Monday"
+  | "Tuesday"
+  | "Wednesday"
+  | "Thursday"
+  | "Friday"
+  | "Saturday"
+  | "Sunday";
 
 export type OpeningHours = {
   days: DayOfWeek[];
@@ -51,6 +58,13 @@ export type Business = {
   insurance?: string;
   /** Year the business started. Years in business are shown only if this is set. */
   foundedYear?: number;
+  /** The person who started the business. Shown on /about, in llms.txt and in the structured data. */
+  founder?: {
+    name: string;
+    title: string;
+    /** Finishes the sentence "<name> started it ...". */
+    reason: string;
+  };
   /** A few short paragraphs for /about. Hidden when empty. */
   aboutStory?: string[];
   /** Promises you are willing to keep on every job, e.g. { title: "We call ahead", body: "..." }. Hidden when empty. */
@@ -100,7 +114,15 @@ export type Pricing = {
   /** Home size brackets, mapped to a typical gutter length in feet. */
   homeSizes: { id: string; label: string; feet: PriceRange }[];
   /** Add-ons the estimator can include, keyed by service slug. */
-  addOns: Record<string, { label: string; unit: "home" | "downspout"; price: PriceRange; defaultQty?: number }>;
+  addOns: Record<
+    string,
+    {
+      label: string;
+      unit: "home" | "downspout";
+      price: PriceRange;
+      defaultQty?: number;
+    }
+  >;
   /** Services priced only after seeing the home or photos. */
   quotedOnSite: string[];
 };
@@ -139,8 +161,18 @@ export const business: Business = {
   // TODO(owner): year you started (years in business are calculated from it).
   foundedYear: undefined,
 
-  // TODO(owner): two or three short paragraphs about who you are.
-  aboutStory: undefined,
+  founder: {
+    name: "Jacob Reynolds",
+    title: "Founder",
+    reason:
+      "to offer affordable gutter cleaning and home repairs, and to give back to the community",
+  },
+
+  // Written from what Jacob told us. Edit freely; keep it true.
+  aboutStory: [
+    "I'm Jacob Reynolds, and I started Gutter Guys to give homeowners affordable gutter cleaning and affordable home maintenance and repairs.",
+    "Gutter Guys is also my way of giving back. Through donations and charity, I want the business to support the community it works in, and to help people who are down on their luck find work.",
+  ],
 
   // TODO(owner): only promises you keep on every job (for example calling
   // ahead, or hauling away all debris). Shown on the About page.
@@ -188,8 +220,17 @@ export const business: Business = {
       { id: "xl", label: "Over 3,500 sq ft", feet: [260, 340] },
     ],
     addOns: {
-      "downspout-flushing": { label: "Downspout flushing", unit: "downspout", price: [10, 20], defaultQty: 4 }, // TODO(owner): placeholder
-      "roof-edge-debris-removal": { label: "Roof-edge debris removal", unit: "home", price: [50, 125] }, // TODO(owner): placeholder
+      "downspout-flushing": {
+        label: "Downspout flushing",
+        unit: "downspout",
+        price: [10, 20],
+        defaultQty: 4,
+      }, // TODO(owner): placeholder
+      "roof-edge-debris-removal": {
+        label: "Roof-edge debris removal",
+        unit: "home",
+        price: [50, 125],
+      }, // TODO(owner): placeholder
     },
     quotedOnSite: ["gutter-repair", "gutter-guard-installation"],
   },
