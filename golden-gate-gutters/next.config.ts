@@ -1,4 +1,8 @@
+import path from "node:path";
 import type { NextConfig } from "next";
+
+// Pin the project root to this folder (the repo also contains another app).
+const projectRoot = path.resolve(__dirname);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -7,7 +11,9 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  outputFileTracingRoot: projectRoot,
   turbopack: {
+    root: projectRoot,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
