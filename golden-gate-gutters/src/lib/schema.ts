@@ -47,6 +47,7 @@ export function localBusinessSchema(b: Business = business): JsonLd {
     areaServed: areaServed(b),
     knowsAbout: ["Gutter cleaning", "Gutter maintenance", "Rain gutter debris removal"],
   };
+  if (b.legalName) node.legalName = b.legalName;
   if (b.email) node.email = b.email;
   if (b.sameAs.length > 0) node.sameAs = b.sameAs;
   if (b.hours && b.hours.length > 0) {
