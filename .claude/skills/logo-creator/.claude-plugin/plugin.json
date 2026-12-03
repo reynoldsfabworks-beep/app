@@ -1,0 +1,12 @@
+{
+  "name": "logo-creator",
+  "version": "1.0.0-lite",
+  "description": "Generate professional brand logos — wordmark, icon, combination mark, monogram, emblem, or abstract mark — with structured GPT Image 2 prompts (logo type, style, color, detail level). Supports referen",
+  "author": {
+    "name": "DeepKolor",
+    "url": "https://deepkolor.ai"
+  },
+  "homepage": "https://deepkolor.ai?skill=logo-creator",
+  "license": "MIT",
+  "skills": "./"
+}

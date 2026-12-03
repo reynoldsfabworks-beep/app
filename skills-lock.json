@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "logo-creator": {
+      "commit": "c86d9e2e591370fb5b62ec3ea9f70418b0204a8f",
+      "computedHash": "743cb826e63fd7d43a72320b0272c2187ef7779daa4e6c83971c29535725992e",
+      "skillPath": "skills/logo-creator/SKILL.md",
+      "source": "DeepKolor/deepkolor-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
