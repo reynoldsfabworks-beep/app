@@ -6,6 +6,13 @@
       "skillPath": "skills/frontend-design/SKILL.md",
       "source": "archibate/dotfiles-opencode",
       "sourceType": "github"
+    },
+    "web-design-builder": {
+      "commit": "56e1c5aabc9a1a0b56aa8a311cb3bc6f0f22f510",
+      "computedHash": "5cbf54aed6ce587a70751d7c5fc285fba0a0d4c56d9d31938fd12756f12b4b8f",
+      "skillPath": "skills/web-design-builder/SKILL.md",
+      "source": "onfire7777/universal-ai-skills-library",
+      "sourceType": "github"
     }
   },
   "version": 2
