@@ -23,16 +23,25 @@ async function htmlFiles(dir) {
   return out;
 }
 
-// Not real pages: fallback shells for dynamic routes ([slug].html), build placeholders
-// (__no-city-pages__ etc., which 404) and the framework error page.
-const skip = (file) => /\[.+\]\.html$/.test(file) || /\/__[^/]+__\.html$/.test(file) || file.endsWith("_global-error.html");
+// Not real pages: fallback shells for dynamic routes ([slug].html) and the framework error page.
+const skip = (file) => /\[.+\]\.html$/.test(file) || file.endsWith("_global-error.html");
 
 const failures = [];
 let blocks = 0;
 let pages = 0;
 
+/** Pages that render notFound() at build (e.g. /guides while every guide is a draft) are stored with status 404. */
+async function isNotFound(file) {
+  try {
+    const meta = JSON.parse(await readFile(file.replace(/\.html$/, ".meta"), "utf8"));
+    return meta.status === 404;
+  } catch {
+    return false;
+  }
+}
+
 for (const file of await htmlFiles(root)) {
-  if (skip(file)) continue;
+  if (skip(file) || (await isNotFound(file))) continue;
   pages += 1;
   const name = relative(root, file);
   const html = await readFile(file, "utf8");
