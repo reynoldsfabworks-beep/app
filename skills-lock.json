@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "frontend-design": {
+      "commit": "46b6b23087de595d20df792bb4cbd769d3dfe20f",
+      "computedHash": "95038635a21d11e989a5e887bf1f2150c74412e52369e2a1349de0993bc0630f",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "archibate/dotfiles-opencode",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
