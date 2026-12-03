@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { business } from "@/content/business";
 import { siteConfig } from "@/content/site";
 import { LogoMark } from "./LogoMark";
 
@@ -16,7 +15,6 @@ export function Logo({ tone = "light", showTagline = true, className = "" }: Log
     <Link
       href="/"
       className={`group inline-flex items-center gap-3 no-underline ${className}`}
-      aria-label={`${business.name}, home`}
     >
       <LogoMark
         className="h-11 w-auto shrink-0 sm:h-12"
@@ -34,6 +32,8 @@ export function Logo({ tone = "light", showTagline = true, className = "" }: Log
         >
           Gutters
         </span>
+        {/* The visible words stay the start of the link's name (WCAG 2.5.3, label in name). */}
+        <span className="sr-only">, home page</span>
         {showTagline ? (
           <span
             className={`mt-1 hidden text-[0.625rem] uppercase tracking-[0.18em] sm:block ${dark ? "text-cream/85" : "text-muted"}`}

@@ -30,6 +30,9 @@ const barlowCondensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
 });
 
+/** Vercel sets VERCEL=1 during its builds. */
+const onVercel = process.env.VERCEL === "1";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -60,10 +63,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter nav={nav} />
         <MobileCallBar />
-        <Suspense fallback={null}>
-          <Analytics />
-          <SpeedInsights />
-        </Suspense>
+        {/* Only on Vercel: the scripts are served by Vercel and 404 anywhere else. */}
+        {onVercel ? (
+          <Suspense fallback={null}>
+            <Analytics />
+            <SpeedInsights />
+          </Suspense>
+        ) : null}
       </body>
     </html>
   );
