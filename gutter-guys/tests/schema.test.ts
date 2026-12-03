@@ -18,7 +18,7 @@ describe("business structured data", () => {
     expect(node.founder).toEqual({
       "@type": "Person",
       name: "Jacob Reynolds",
-      jobTitle: "Founder",
+      jobTitle: "Founder and owner",
     });
   });
 

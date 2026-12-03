@@ -16,8 +16,9 @@ export function buildLlmsTxt(): string {
     `- Name: ${business.name} (${brandLine})`,
     ...(business.legalName ? [`- Legal name: ${business.legalName}`] : []),
     ...(business.founder ? [`- Founder: ${business.founder.name}`] : []),
-    `- Based in: ${business.baseCity}, ${business.state} (service-area business; no storefront)`,
-    `- Phone: ${business.phone.display}`,
+    ...(business.foundedYear ? [`- Founded: ${business.foundedYear}`] : []),
+    `- Based in: ${business.baseCity}, ${business.state} (service-area business; no storefront)${business.travelsFurther ? "; travels beyond the listed counties when the job needs it" : ""}`,
+    `- Phone: ${business.phone.display}${business.phone.texts ? " (call or text)" : ""}`,
     ...(business.email ? [`- Email: ${business.email}`] : []),
     ...(business.hours?.length
       ? [`- Hours: ${formatHours(business.hours)}`]
@@ -26,6 +27,7 @@ export function buildLlmsTxt(): string {
     ...(business.license
       ? [`- License: ${business.license.label} #${business.license.number}`]
       : []),
+    ...(business.insurance ? [`- Insurance: ${business.insurance.short}`] : []),
     ...(business.pricing.published
       ? [
           `- Gutter cleaning starts at ${formatMoney(business.pricing.minimumJob)}`,
@@ -65,6 +67,9 @@ export function buildLlmsTxt(): string {
     ...(handyman.enabled
       ? [
           `- [${handyman.name}](${absoluteUrl(`/services#${handyman.slug}`)}): ${handyman.summary}`,
+          ...handyman.groups.map(
+            (g) => `  - ${g.name}: ${g.tasks.map((t) => t.name).join(", ")}`,
+          ),
         ]
       : []),
     "",

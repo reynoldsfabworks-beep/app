@@ -77,11 +77,11 @@ export const pages = {
   pricing: {
     path: "/pricing",
     title: "Gutter Cleaning Prices",
-    description: `What gutter cleaning costs with ${business.name} and what changes the price: stories, gutter length, debris and access. Call ${phone}.`,
+    description: `What gutter cleaning costs with ${business.name}: priced by your home's square footage and stories, plus debris and access. Call ${phone}.`,
     heading: "Gutter cleaning prices",
     answer: pricesVisible()
-      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}. The final price depends on how many stories your home has, how many feet of gutter it has, how much debris is in them and how easy they are to reach. Use the estimator below for a range, then request a quote for your exact price.`
-      : `${business.name} prices each job by the home: how many stories it has, how many feet of gutter, how much debris is up there and how easy the gutters are to reach. Call ${phone} or send a quote request with a few photos, and we will reply with a price for your home.`,
+      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}. The price is set by your home's size in square feet and how many stories it has, with heavy debris or hard access adding to it. Use the estimator below for a range, then request a quote for your exact price.`
+      : `${business.name} prices gutter cleaning by the size of your home in square feet and how many stories it has. Heavy debris and gutters that are hard to reach can add to the price. Call ${phone} or send a quote request with a few photos, and we will reply with a price for your home.`,
   },
   faq: {
     path: "/faq",
@@ -175,15 +175,17 @@ export const homeCopy = {
 
 export const howItWorks = [
   {
-    title: "Call or send a request",
-    body: "Tell us your city, the job and how many stories your home has. Photos help us price it.",
+    title: business.phone.texts
+      ? "Call, text or send a request"
+      : "Call or send a request",
+    body: "Tell us your city, the job and the size of your home. Photos help us price it.",
   },
   {
     title: "Get a price",
-    body: "We reply with a price for your job. You decide whether to book.",
+    body: "You get a price and an arrival window before any work starts. You decide whether to book.",
   },
   {
     title: "We do the work",
-    body: "We do the job you booked and clean up the debris it makes.",
+    body: "We do the job, haul away the debris and send you photos when it is done.",
   },
 ];

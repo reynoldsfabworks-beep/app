@@ -19,7 +19,11 @@ export const metadata = pageMetadata(copy);
 export default function ContactPage() {
   return (
     <>
-      <PageIntro heading={copy.heading} answer={copy.answer} trail={[{ name: "Contact", path: copy.path }]}>
+      <PageIntro
+        heading={copy.heading}
+        answer={copy.answer}
+        trail={[{ name: "Contact", path: copy.path }]}
+      >
         <CallButton location="contact-intro" />
         <QuoteButton tone="dark" />
       </PageIntro>
@@ -37,16 +41,32 @@ export default function ContactPage() {
             <p className="flex items-start gap-3">
               <PhoneIcon className="mt-1 size-5 shrink-0" />
               <span>
-                <span className="block font-semibold">Phone</span>
-                <CallLink location="contact-details" className="font-display text-2xl text-navy underline decoration-sky decoration-4 underline-offset-4">
+                <span className="block font-semibold">
+                  {business.phone.texts ? "Call or text" : "Phone"}
+                </span>
+                <CallLink
+                  location="contact-details"
+                  className="font-display text-2xl text-navy underline decoration-sky decoration-4 underline-offset-4"
+                >
                   {business.phone.display}
                 </CallLink>
+                {business.phone.texts ? (
+                  <a
+                    href={`sms:${business.phone.e164}`}
+                    className="mt-1 block font-semibold underline"
+                  >
+                    Send a text
+                  </a>
+                ) : null}
               </span>
             </p>
             {business.email ? (
               <p>
                 <span className="block font-semibold">Email</span>
-                <a href={`mailto:${business.email}`} className="text-lg underline">
+                <a
+                  href={`mailto:${business.email}`}
+                  className="text-lg underline"
+                >
                   {business.email}
                 </a>
               </p>
@@ -64,10 +84,14 @@ export default function ContactPage() {
               <MapIcon className="mt-1 size-5 shrink-0" />
               <span>
                 <span className="block font-semibold">Service area</span>
-                Based in {business.baseCity}, {business.state}. We come to you across the {business.region} and{" "}
+                Based in {business.baseCity}, {business.state}. We come to you
+                across the {business.region} and{" "}
                 <Link href="/service-areas" className="underline">
                   nearby counties
                 </Link>
+                {business.travelsFurther
+                  ? ", and farther when the job needs it"
+                  : ""}
                 . There is no office or shop to visit.
               </span>
             </p>
@@ -77,7 +101,10 @@ export default function ContactPage() {
           <div className="rounded-card bg-navy p-6 text-white surface-dark">
             <h3 className="text-2xl">Prefer to write?</h3>
             <p className="mt-3 text-steel-light">
-              Send the quote form with your city, the job you need done and a few photos if you have them. We will reply with a price.
+              Send the quote form with your city, the job you need done and a
+              few photos if you have them
+              {business.email ? <>, or email {business.email}</> : null}. We
+              will reply with a price.
             </p>
             <div className="mt-6">
               <QuoteButton tone="dark">Open the quote form</QuoteButton>

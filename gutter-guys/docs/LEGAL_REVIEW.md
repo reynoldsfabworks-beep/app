@@ -42,8 +42,20 @@ unlicensed contractor cannot sue a customer to get paid.
   Board." in the footer and on the contact page. Then only take repair,
   guard and handyman jobs under $1,000 that need no permit.
 
-Right now **neither is set**, so the site shows neither statement. Pick one
-before launch.
+**Your decision (December 2026):** no CSLB license, and the site says nothing
+about license status. That is your call. Know the trade-off:
+
+- Gutter cleaning, downspout flushing and roof-edge debris removal are
+  maintenance, so advertising them without a statement is low risk.
+- Gutter repair, gutter guard installation and handyman work are repair
+  work. Advertising them with no license and no "not licensed" statement is
+  what 7027.2 targets. The CSLB watches ads and runs sting operations;
+  penalties include citations and fines.
+- Two ways to remove that risk without saying much: turn on
+  `notLicensedDisclosure` (one line in the footer and on the contact page),
+  or switch off the repair, guard and handyman services in
+  `config/services.ts` until you are licensed. Either way, keep those jobs
+  under $1,000 with no permit.
 
 **Also, for licensed work:** home improvement jobs over $500 need a written
 contract with specific notices (B&P Code 7159), and contracts signed in the
@@ -222,7 +234,14 @@ stock photos.
 
 Not a website item, but the biggest real-world risk for ladder and roof work:
 
-- **General liability insurance** covers damage to a customer's home.
+- **General liability insurance.** Done: you carry $1,000,000 per occurrence
+  and $2,000,000 aggregate. The site shows "Liability insured, $1M per
+  occurrence" and an FAQ answer. Keep the certificate handy for customers
+  who ask, and update `insurance` in `config/business.ts` if the policy
+  changes or lapses.
+- **Your own injuries.** General liability does not cover you if you fall.
+  As a one-person business you are not required to carry workers' comp for
+  yourself, but look at disability or accident coverage.
 - **Workers' compensation** is required by California law as soon as you have
   any employee, even part time (Labor Code 3700).
 - Cal/OSHA fall-protection rules apply to employees working at height.
@@ -275,17 +294,83 @@ long as it stays true. Two things to know as it grows:
   - Once you have five or more employees, California's **Fair Chance Act**
     bars asking about criminal history before you make a job offer.
 
+## 14. Your other services
+
+These are the jobs in `handyman.groups` in `config/services.ts`. Most are
+fine as small jobs. These ones have their own rules:
+
+- **Car repair (most urgent).** Anyone who repairs cars for pay in
+  California must register with the Bureau of Automotive Repair as an
+  Automotive Repair Dealer before doing or advertising the work. Mobile
+  mechanics count. Customers must also get a written estimate first (B&P
+  Code 9884 and following). Until you are registered, delete the "Car
+  repair" line from the config. Small engines (mowers, blowers) don't need
+  this registration.
+- **Jobs that need a contractor license over $1,000.** These include:
+  - welding on structures
+  - gate and garage door work (CSLB "doors, gates and activating devices")
+  - permanent lighting
+  - driveway sealcoating
+  - larger home repairs
+  - stump and tree work
+
+  Keep each job under $1,000, including materials, with no permit, as
+  section 1 explains.
+- **Permanent lighting.** Anything wired into the home's electrical system
+  needs a licensed electrician and usually a permit, at any price. Plug-in
+  systems avoid that.
+- **Pressure washing and soft washing.** Wash water, and especially the
+  bleach mix used in soft washing, must not run into the street or storm
+  drains. Bay Area cities fine this. Block drains, collect the runoff or
+  send it to landscaping, and protect plants.
+- **Junk removal.** Many Bay Area cities, including Newark, Fremont,
+  Oakland and San Jose, give one company the exclusive right to haul trash
+  for pay. Check each city's rules before advertising hauling as its own
+  service. Hauling debris from your own job is usually allowed. Take
+  e-waste, paint, batteries and tires only to facilities that accept them.
+- **Lawn care.** Applying weed killer or other pesticides for pay needs a
+  license from the Department of Pesticide Regulation. Mowing and cleanup
+  don't.
+- **Stump grinding.** Call 811 (DigAlert) before grinding, so buried gas,
+  water and power lines get marked.
+- **"LiftMaster certified."** LiftMaster is a trademark. Saying you are
+  certified is fine if it's true. Use the exact name of the program or
+  certificate you hold, and don't use their logo without permission.
+- **Your insurance.** General liability policies cover listed kinds of
+  work. Ask your agent to confirm in writing that yours covers every
+  service on the site. Welding, auto repair, tree and stump work, solar
+  panels and roof work are often excluded or need to be added.
+
+## 15. Promises on the site
+
+The About page lists your promises:
+
+- a price before work starts
+- an arrival window
+- debris hauled away
+- photos after the job
+- a free re-clean if something is missed
+
+The re-clean is a guarantee in all but name. Under FTC guidance, say any
+limits up front, such as "tell us within 7 days". Add your time limit to
+that line in `commitments`.
+
 ---
 
 ## Checklist
 
-- [ ] Decide: CSLB license number, or `notLicensedDisclosure: true` (section 1)
+- [x] Decide on license wording (section 1): no license, nothing said. Revisit if you keep advertising repair and handyman work
 - [ ] Decide: keep "home care" or switch to "home maintenance" (section 2)
 - [ ] File a Fictitious Business Name statement, if needed (section 3)
 - [ ] Run a trademark search on "Gutter Guys" (section 3)
 - [ ] Get city business licenses where you work (section 3)
 - [ ] Confirm the 12-month quote retention, and set a reminder to delete (section 4)
-- [ ] Get general liability insurance, and workers' comp if you hire (section 10)
+- [x] General liability insurance (section 10)
+- [ ] Workers' comp before your first hire (section 10)
 - [ ] Have a lawyer read `src/content/legal.ts` and this file
 - [ ] Turn on Vercel Web Analytics (section 5)
 - [ ] Before your first hire: payroll, workers' comp and WOTC paperwork (section 13)
+- [ ] Register with the Bureau of Automotive Repair, or remove car repair (section 14)
+- [ ] Get written confirmation from your insurance agent that every listed service is covered (section 14)
+- [ ] Check city hauling rules before advertising junk removal (section 14)
+- [ ] Add a time limit to the re-clean promise (section 15)

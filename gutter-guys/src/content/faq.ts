@@ -40,6 +40,9 @@ export function getFaqs(): FaqItem[] {
         `We also serve nearby ${formatList(
           counties.filter((c) => c.tier === "nearby").map((c) => c.name),
         )}. Call ${business.phone.display} to check your street.`,
+        ...(business.travelsFurther
+          ? ["Farther away? Call anyway. We travel as far as the job needs."]
+          : []),
       ],
     },
     {
@@ -49,7 +52,7 @@ export function getFaqs(): FaqItem[] {
         `${formatList(enabledServices.map((s) => s.name))}, for homes across the Bay Area.`,
         ...(handyman.enabled
           ? [
-              `We also take on small handyman jobs and other home care needs. Describe the job when you call or in the quote form, and we will tell you if it is something we do.`,
+              `We also take on handyman work and other home care needs: ${formatList(handyman.groups.map((g) => g.name.toLowerCase()))}. Describe the job when you call or in the quote form, and we will tell you if it is something we do.`,
             ]
           : []),
       ],
@@ -65,7 +68,7 @@ export function getFaqs(): FaqItem[] {
       id: "quote",
       question: "How do I get a quote?",
       answer: [
-        `Call ${business.phone.display}, or fill out the quote form with your name, a phone number or email, your city and the service you need. Photos of your gutters help us give an accurate price.`,
+        `${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display}, or fill out the quote form with your name, a phone number or email, your city and the service you need. Photos of your gutters help us give an accurate price.`,
       ],
     },
     {
@@ -141,7 +144,7 @@ function enabled(slug: string): boolean {
 
 function costFaq(): FaqItem {
   const base =
-    "The price depends on how many stories your home has, how many feet of gutter it has, how much debris is in them and how easy they are to reach.";
+    "We price gutter cleaning by the size of your home in square feet and how many stories it has. Heavy debris and hard-to-reach gutters can add to that.";
   if (pricesVisible()) {
     const from = startingPrice();
     return {
@@ -161,18 +164,21 @@ function costFaq(): FaqItem {
   };
 }
 
+/** Asks only about what is filled in, so an empty license is never raised. */
 function licenseFaq(): FaqItem | null {
+  const { license, insurance } = business;
+  if (!license && !insurance) return null;
   const parts: string[] = [];
-  if (business.license) {
+  if (license)
     parts.push(
-      `${business.name} holds ${business.license.label} number ${business.license.number}.`,
+      `${business.name} holds ${license.label} number ${license.number}.`,
     );
-  }
-  if (business.insurance) parts.push(`${business.insurance}.`);
-  if (parts.length === 0) return null;
-  return {
-    id: "license",
-    question: "What license and insurance do you carry?",
-    answer: parts,
-  };
+  if (insurance) parts.push(insurance.detail);
+  const question =
+    license && insurance
+      ? "What license and insurance do you carry?"
+      : license
+        ? `What license does ${business.name} hold?`
+        : `What insurance does ${business.name} carry?`;
+  return { id: "license", question, answer: parts };
 }

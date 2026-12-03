@@ -28,8 +28,8 @@ money is marked; decide on those yourself.
       site (they only show on previews until you fill them in).
 - [ ] On a first visit the "Can we count your visit?" panel appears; "Don't
       allow" hides it, and "Cookie settings" in the footer brings it back.
-- [ ] The license number, or the "not licensed" statement, shows in the
-      footer and on the contact page.
+- [ ] "Since 2024" and "Liability insured, $1M per occurrence" show in the
+      trust strip on the home and about pages.
 - [ ] Every box in the checklist at the end of `docs/LEGAL_REVIEW.md` is
       ticked.
 

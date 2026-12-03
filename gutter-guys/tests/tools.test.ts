@@ -18,8 +18,8 @@ import { getFaqs } from "@/content/faq";
 const pricing: Pricing = {
   published: true,
   minimumJob: 150,
-  perFoot: { 1: [1, 2], 2: [2, 3], 3: [3, 4] },
-  homeSizes: [{ id: "m", label: "Medium", feet: [100, 200] }],
+  perSqFt: { 1: [0.1, 0.2], 2: [0.2, 0.3], 3: [0.3, 0.4] },
+  homeSizes: [{ id: "m", label: "Medium", sqft: [1000, 2000] }],
   addOns: {
     "downspout-flushing": {
       label: "Downspout flushing",
@@ -37,7 +37,7 @@ const pricing: Pricing = {
 };
 
 describe("estimate", () => {
-  it("multiplies feet by the per-foot rate for the stories", () => {
+  it("multiplies the home's square feet by the rate for the stories", () => {
     const r = estimate(pricing, {
       stories: 2,
       size: { kind: "home", id: "m" },
@@ -49,7 +49,7 @@ describe("estimate", () => {
   it("applies the minimum job price", () => {
     const r = estimate(pricing, {
       stories: 1,
-      size: { kind: "feet", feet: 50 },
+      size: { kind: "sqft", sqft: 500 },
       addOns: {},
     });
     expect(r?.total).toEqual([150, 150]);
@@ -59,7 +59,7 @@ describe("estimate", () => {
   it("adds per-downspout and per-home add-ons and rounds to $5", () => {
     const r = estimate(pricing, {
       stories: 1,
-      size: { kind: "feet", feet: 151 },
+      size: { kind: "sqft", sqft: 1510 },
       addOns: { "downspout-flushing": 3, "roof-edge-debris-removal": 1 },
     });
     // 151-302 cleaning + 30-60 downspouts + 50-100 roof = 231-462 -> 230-465
@@ -71,7 +71,7 @@ describe("estimate", () => {
     expect(
       estimate(pricing, {
         stories: 1,
-        size: { kind: "feet", feet: 5 },
+        size: { kind: "sqft", sqft: 5 },
         addOns: {},
       }),
     ).toBeNull();
@@ -113,6 +113,12 @@ describe("estimate", () => {
     expect(
       inputFromParams(pricing, new URLSearchParams("stories=9&size=m")),
     ).toBeNull();
+    const exact = inputFromParams(
+      pricing,
+      new URLSearchParams("stories=1&size=sqft&sqft=1850"),
+    );
+    expect(exact?.size).toEqual({ kind: "sqft", sqft: 1850 });
+    expect(summarizeInput(pricing, exact!)).toBe("1 story, about 1,850 sq ft");
   });
 });
 
@@ -261,6 +267,26 @@ describe("helpers", () => {
     ).toBe("Monday to Saturday, 7 AM to 6 PM");
   });
 
+  it("says open 24 hours when every day runs midnight to midnight", () => {
+    const week = [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday",
+    ] as const;
+    expect(
+      formatHours([{ days: [...week], opens: "00:00", closes: "23:59" }]),
+    ).toBe("Open 24 hours, 7 days a week");
+    expect(
+      formatHours([
+        { days: [...week.slice(0, 6)], opens: "00:00", closes: "23:59" },
+      ]),
+    ).toBe("Monday to Saturday, 12 AM to 11:59 PM");
+  });
+
   it("maps months to checklist seasons", () => {
     expect(seasonForMonth(12).id).toBe("winter");
     expect(seasonForMonth(10).id).toBe("fall");
@@ -274,5 +300,10 @@ describe("helpers", () => {
       Boolean(business.license || business.insurance),
     );
     expect(ids.includes("hours")).toBe(Boolean(business.hours?.length));
+  });
+
+  it("never asks about a license that is not filled in", () => {
+    const faq = getFaqs().find((f) => f.id === "license");
+    if (!business.license && faq) expect(faq.question).not.toMatch(/license/i);
   });
 });

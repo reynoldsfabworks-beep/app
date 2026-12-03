@@ -50,12 +50,15 @@ export type Business = {
   /** Region used in copy, e.g. "San Francisco Bay Area". */
   region: string;
   tagline: string;
-  phone: { display: string; e164: string };
+  /** `texts`: customers can also text this number. */
+  phone: { display: string; e164: string; texts?: boolean };
+  /** True if you will travel beyond the listed counties for a job. */
+  travelsFurther?: boolean;
   email?: string;
   hours?: OpeningHours[];
   license?: { label: string; number: string; verifyUrl?: string };
-  /** Insurance statement, only with proof, e.g. "General liability insured". */
-  insurance?: string;
+  /** Insurance, only with proof. `short` shows in the trust strip; `detail` answers the FAQ. */
+  insurance?: { short: string; detail: string };
   /** Year the business started. Years in business are shown only if this is set. */
   foundedYear?: number;
   /** The person who started the business. Shown on /about, in llms.txt and in the structured data. */
@@ -109,10 +112,10 @@ export type Pricing = {
   published: boolean;
   /** Smallest total for any job. */
   minimumJob: number;
-  /** Gutter cleaning price per linear foot of gutter, by number of stories. */
-  perFoot: Record<1 | 2 | 3, PriceRange>;
-  /** Home size brackets, mapped to a typical gutter length in feet. */
-  homeSizes: { id: string; label: string; feet: PriceRange }[];
+  /** Gutter cleaning price per square foot of the home's living area, by number of stories. */
+  perSqFt: Record<1 | 2 | 3, PriceRange>;
+  /** Home size brackets in square feet, for people who don't know their exact size. */
+  homeSizes: { id: string; label: string; sqft: PriceRange }[];
   /** Add-ons the estimator can include, keyed by service slug. */
   addOns: Record<
     string,
@@ -143,40 +146,84 @@ export const business: Business = {
   phone: {
     display: "(510) 371-4872",
     e164: "+15103714872",
+    texts: true,
   },
 
-  // TODO(owner): business email address.
-  email: undefined,
+  // Jacob: based in Newark, but will drive as far as the job needs.
+  travelsFurther: true,
 
-  // TODO(owner): business hours, e.g.
-  // [{ days: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], opens: "07:00", closes: "18:00" }]
-  hours: undefined,
+  email: "thegutterguys@gmail.com",
 
-  // TODO(owner): contractor license, only if you hold one.
+  // Open 24 hours: Jacob takes calls and texts any time. Shown as
+  // "Open 24 hours, 7 days a week".
+  hours: [
+    {
+      days: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: "00:00",
+      closes: "23:59",
+    },
+  ],
+
+  // No CSLB license. Jacob chose (Dec 2026) not to mention license status on
+  // the site, so this stays empty and notLicensedDisclosure stays false.
+  // See docs/LEGAL_REVIEW.md section 1 before changing either.
   license: undefined,
 
-  // TODO(owner): insurance statement, only with proof.
-  insurance: undefined,
+  // General liability policy (Jacob, Dec 2026). Keep in line with the policy.
+  insurance: {
+    short: "Liability insured, $1M per occurrence",
+    detail:
+      "We carry general liability insurance: $1,000,000 per occurrence and a $2,000,000 annual aggregate. Ask if you would like a copy of the certificate of insurance.",
+  },
 
-  // TODO(owner): year you started (years in business are calculated from it).
-  foundedYear: undefined,
+  foundedYear: 2024,
 
   founder: {
     name: "Jacob Reynolds",
-    title: "Founder",
+    title: "Founder and owner",
     reason:
       "to offer affordable gutter cleaning and home repairs, and to give back to the community",
   },
 
   // Written from what Jacob told us. Edit freely; keep it true.
   aboutStory: [
-    "I'm Jacob Reynolds, and I started Gutter Guys to give homeowners affordable gutter cleaning and affordable home maintenance and repairs.",
+    "I'm Jacob Reynolds, and I started Gutter Guys in 2024 to give homeowners affordable gutter cleaning and affordable home maintenance and repairs.",
+    "Gutter Guys is just me, so the person you talk to on the phone is the same person who shows up and does the job.",
     "Gutter Guys is also my way of giving back. Through donations and charity, I want the business to support the community it works in, and to help people who are down on their luck find work.",
   ],
 
-  // TODO(owner): only promises you keep on every job (for example calling
-  // ahead, or hauling away all debris). Shown on the About page.
-  commitments: undefined,
+  // Jacob's own promises (Dec 2026). Shown on the About page. Only list what
+  // happens on every job.
+  commitments: [
+    {
+      title: "A price before we start",
+      body: "You get the price before any work begins, and you decide whether to go ahead.",
+    },
+    {
+      title: "An arrival window",
+      body: "We give you a time window for the visit, and you can call or text any time.",
+    },
+    {
+      title: "Debris hauled away",
+      body: "We take the debris from the job with us.",
+    },
+    {
+      title: "Photos when we finish",
+      body: "We send you photos after the job so you can see the work.",
+    },
+    {
+      title: "Missed something? We come back",
+      body: "If we miss something, tell us and we will come back and re-clean it at no extra charge.",
+    },
+  ],
 
   // TODO(owner): paste your profile URLs once they exist.
   profiles: {
@@ -192,10 +239,10 @@ export const business: Business = {
   // (in the profile, choose "Ask for reviews" and copy the link).
   googleReviewUrl: "",
 
-  // TODO(owner): are you licensed by the California Contractors State License
-  // Board (CSLB)? If yes, fill in `license` above. If no, set this to true and
-  // the site will say so, as California law requires for contractor ads by
-  // unlicensed businesses. See docs/LEGAL_REVIEW.md.
+  // Set to true to show "Gutter Guys is not licensed by the California
+  // Contractors State License Board." Off by Jacob's choice (Dec 2026); see
+  // docs/LEGAL_REVIEW.md section 1 for what that means for repair and
+  // handyman ads.
   notLicensedDisclosure: false,
 
   // TODO(owner): real customer reviews only, copied from where they were posted.
@@ -208,16 +255,17 @@ export const business: Business = {
     // TODO(owner): replace every number below with your real prices, then set true.
     published: false,
     minimumJob: 150, // TODO(owner): placeholder
-    perFoot: {
-      1: [1.25, 1.75], // TODO(owner): placeholder, per foot, one story
-      2: [1.75, 2.5], // TODO(owner): placeholder, per foot, two stories
-      3: [2.5, 3.5], // TODO(owner): placeholder, per foot, three stories
+    // Jacob prices by the square foot of the home (Dec 2026).
+    perSqFt: {
+      1: [0.08, 0.11], // TODO(owner): placeholder, per sq ft, one story
+      2: [0.11, 0.15], // TODO(owner): placeholder, per sq ft, two stories
+      3: [0.15, 0.2], // TODO(owner): placeholder, per sq ft, three stories
     },
     homeSizes: [
-      { id: "small", label: "Under 1,500 sq ft", feet: [90, 140] },
-      { id: "medium", label: "1,500 to 2,500 sq ft", feet: [140, 200] },
-      { id: "large", label: "2,500 to 3,500 sq ft", feet: [200, 260] },
-      { id: "xl", label: "Over 3,500 sq ft", feet: [260, 340] },
+      { id: "small", label: "Under 1,500 sq ft", sqft: [1000, 1500] },
+      { id: "medium", label: "1,500 to 2,500 sq ft", sqft: [1500, 2500] },
+      { id: "large", label: "2,500 to 3,500 sq ft", sqft: [2500, 3500] },
+      { id: "xl", label: "Over 3,500 sq ft", sqft: [3500, 4500] },
     ],
     addOns: {
       "downspout-flushing": {

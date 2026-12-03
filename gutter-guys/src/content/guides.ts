@@ -390,9 +390,9 @@ export const guides: Guide[] = [
     title: "How much does gutter cleaning cost in the Bay Area?",
     metaTitle: "Gutter Cleaning Cost in the Bay Area",
     description:
-      "What drives the cost of gutter cleaning in the Bay Area: stories, gutter length, debris, access and extras. Plus how to get an accurate price.",
+      "What drives the cost of gutter cleaning in the Bay Area: home size, stories, debris, access and extras. Plus how to get an accurate price.",
     answer:
-      "The cost of gutter cleaning in the Bay Area depends mostly on how tall your home is, how many feet of gutter it has and how much debris has built up. Steep roofs, hard access and extras such as downspout flushing add to the price. The quickest way to a real number is a short quote request.",
+      "The cost of gutter cleaning in the Bay Area depends mostly on how big and how tall your home is and how much debris has built up. Steep roofs, hard access and extras such as downspout flushing add to the price. The quickest way to a real number is a short quote request.",
     datePublished: PUBLISHED,
     dateModified: PUBLISHED,
     sections: [
@@ -404,7 +404,7 @@ export const guides: Guide[] = [
             ["Factor", "Why it matters"],
             [
               ["Number of stories", "Taller homes need longer ladders, more setup and more care."],
-              ["Total gutter length", "More feet of gutter means more to clear."],
+              ["Home size", "A bigger home has more gutter to clear. Many companies, including ours, price by square foot."],
               ["Amount of debris", "Gutters under big trees, or ones not cleaned in years, take longer."],
               ["Roof pitch and access", "Steep roofs, hillside lots, tight side yards and fragile tile roofs slow the work."],
               ["Downspouts", "Clogged downspouts and underground lines take extra time to flush."],

@@ -30,18 +30,24 @@ const profileLabels: Record<keyof typeof business.profiles, string> = {
   angi: "Angi",
 };
 
-const linkClass = "text-steel-light no-underline hover:text-white hover:underline";
+const linkClass =
+  "text-steel-light no-underline hover:text-white hover:underline";
 
 export async function SiteFooter() {
   const year = await currentYear();
   // Google has its own buttons (GoogleLinks); the rest are listed as text links.
-  const profiles = (Object.keys(business.profiles) as (keyof typeof business.profiles)[]).filter(
+  const profiles = (
+    Object.keys(business.profiles) as (keyof typeof business.profiles)[]
+  ).filter(
     (k) => k !== "googleBusinessProfile" && business.profiles[k].trim() !== "",
   );
 
   return (
     <footer className="surface-dark bg-navy-deep text-white">
-      <div className="gutter-bar mx-auto -translate-y-1/2 max-w-6xl" aria-hidden="true" />
+      <div
+        className="gutter-bar mx-auto -translate-y-1/2 max-w-6xl"
+        aria-hidden="true"
+      />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-8 pb-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
@@ -52,25 +58,50 @@ export async function SiteFooter() {
           <address className="mt-6 grid gap-1 not-italic">
             <strong className="text-white">{brandLine}</strong>
             <span className="text-steel-light">
-              Based in {business.baseCity}, {business.state}. Serving the {business.region} and nearby counties.
+              Based in {business.baseCity}, {business.state}. Serving the{" "}
+              {business.region} and nearby counties
+              {business.travelsFurther
+                ? ", and farther when the job needs it"
+                : ""}
+              .
             </span>
-            <CallLink location="footer" className="mt-2 font-display text-2xl text-sky no-underline hover:underline">
+            <CallLink
+              location="footer"
+              className="mt-2 font-display text-2xl text-sky no-underline hover:underline"
+            >
               {business.phone.display}
             </CallLink>
+            {business.phone.texts ? (
+              <a href={`sms:${business.phone.e164}`} className={linkClass}>
+                Text us at {business.phone.display}
+              </a>
+            ) : null}
             {business.email ? (
               <a href={`mailto:${business.email}`} className={linkClass}>
                 {business.email}
               </a>
             ) : null}
-            {business.hours?.length ? <span className="text-steel-light">{formatHours(business.hours)}</span> : null}
+            {business.hours?.length ? (
+              <span className="text-steel-light">
+                {formatHours(business.hours)}
+              </span>
+            ) : null}
           </address>
           <LicenseNotice className="mt-3 text-steel-light" />
           <GoogleLinks tone="dark" className="mt-5" />
           {profiles.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2" aria-label="Find us online">
+            <ul
+              className="mt-5 flex flex-wrap gap-x-4 gap-y-2"
+              aria-label="Find us online"
+            >
               {profiles.map((k) => (
                 <li key={k}>
-                  <a href={business.profiles[k]} className={linkClass} rel="me noopener" target="_blank">
+                  <a
+                    href={business.profiles[k]}
+                    className={linkClass}
+                    rel="me noopener"
+                    target="_blank"
+                  >
                     {profileLabels[k]}
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
@@ -106,7 +137,9 @@ export async function SiteFooter() {
         </nav>
 
         <nav aria-label="Service areas">
-          <h2 className="text-base tracking-wide text-white">Bay Area counties</h2>
+          <h2 className="text-base tracking-wide text-white">
+            Bay Area counties
+          </h2>
           <ul className="mt-3 grid gap-2">
             {counties
               .filter((c) => c.tier === "core")
@@ -147,7 +180,8 @@ export async function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-steel-light sm:px-6 md:flex-row md:items-center md:justify-between">
           <p>
-            © {year} {business.legalName ?? business.name}. Gutter cleaning and home care needs in the {business.region}.
+            © {year} {business.legalName ?? business.name}. Gutter cleaning and
+            home care needs in the {business.region}.
           </p>
           <nav aria-label="Legal">
             <ul className="flex flex-wrap gap-x-5 gap-y-2">

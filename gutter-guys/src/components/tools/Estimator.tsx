@@ -2,7 +2,13 @@
 
 import { useId, useState } from "react";
 import type { Pricing } from "@config/business";
-import { estimate, MAX_FEET, MIN_FEET, type EstimateInput, type Stories } from "@/lib/estimate";
+import {
+  estimate,
+  MAX_SQFT,
+  MIN_SQFT,
+  type EstimateInput,
+  type Stories,
+} from "@/lib/estimate";
 import { trackEvent } from "@/lib/analytics";
 
 type EstimatorProps = {
@@ -21,23 +27,36 @@ const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
  * answers still carry over to the quote form. With JavaScript, the price
  * range updates as you answer.
  */
-export function Estimator({ pricing, addOnSlugs, showPrices, placeholder }: EstimatorProps) {
+export function Estimator({
+  pricing,
+  addOnSlugs,
+  showPrices,
+  placeholder,
+}: EstimatorProps) {
   const uid = useId();
   const [stories, setStories] = useState<Stories>(1);
-  const [size, setSize] = useState<string>(pricing.homeSizes[1]?.id ?? pricing.homeSizes[0]?.id ?? "feet");
-  const [feet, setFeet] = useState("");
+  const [size, setSize] = useState<string>(
+    pricing.homeSizes[1]?.id ?? pricing.homeSizes[0]?.id ?? "sqft",
+  );
+  const [sqft, setSqft] = useState("");
   const [addOns, setAddOns] = useState<Record<string, number>>({});
 
   const input: EstimateInput = {
     stories,
-    size: size === "feet" ? { kind: "feet", feet: Number(feet) } : { kind: "home", id: size },
+    size:
+      size === "sqft"
+        ? { kind: "sqft", sqft: Number(sqft) }
+        : { kind: "home", id: size },
     addOns,
   };
   const result = estimate(pricing, input);
-  const feetInvalid = size === "feet" && feet !== "" && !result;
+  const sqftInvalid = size === "sqft" && sqft !== "" && !result;
 
   const toggleAddOn = (slug: string, on: boolean) =>
-    setAddOns((a) => ({ ...a, [slug]: on ? (pricing.addOns[slug].defaultQty ?? 1) : 0 }));
+    setAddOns((a) => ({
+      ...a,
+      [slug]: on ? (pricing.addOns[slug].defaultQty ?? 1) : 0,
+    }));
 
   return (
     <form
@@ -45,13 +64,21 @@ export function Estimator({ pricing, addOnSlugs, showPrices, placeholder }: Esti
       method="get"
       className="grid gap-8 rounded-card bg-white p-5 shadow-sm ring-1 ring-line sm:p-8 lg:grid-cols-[1.2fr_1fr]"
       onSubmit={() =>
-        trackEvent({ name: "Estimate Requested", props: { stories, addOns: Object.values(addOns).filter((q) => q > 0).length } })
+        trackEvent({
+          name: "Estimate Requested",
+          props: {
+            stories,
+            addOns: Object.values(addOns).filter((q) => q > 0).length,
+          },
+        })
       }
     >
       <input type="hidden" name="service" value="gutter-cleaning" />
       <div className="grid gap-7">
         <fieldset>
-          <legend className="font-display text-lg">1. How many stories is your home?</legend>
+          <legend className="font-display text-lg">
+            1. How many stories is your home?
+          </legend>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {([1, 2, 3] as const).map((n) => (
               <label
@@ -88,28 +115,33 @@ export function Estimator({ pricing, addOnSlugs, showPrices, placeholder }: Esti
                 {h.label}
               </option>
             ))}
-            <option value="feet">I know my gutter length</option>
+            <option value="sqft">I know my exact square footage</option>
           </select>
-          {size === "feet" ? (
+          {size === "sqft" ? (
             <div className="mt-3">
-              <label htmlFor={`${uid}-feet`} className="font-semibold">
-                Total gutter length (feet)
+              <label htmlFor={`${uid}-sqft`} className="font-semibold">
+                Home size (square feet)
               </label>
               <input
-                id={`${uid}-feet`}
-                name="feet"
+                id={`${uid}-sqft`}
+                name="sqft"
                 type="number"
                 inputMode="numeric"
-                min={MIN_FEET}
-                max={MAX_FEET}
-                value={feet}
-                onChange={(e) => setFeet(e.target.value)}
-                aria-invalid={feetInvalid || undefined}
-                aria-describedby={`${uid}-feet-hint`}
+                min={MIN_SQFT}
+                max={MAX_SQFT}
+                value={sqft}
+                onChange={(e) => setSqft(e.target.value)}
+                aria-invalid={sqftInvalid || undefined}
+                aria-describedby={`${uid}-sqft-hint`}
                 className="mt-2 block min-h-12 w-40 rounded-lg border-2 border-line px-3 text-base aria-invalid:border-red-700"
               />
-              <p id={`${uid}-feet-hint`} className={`mt-1 text-sm ${feetInvalid ? "text-red-800" : "text-steel"}`}>
-                Between {MIN_FEET} and {MAX_FEET} feet. Measure along the roof edges that have gutters.
+              <p
+                id={`${uid}-sqft-hint`}
+                className={`mt-1 text-sm ${sqftInvalid ? "text-red-800" : "text-steel"}`}
+              >
+                Between {MIN_SQFT.toLocaleString("en-US")} and{" "}
+                {MAX_SQFT.toLocaleString("en-US")}. Use the living area from a
+                listing or tax record.
               </p>
             </div>
           ) : null}
@@ -143,7 +175,15 @@ export function Estimator({ pricing, addOnSlugs, showPrices, placeholder }: Esti
                           min={1}
                           max={30}
                           value={qty}
-                          onChange={(e) => setAddOns((s) => ({ ...s, [slug]: Math.max(1, Math.min(30, Number(e.target.value) || 1)) }))}
+                          onChange={(e) =>
+                            setAddOns((s) => ({
+                              ...s,
+                              [slug]: Math.max(
+                                1,
+                                Math.min(30, Number(e.target.value) || 1),
+                              ),
+                            }))
+                          }
                           className="min-h-11 w-20 rounded-lg border-2 border-line px-2 text-base text-navy"
                         />
                       </label>
@@ -156,10 +196,15 @@ export function Estimator({ pricing, addOnSlugs, showPrices, placeholder }: Esti
         ) : null}
       </div>
 
-      <div className="surface-dark flex flex-col rounded-card bg-navy p-6 text-white" aria-live="polite">
+      <div
+        className="surface-dark flex flex-col rounded-card bg-navy p-6 text-white"
+        aria-live="polite"
+      >
         {showPrices ? (
           <>
-            <p className="text-sm font-semibold tracking-[0.14em] text-steel-light uppercase">Estimated range</p>
+            <p className="text-sm font-semibold tracking-[0.14em] text-steel-light uppercase">
+              Estimated range
+            </p>
             {result ? (
               <>
                 <p className="mt-2 font-display text-4xl text-sky sm:text-5xl">
@@ -178,27 +223,34 @@ export function Estimator({ pricing, addOnSlugs, showPrices, placeholder }: Esti
                   ))}
                 </ul>
                 {result.minimumApplied ? (
-                  <p className="mt-3 text-sm text-steel-light">Includes our minimum job price of {money(pricing.minimumJob)}.</p>
+                  <p className="mt-3 text-sm text-steel-light">
+                    Includes our minimum job price of{" "}
+                    {money(pricing.minimumJob)}.
+                  </p>
                 ) : null}
               </>
             ) : (
-              <p className="mt-2 text-lg">Enter your gutter length to see a range.</p>
+              <p className="mt-2 text-lg">
+                Enter your home&rsquo;s square footage to see a range.
+              </p>
             )}
             {placeholder ? (
               <p className="mt-4 rounded-md border border-dashed border-sky px-3 py-2 text-sm text-white">
-                Placeholder prices for testing. They are hidden on the live site until real prices are published.
+                Placeholder prices for testing. They are hidden on the live site
+                until real prices are published.
               </p>
             ) : null}
             <p className="mt-4 text-sm text-steel-light">
-              A range, not a quote. Steep roofs, heavy debris and hard access can change the final price.
+              A range, not a quote. Steep roofs, heavy debris and hard access
+              can change the final price.
             </p>
           </>
         ) : (
           <>
             <p className="font-display text-2xl">Get your exact price</p>
             <p className="mt-3 text-steel-light">
-              Every home is different, so we price each one individually. Send these answers with a quote request and we will reply
-              with a price.
+              Every home is different, so we price each one individually. Send
+              these answers with a quote request and we will reply with a price.
             </p>
           </>
         )}

@@ -117,7 +117,7 @@ export default async function CountyPage({ params }: PageProps<"/service-areas/[
 
             <h2>{questions.cost}</h2>
             <LocalCost
-              note={`The price for any home in ${name} depends on its height, total gutter length, how much debris has built up and how easy the gutters are to reach.`}
+              note={`The price for any home in ${name} depends on its size in square feet, its height, how much debris has built up and how easy the gutters are to reach.`}
               location={`county-${county.slug}-cost`}
             />
           </article>

@@ -56,7 +56,7 @@ export const cityContent: Record<string, CityContent> = {
       "Runoff from the hills testing gutters on foothill homes",
     ],
     costNote:
-      "Most Fremont homes are one or two stories with long, simple gutter runs, so the price mostly depends on total gutter length and roof height.",
+      "Most Fremont homes are one or two stories with long, simple gutter runs, so the price mostly comes down to the size and height of the home.",
     timing:
       "Late November or December is the right window for most Fremont neighborhoods. Foothill homes under oaks may want a second visit in spring.",
   },
@@ -94,7 +94,7 @@ export const cityContent: Record<string, CityContent> = {
       "Downspouts clogging during the first big storm of the season",
     ],
     costNote:
-      "Newark homes are mostly one and two stories on flat lots, so jobs are usually straightforward. Total gutter length and the number of downspouts drive most of the price.",
+      "Newark homes are mostly one and two stories on flat lots, so jobs are usually straightforward. Home size and the number of downspouts drive most of the price.",
     timing:
       "Late fall works for most Newark homes. If the wind leaves your gutters full again by midwinter, a quick check after the big storms helps.",
   },
@@ -151,7 +151,7 @@ export const cityContent: Record<string, CityContent> = {
       "Salt air and wind wearing on gutters near the shoreline",
     ],
     costNote:
-      "Richmond homes range from small single-story houses to hillside homes with steep access, and the price depends mostly on roof height, gutter length and how hard the gutters are to reach.",
+      "Richmond homes range from small single-story houses to hillside homes with steep access, and the price depends mostly on roof height, home size and how hard the gutters are to reach.",
     timing:
       "Book in late fall, before the first big storm. Wind-exposed homes benefit from a quick check after major winter storms.",
   },
@@ -189,7 +189,7 @@ export const cityContent: Record<string, CityContent> = {
       "Dry debris sitting in gutters during fire season",
     ],
     costNote:
-      "Novato homes are mostly one or two stories with easy access, so the price depends mainly on gutter length, roof height and how much oak debris has built up.",
+      "Novato homes are mostly one or two stories with easy access, so the price depends mainly on home size, roof height and how much oak debris has built up.",
     timing:
       "Clean in late fall before the storms, and consider a second cleaning in late spring if oaks hang over your roof.",
   },
@@ -303,7 +303,7 @@ export const cityContent: Record<string, CityContent> = {
       "Downspouts clogged by seed pods and small twigs",
     ],
     costNote:
-      "Most Sunnyvale homes are single-story with easy access, so the price mostly depends on total gutter length and how many downspouts need attention.",
+      "Most Sunnyvale homes are single-story with easy access, so the price mostly depends on home size and how many downspouts need attention.",
     timing:
       "Book in December, after the leaves are down. One cleaning a year is enough for many Sunnyvale homes.",
   },
@@ -341,7 +341,7 @@ export const cityContent: Record<string, CityContent> = {
       "Overflow at corners during windy, rainy storms",
     ],
     costNote:
-      "In Vallejo, older homes with detailed rooflines and steep hillside lots take more time. Most other homes are straightforward, and the price depends on height and gutter length.",
+      "In Vallejo, older homes with detailed rooflines and steep hillside lots take more time. Most other homes are straightforward, and the price depends on height and home size.",
     timing:
       "Book in late fall. Homes exposed to wind off the bay benefit from a quick check after the first few storms.",
   },
@@ -397,7 +397,7 @@ export const cityContent: Record<string, CityContent> = {
       "Overflow during long, multi-day storms",
     ],
     costNote:
-      "In Santa Rosa, the price depends mostly on roof height, gutter length and how much oak debris has built up. Homes near the hills usually have more to clear.",
+      "In Santa Rosa, the price depends mostly on roof height, home size and how much oak debris has built up. Homes near the hills usually have more to clear.",
     timing:
       "Clean in late fall before the storms, and again in late spring before fire season if trees hang over your roof.",
   },
@@ -435,7 +435,7 @@ export const cityContent: Record<string, CityContent> = {
       "Gutters on two-story homes that are rarely checked",
     ],
     costNote:
-      "In Stockton, homes under big old trees usually have more debris to clear. Roof height and total gutter length make up most of the rest of the price.",
+      "In Stockton, homes under big old trees usually have more debris to clear. Roof height and home size make up most of the rest of the price.",
     timing:
       "Wait until December, when the shade trees have dropped their leaves. Homes under very large trees may need another cleaning in late winter.",
   },
@@ -454,7 +454,7 @@ export const cityContent: Record<string, CityContent> = {
       "Debris washing down tile roofs into gutter corners",
     ],
     costNote:
-      "Most Tracy homes are two stories, so height is a big factor in the price, along with total gutter length.",
+      "Most Tracy homes are two stories, so height is a big factor in the price, along with home size.",
     timing:
       "Clean in late fall. If the wind fills your gutters again quickly, a check after the first big storms helps.",
   },
@@ -473,7 +473,7 @@ export const cityContent: Record<string, CityContent> = {
       "Water pooling next to foundations on flat lots when gutters overflow",
     ],
     costNote:
-      "Most Davis homes are one or two stories with easy access, so the price comes mostly from gutter length and how much debris the trees have dropped.",
+      "Most Davis homes are one or two stories with easy access, so the price comes mostly from home size and how much debris the trees have dropped.",
     timing:
       "Book in December. Homes under big oaks or sycamores may need a second cleaning in spring.",
   },
@@ -492,7 +492,7 @@ export const cityContent: Record<string, CityContent> = {
       "Dust and field debris turning into sludge in gutters",
     ],
     costNote:
-      "In Woodland, tall historic homes take more time than single-story homes in newer neighborhoods. Height and gutter length drive most of the price.",
+      "In Woodland, tall historic homes take more time than single-story homes in newer neighborhoods. Height and home size drive most of the price.",
     timing: "Book in December, after the shade trees drop their leaves.",
   },
 
@@ -510,7 +510,7 @@ export const cityContent: Record<string, CityContent> = {
       "Debris from oaks and orchard trees near rural homes",
     ],
     costNote:
-      "Most Hollister homes are one or two stories with easy access, so the price mostly depends on gutter length and how long it has been since the last cleaning.",
+      "Most Hollister homes are one or two stories with easy access, so the price mostly depends on home size and how long it has been since the last cleaning.",
     timing:
       "Book in late fall, before the first storm. One cleaning a year is enough for most Hollister homes.",
   },

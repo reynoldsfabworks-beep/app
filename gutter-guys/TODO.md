@@ -10,17 +10,16 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 2. **Base city.** The site assumes **Newark**. It appears in every title, the
    home H1 and the structured data ("Gutter Guys, Newark gutter cleaning").
    Change `baseCity` in `config/business.ts` if that is wrong.
-3. **License decision (required).** Either fill in `license` with your CSLB
-   number, or set `notLicensedDisclosure: true`. California requires one or
-   the other in your ads. See section 1 of `docs/LEGAL_REVIEW.md`.
+3. **License.** Decided: no CSLB license, and nothing about it on the site.
+   Read section 1 of `docs/LEGAL_REVIEW.md` about repair and handyman ads.
 4. **Services.** All five gutter services are switched on: gutter cleaning,
    downspout flushing, gutter repair, gutter guard installation and roof-edge
    debris removal. In `config/services.ts`, set `enabled: false` on any you do
    not offer. Its page, links, schema and FAQ answers go away with it.
-5. **Handyman work.** The "Handyman work and other home care needs" section
-   is on the services page and the home page, with an empty job list. Tell me
-   the jobs you do, or add them to `handyman.tasks` in `config/services.ts`.
-   Each one becomes a card. Set `handyman.enabled: false` to hide it all.
+5. **Handyman work.** Done: your job list is in `handyman.groups` in
+   `config/services.ts`, shown as grouped cards. Check the one-line
+   descriptions, and read section 14 of `docs/LEGAL_REVIEW.md` (car repair
+   needs Bureau of Automotive Repair registration first).
 6. **What each service includes.** Read the "What does it include?" lists and
    the three "How it works" steps in `src/content/services.ts`, and the three
    home-page steps (`howItWorks` in `src/content/pages.ts`). Keep only what
@@ -28,12 +27,12 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 7. **Quote form email.** Set up Resend and add `RESEND_API_KEY`,
    `QUOTE_TO_EMAIL` and `QUOTE_FROM_EMAIL` in Vercel. Until then the live form
    asks people to call.
-8. **Email address.** `email` (shown on the contact page and footer, and in
-   the structured data).
+8. **Email address.** Done: thegutterguys@gmail.com. Use it as
+   `QUOTE_TO_EMAIL` in Vercel too, so quote requests land there.
 9. **Legal name.** `legalName`, e.g. "Gutter Guys LLC". If you trade under a
    name that is not your own or your company's, file a Fictitious Business
    Name statement.
-10. **Hours.** `hours`. The format is shown in the comment above it.
+10. **Hours.** Done: open 24 hours, 7 days a week, call or text.
 11. **Legal pages.** Have a California lawyer read the privacy policy, terms,
     cookie policy and accessibility statement (`src/content/legal.ts`) and
     `docs/LEGAL_REVIEW.md`. Confirm the 12-month quote retention
@@ -48,9 +47,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 
 ## Prices
 
-14. Replace the placeholder numbers under `pricing` in
-    `config/business.ts`: minimum job, per-foot rates by stories, home-size
-    footage, and the add-on prices. Then set `published: true`. Until you do,
+14. Prices are now by the square foot of the home, as you charge. Replace the
+    placeholder numbers under `pricing` in `config/business.ts`: minimum job,
+    the per-square-foot rate for 1, 2 and 3+ stories, and the add-on prices. Then set `published: true`. Until you do,
     the live site shows no prices anywhere: the estimator asks people to
     request a quote, and the structured data has no price range.
 
@@ -74,14 +73,15 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     where customers posted them, with the author name as shown there and the
     date. The star rating in search results is calculated from these. Never
     add made-up ones, and never pay or give discounts for reviews.
-19. **Insurance** (`insurance`): only if you can show proof.
-20. **Year founded** (`foundedYear`).
+19. **Insurance.** Done: general liability, $1M per occurrence and $2M
+    aggregate. Update `insurance` if the policy changes.
+20. **Year founded.** Done: 2024 (shows as "Since 2024").
 21. **About story.** Done: written from what you told me, signed by you as
     founder (`founder` and `aboutStory`). Read it on the About page and change
     anything that doesn't sound like you.
-22. **Commitments** (`commitments`): promises you are willing to stand behind,
-    such as arriving in a set window or hauling away all debris. The About
-    page shows them; nothing is promised until you add them.
+22. **Commitments.** Done: price first, arrival window, debris hauled away,
+    photos after the job, and a re-clean if something is missed. Add a time
+    limit to the re-clean line (for example "within 7 days").
 23. **Old domain.** If you had a previous domain, add it to the Vercel project
     and list it in `OLD_DOMAINS` so it 301s to the new one.
 
