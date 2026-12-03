@@ -86,7 +86,7 @@ Vercel Web Analytics and Speed Insights are included. Turn them on in the Vercel
 - `Call Click`, with a `location` property (header, hero, mobile bar, footer...)
 - `Quote Submitted`, with `homeType`, `timing`, `area` (served or unknown) and `source` (home page or /quote). No personal details are sent.
 
-Custom events need a Vercel plan that includes them; page views work on all plans. Locally, the analytics scripts 404 in the browser console. That is expected: they only exist on Vercel.
+Custom events need a Vercel plan that includes them; page views work on all plans. The analytics scripts are only added to builds made on Vercel (where `VERCEL=1`), because Vercel serves them; local builds leave them out.
 
 ## Deploying
 
