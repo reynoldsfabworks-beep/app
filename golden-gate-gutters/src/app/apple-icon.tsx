@@ -8,7 +8,6 @@ export default function AppleIcon() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: c.navy }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoDataUri(c.orangeBright, c.cream)} width={150} height={128} alt="" />
       </div>
     ),

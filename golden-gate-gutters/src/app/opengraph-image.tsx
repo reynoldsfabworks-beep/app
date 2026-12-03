@@ -39,7 +39,6 @@ export default async function OpengraphImage() {
           <div style={{ display: "flex", marginTop: 36, fontSize: 36 }}>{business.phone.display}</div>
           <div style={{ display: "flex", marginTop: 8, fontSize: 26, color: "rgba(247,243,234,0.85)" }}>{business.domain}</div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoDataUri(c.orangeBright, c.cream)} width={400} height={340} alt="" />
       </div>
     ),

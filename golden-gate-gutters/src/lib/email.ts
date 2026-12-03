@@ -33,7 +33,7 @@ export function formatQuoteEmail(d: QuoteData): { subject: string; text: string 
 
 export type EmailConfig = { apiKey?: string; to?: string; from?: string };
 
-export function emailConfig(env: NodeJS.ProcessEnv = process.env): EmailConfig {
+export function emailConfig(env: Record<string, string | undefined> = process.env): EmailConfig {
   return { apiKey: env.RESEND_API_KEY, to: env.QUOTE_TO_EMAIL, from: env.QUOTE_FROM_EMAIL };
 }
 

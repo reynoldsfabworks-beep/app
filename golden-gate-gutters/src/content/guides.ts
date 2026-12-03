@@ -209,17 +209,19 @@ export const guides: Guide[] = [
  * Drafts are visible everywhere except production builds.
  * Override with SHOW_DRAFT_CONTENT=true|false.
  */
-export function showDrafts(env: NodeJS.ProcessEnv = process.env): boolean {
+type Env = Record<string, string | undefined>;
+
+export function showDrafts(env: Env = process.env): boolean {
   if (env.SHOW_DRAFT_CONTENT === "true") return true;
   if (env.SHOW_DRAFT_CONTENT === "false") return false;
   return env.VERCEL_ENV !== "production";
 }
 
-export function publishedGuides(env?: NodeJS.ProcessEnv): Guide[] {
+export function publishedGuides(env?: Env): Guide[] {
   const drafts = showDrafts(env);
   return guides.filter((g) => drafts || !g.draft);
 }
 
-export function getGuide(slug: string, env?: NodeJS.ProcessEnv): Guide | undefined {
+export function getGuide(slug: string, env?: Env): Guide | undefined {
   return publishedGuides(env).find((g) => g.slug === slug);
 }

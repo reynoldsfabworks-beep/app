@@ -30,7 +30,7 @@ export const services: Service[] = [
     confirmed: true,
     metaTitle: "Residential Gutter Cleaning in the Bay Area",
     metaDescription:
-      "Residential gutter cleaning in the San Francisco Bay Area. Golden Gate Gutters clears leaves and debris from your gutters. Request a quote or call (510) 371-4872.",
+      "Residential gutter cleaning in the San Francisco Bay Area. Golden Gate Gutters clears leaves and debris from gutters. Request a quote or call (510) 371-4872.",
     heading: "Residential gutter cleaning in the Bay Area",
     answer:
       "Gutter cleaning means clearing the leaves, needles and other debris that build up in your rain gutters so water can drain the way it should. Golden Gate Gutters cleans gutters on homes around the San Francisco Bay Area. Send a few details about your home and we will follow up with a quote.",

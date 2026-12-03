@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { quoteSchema, stepFields, type QuoteData, type QuoteInput } from "@/lib/quoteSchema";
@@ -90,6 +90,12 @@ export function QuoteWizard({ source, headingLevel = 3 }: Props) {
     }
   };
 
+  const onFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    if (step === LAST_INPUT_STEP) return handleSubmit(onSubmit)(e);
+    e.preventDefault();
+    void next();
+  };
+
   const headingId = `${uid}-step-heading`;
   const stepHeadings = [quoteCopy.location.legend, "About your home", "Timing and contact details", ""];
 
@@ -101,7 +107,7 @@ export function QuoteWizard({ source, headingLevel = 3 }: Props) {
         <form
           noValidate
           aria-labelledby={headingId}
-          onSubmit={step === LAST_INPUT_STEP ? handleSubmit(onSubmit) : (e) => (e.preventDefault(), void next())}
+          onSubmit={onFormSubmit}
           className="mt-8"
         >
           <H id={headingId} ref={headingRef} tabIndex={-1} className="text-3xl text-navy sm:text-4xl">
