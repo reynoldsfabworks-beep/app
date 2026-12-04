@@ -1068,7 +1068,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                 className="mt-1 text-sm text-steel"
               >
                 For example: a gate code, where to park, pets in the yard, how
-                to get in if you won't be home, or which day your trash is
+                to get in if you will not be home, or which day your trash is
                 picked up.
               </p>
               <FieldError
