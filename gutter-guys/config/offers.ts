@@ -103,6 +103,11 @@ export type Offer = {
   includes: string;
   /** How the customer can get ready, in the booking email and on the booked screen. */
   prep?: string;
+  /**
+   * Months until the job is usually due again, matching the service page's
+   * "how often" answer. With it, the booking form offers an optional reminder.
+   */
+  remindMonths?: number;
   measure: Measure;
   extras: Extra[];
   /** Smallest total for one visit, before the trip fee. */
@@ -156,6 +161,7 @@ export const offers: Offer[] = [
     includes:
       "Every gutter cleared by hand, downspouts checked, debris bagged and hauled away, and photos when we finish.",
     prep: "Please unlock any side gates and keep pets inside while we work.",
+    remindMonths: 12,
     measure: {
       kind: "home",
       perSqFt: p.perSqFt,
@@ -221,6 +227,7 @@ export const offers: Offer[] = [
     includes:
       "The glass washed inside and out, frames and sills wiped, and photos when we finish.",
     prep: "Please clear the window sills, move anything fragile away from the windows, and keep pets inside while we work.",
+    remindMonths: 6,
     measure: {
       kind: "count",
       label: "Windows",
@@ -265,6 +272,7 @@ export const offers: Offer[] = [
     includes:
       "The outside glass washed, frames and sills wiped, and photos when we finish.",
     prep: "Please unlock any side gates, turn off sprinklers that reach the windows, and keep pets inside while we work.",
+    remindMonths: 6,
     measure: {
       kind: "count",
       label: "Windows",
@@ -300,6 +308,7 @@ export const offers: Offer[] = [
     includes:
       "Lint cleared from the vent duct, from the back of the dryer to the outside wall, the outside hood cleaned, and the duct checked for crushed or loose sections.",
     prep: "Please make sure we can reach the dryer and the outside vent, and leave the dryer empty.",
+    remindMonths: 12,
     measure: {
       kind: "count",
       label: "Dryer vents",
@@ -334,6 +343,7 @@ export const offers: Offer[] = [
     includes:
       "All outside walls, eaves and trim washed with a low-pressure soft wash, and plants rinsed before and after.",
     prep: "Please close the windows and doors, move things away from the walls, and turn off the sprinklers.",
+    remindMonths: 12,
     measure: {
       kind: "home",
       perSqFt: { 1: 0.22, 2: 0.26, 3: 0.32 },
@@ -367,6 +377,7 @@ export const offers: Offer[] = [
     includes:
       "The gray, weathered surface and green growth washed off with low pressure, and plants rinsed before and after.",
     prep: "Please move things away from the fence, unlock any gates and turn off the sprinklers.",
+    remindMonths: 12,
     measure: {
       kind: "count",
       label: "Length of fence",
@@ -407,6 +418,7 @@ export const offers: Offer[] = [
     includes:
       "Each panel washed with a soft brush and water, never a pressure washer, and photos when we finish.",
     prep: "Please unlock any side gates and keep pets inside while we work.",
+    remindMonths: 6,
     measure: {
       kind: "count",
       label: "Solar panels",
@@ -447,6 +459,7 @@ export const offers: Offer[] = [
     includes:
       "The concrete pressure washed and rinsed, with grime washed out of cracks and joints, and wash water kept out of the storm drain.",
     prep: "Please move cars and anything else off the areas to be washed.",
+    remindMonths: 12,
     measure: {
       kind: "choice",
       label: "Driveway size",

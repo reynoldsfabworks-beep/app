@@ -12,9 +12,11 @@ import {
 } from "@config/offers";
 import { trackEvent } from "@/lib/analytics";
 import {
+  addMonths,
   buildIcs,
   candidateSlots,
   formatDay,
+  formatMonth,
   formatWindow,
   slotsByDay,
   type JobLength,
@@ -95,9 +97,15 @@ type Booked = {
     length: string;
     plan?: { label: string; perVisit: number };
   };
+  /** "December 2027", when they asked for a due-again text. */
+  remindAround?: string;
   emailed: boolean;
   ics: { uid: string; start: number; end: number };
 };
+
+/** "a year", "6 months" */
+const inAbout = (months: number) =>
+  months === 12 ? "a year" : `${months} months`;
 
 const verb = business.phone.texts ? "call or text" : "call";
 const sms = `sms:${business.phone.e164}`;
@@ -326,6 +334,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
       zip: zip5,
       notes: text("notes"),
       consent: text("consent"),
+      remind: text("remind"),
       company: text("company"),
     });
     if (!parsed.success) {
@@ -344,15 +353,20 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
 
     if (demo) {
       const d = parsed.data;
+      const slot = slots.list.find((s) => s.id === slotId) ?? {
+        id: d.slot,
+        date: "",
+        day: "",
+        window: "",
+      };
+      const months = quote.offer.remindMonths;
       setBooked({
         token: "",
         neighbor: null,
-        slot: slots.list.find((s) => s.id === slotId) ?? {
-          id: d.slot,
-          date: "",
-          day: "",
-          window: "",
-        },
+        slot,
+        ...(d.remind === "yes" && months && !quote.plan && slot.date
+          ? { remindAround: formatMonth(addMonths(slot.date, months)) }
+          : {}),
         address: `${d.street}, ${d.city}, ${business.state} ${d.zip}`,
         job: {
           name: quote.offer.name,
@@ -1102,6 +1116,33 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
             </p>
           </div>
 
+          {quote?.offer.remindMonths && !quote.plan ? (
+            <div className="mt-5 flex items-start gap-3">
+              <input
+                id={fieldId("remind")}
+                name="remind"
+                type="checkbox"
+                value="yes"
+                aria-describedby={`${fieldId("remind")}-hint`}
+                className="mt-1 size-6 shrink-0 accent-navy"
+              />
+              <div>
+                <label htmlFor={fieldId("remind")} className="font-semibold">
+                  Text me when my {quote.offer.name.toLowerCase()} is due again,
+                  in about {inAbout(quote.offer.remindMonths)}.{" "}
+                  <span className="font-normal text-steel">(optional)</span>
+                </label>
+                <p
+                  id={`${fieldId("remind")}-hint`}
+                  className="mt-1 text-sm text-steel"
+                >
+                  One text with a link to book, nothing else. We keep only your
+                  name, phone number and the job for it.
+                </p>
+              </div>
+            </div>
+          ) : null}
+
           <div className="mt-5 flex items-start gap-3">
             <input
               id={fieldId("consent")}
@@ -1362,6 +1403,13 @@ function BookedPanel({
       {prep ? (
         <p className="mt-3">
           <strong>Before we come:</strong> {prep}
+        </p>
+      ) : null}
+      {booked.remindAround ? (
+        <p className="mt-3">
+          <strong>Reminder:</strong> we will text you around{" "}
+          {booked.remindAround}, when your {booked.job.name.toLowerCase()} is
+          usually due again.
         </p>
       ) : null}
       <p className="mt-3">

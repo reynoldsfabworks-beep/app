@@ -9,6 +9,7 @@ import {
   findSlot,
   formatClock,
   formatDay,
+  formatMonth,
   formatWindow,
   localParts,
   openSlots,
@@ -444,6 +445,7 @@ async function removeVisit(
   const b = settings();
   await deps.store.removeEntry(visit.date, visit.id);
   await deps.store.deleteVisit(visit.id);
+  await deps.store.removeReminder(visit.id);
   const when = `${formatDay(visit.date)}, ${formatWindow(visit, b.timeZone)}`;
   const what = visit.job ? visit.job.name : "Free quote visit";
   if (by === "customer") {
@@ -654,21 +656,76 @@ function ownerVisit(v: VisitRecord, tz: string): OwnerVisit {
   };
 }
 
+/** A customer who asked for a text when their job is due again. */
+export type OwnerReminder = {
+  id: string;
+  name: string;
+  phone: string;
+  /** "Gutter cleaning" */
+  job: string;
+  /** "Thursday, December 10" */
+  lastDay: string;
+  /** "December 2027" */
+  dueMonth: string;
+  /** The booking page for this job, for the text. */
+  bookUrl: string;
+};
+
 export type OwnerCalendar = {
   days: OwnerDay[];
   /** Visits and jobs of the last few weeks, newest first, for review requests. */
   recent: OwnerVisit[];
   plans: OwnerPlan[];
+  /** Due-again texts to send now (due within REMIND_AHEAD_DAYS), soonest first. */
+  dueAgain: OwnerReminder[];
+  /** How many more are waiting for later months. */
+  dueLater: number;
 };
+
+/** A due-again reminder shows on the owner page this many days early. */
+export const REMIND_AHEAD_DAYS = 21;
+/** Unsent reminders are deleted this long after they were due. */
+export const REMIND_KEEP_DAYS = 120;
+
+/**
+ * Splits the reminders into those to send now and those for later, and
+ * deletes any left unsent long after they were due.
+ */
+async function dueReminders(
+  deps: Deps,
+  today: string,
+): Promise<{ dueAgain: OwnerReminder[]; dueLater: number }> {
+  const all = await deps.store.listReminders();
+  const stale = all.filter((r) => r.due < addDays(today, -REMIND_KEEP_DAYS));
+  await Promise.all(stale.map((r) => deps.store.removeReminder(r.id)));
+  const live = all.filter((r) => !stale.includes(r));
+  const soon = addDays(today, REMIND_AHEAD_DAYS);
+  return {
+    dueAgain: live
+      .filter((r) => r.due <= soon)
+      .sort((x, y) => x.due.localeCompare(y.due))
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        phone: r.phone,
+        job: r.job,
+        lastDay: formatDay(r.lastDate),
+        dueMonth: formatMonth(r.due),
+        bookUrl: absoluteUrl(`/book?offer=${encodeURIComponent(r.offer)}`),
+      })),
+    dueLater: live.filter((r) => r.due > soon).length,
+  };
+}
 
 /** Everything from today on (visits, jobs, plan repeats, time off), recent jobs and active plans. */
 export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
   const b = settings();
   const today = localParts(deps.now(), b.timeZone).date;
-  const [days, past, plans] = await Promise.all([
+  const [days, past, plans, reminders] = await Promise.all([
     busyOn(deps.store, today, addDays(today, OWNER_DAYS_AHEAD)),
     busyOn(deps.store, addDays(today, -b.keepDays), addDays(today, -1)),
     deps.store.listPlans(),
+    dueReminders(deps, today),
   ]);
   const visitIds = [...Object.values(days), ...Object.values(past)].flatMap(
     (d) =>
@@ -761,7 +818,17 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
         perVisit: p.perVisit,
         since: formatDay(p.firstDate),
       })),
+    ...reminders,
   };
+}
+
+/** Owner sent a due-again text (or the customer said no): the reminder is deleted. */
+export async function ownerReminderDone(
+  deps: Deps,
+  id: string,
+): Promise<{ ok: boolean }> {
+  if (!/^v_[0-9a-f]{20}$/.test(id)) return { ok: false };
+  return { ok: await deps.store.removeReminder(id) };
 }
 
 /** Owner stops a repeat plan. */

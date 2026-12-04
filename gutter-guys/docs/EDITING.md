@@ -15,6 +15,7 @@ Go to `https://thegutter-guys.com/admin` on your phone and sign in.
 | Remind a customer the day before | **Reminder text** under the job (opens a text with the day, time and what to get ready) |
 | Tell a customer you are coming | **On my way** under the job (opens a text) |
 | Drive the day's jobs in order | **Route for the day** next to the date (opens Google Maps) |
+| Rebook customers who asked for a reminder | **Due again**, **Send text**, then **Sent** (shows from 3 weeks before the job is due) |
 | Stop a customer's repeat plan | **Repeat plans**, **Stop plan** |
 | Ask for a Google review | **Recent jobs**, **Ask for a review** (opens a text) |
 | Take time off, or block a job you booked by phone | **Block time off** |
@@ -57,6 +58,7 @@ what is between quotes or after a colon, and keep the commas.
 | Window price per window: inside and out, outside only, with a gutter cleaning | `gutter-guys/config/offers.ts` | `windowPrice` (`both: 11`, `outside: 7`, `withGutters: 6`) |
 | Window screens, tracks, upper stories, skylights | `gutter-guys/config/offers.ts` | `windowExtras`, and `screens` and `tracks` in the two window offers |
 | "Before we come" line in the booking email and on the booked screen | `gutter-guys/config/offers.ts` | `prep` on each job |
+| How long until a job is due again (the optional reminder box on the booking form) | `gutter-guys/config/offers.ts` | `remindMonths` on each job; leave it out for no box |
 | Latest time an online job must finish | `gutter-guys/config/offers.ts` | `jobsDoneBy` (now `"18:00"`, 6 pm) |
 | Booking hours and notice | `gutter-guys/config/business.ts` | `booking` |
 | Google, Yelp, Facebook links | `gutter-guys/config/business.ts` | `profiles`, `googleReviewUrl` |

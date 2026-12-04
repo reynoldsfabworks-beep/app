@@ -13,6 +13,9 @@ import { randomBytes } from "node:crypto";
  *   gg:rl:<key>     rate limit counters
  *   gg:reviews      hash of customer reviews the owner added (never expire)
  *   gg:plans        hash of active repeat plans (deleted when a plan stops)
+ *   gg:remind       hash of "remind me when it's due again" requests, kept
+ *                   only for customers who ticked that box (deleted once the
+ *                   owner sends the reminder, or a while after it was due)
  */
 
 /** One busy stretch on a day: a booked visit or time the owner blocked. */
@@ -95,6 +98,26 @@ export type VisitRecord = {
   createdAt: number;
 };
 
+/**
+ * A customer asked, when booking, for a text when the job is due again.
+ * Only what that text needs: no address or email.
+ */
+export type ReminderRecord = {
+  /** The booked visit's id. */
+  id: string;
+  /** Offer id from config/offers.ts, for the booking link in the text. */
+  offer: string;
+  /** "Gutter cleaning" */
+  job: string;
+  name: string;
+  phone: string;
+  /** Date of the visit it was booked with: "2026-12-10". */
+  lastDate: string;
+  /** When the job is usually due again: "2027-12-10". */
+  due: string;
+  createdAt: number;
+};
+
 /** A customer review the owner added on the owner page. */
 export type StoredReview = {
   id: string;
@@ -143,6 +166,11 @@ export interface Store {
   putPlan(p: PlanRecord): Promise<void>;
   /** True when the plan was there. */
   removePlan(id: string): Promise<boolean>;
+  /** Every "remind me when it's due again" request. */
+  listReminders(): Promise<ReminderRecord[]>;
+  putReminder(r: ReminderRecord): Promise<void>;
+  /** True when the reminder was there. */
+  removeReminder(id: string): Promise<boolean>;
 }
 
 export class StoreError extends Error {
@@ -251,6 +279,14 @@ const isPlan = (p: unknown): p is PlanRecord =>
   typeof (p as PlanRecord).everyWeeks === "number" &&
   (p as PlanRecord).everyWeeks > 0 &&
   typeof (p as PlanRecord).heldMinutes === "number";
+
+const isReminder = (r: unknown): r is ReminderRecord =>
+  typeof r === "object" &&
+  r !== null &&
+  typeof (r as ReminderRecord).id === "string" &&
+  typeof (r as ReminderRecord).phone === "string" &&
+  typeof (r as ReminderRecord).due === "string" &&
+  typeof (r as ReminderRecord).lastDate === "string";
 
 const secs = (ms: number) => Math.ceil(ms / 1000);
 
@@ -380,6 +416,22 @@ export function redisStore(cfg: StoreConfig): Store {
     async removePlan(id) {
       return Number(await run(cfg, ["HDEL", "gg:plans", id])) > 0;
     },
+    async listReminders() {
+      const flat = await run(cfg, ["HGETALL", "gg:remind"]);
+      const list = Array.isArray(flat) ? flat : [];
+      const out: ReminderRecord[] = [];
+      for (let j = 1; j < list.length; j += 2) {
+        const r = parse<ReminderRecord>(list[j]);
+        if (isReminder(r)) out.push(r);
+      }
+      return out;
+    },
+    async putReminder(r) {
+      await run(cfg, ["HSET", "gg:remind", r.id, JSON.stringify(r)]);
+    },
+    async removeReminder(id) {
+      return Number(await run(cfg, ["HDEL", "gg:remind", id])) > 0;
+    },
   };
 }
 
@@ -396,6 +448,7 @@ export function memoryStore(): Store & {
   const hits = new Map<string, number>();
   const reviews = new Map<string, StoredReview>();
   const plans = new Map<string, PlanRecord>();
+  const reminders = new Map<string, ReminderRecord>();
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
   return {
     dump: () => ({ days, visits }),
@@ -463,6 +516,15 @@ export function memoryStore(): Store & {
     },
     async removePlan(id) {
       return plans.delete(id);
+    },
+    async listReminders() {
+      return [...reminders.values()].map(clone);
+    },
+    async putReminder(r) {
+      reminders.set(r.id, clone(r));
+    },
+    async removeReminder(id) {
+      return reminders.delete(id);
     },
   };
 }

@@ -178,6 +178,17 @@ and deleted like a quote request (12 months). The privacy policy lists it.
 Calling or texting back about that one price is fine; adding the person to
 marketing texts is not.
 
+**Due-again reminders.** When a job usually comes due again (gutters,
+windows, dryer vents, washing, solar panels, driveways), the booking form
+shows an optional box that starts unticked: "Text me when my gutter
+cleaning is due again, in about a year." That is the separate, clear opt-in
+this section asks for, and it covers **one** text for that job. The site
+keeps only the name, phone number, job and date for it (no address or
+email), and deletes it when you tap **Sent** on `/admin`, when the booking
+is cancelled, or 120 days after it was due. The privacy policy says so.
+Send the text by hand from your phone, once. If they don't answer or say
+no, don't follow up, and never text anyone who did not tick the box.
+
 **Your part:**
 
 - Replying to someone who asked for a quote is fine.

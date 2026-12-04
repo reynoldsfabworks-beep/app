@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { business } from "@config/business";
-import { addDays, formatDay, localParts } from "@/lib/booking";
+import { addDays, formatDay, formatMonth, localParts } from "@/lib/booking";
 import { dollars } from "@/lib/jobPrice";
 import {
+  dueAgainText,
   onMyWayText,
   reminderText,
   reviewText,
@@ -17,6 +18,7 @@ import type {
   OwnerCalendar,
   OwnerDay,
   OwnerPlan,
+  OwnerReminder,
   OwnerRepeat,
   OwnerVisit,
 } from "@/lib/visits";
@@ -161,10 +163,19 @@ function sample(): OwnerCalendar {
       since: formatDay(d(-25)),
     },
   ];
-  return { days, recent, plans };
+  const dueAgain: OwnerReminder[] = [
+    {
+      id: "sample-remind",
+      name: "Window Customer",
+      phone: "(510) 555-0102",
+      job: "Window cleaning",
+      lastDay: formatDay(d(-170)),
+      dueMonth: formatMonth(d(10)),
+      bookUrl: `${window.location.origin}/book?offer=window-cleaning`,
+    },
+  ];
+  return { days, recent, plans, dueAgain, dueLater: 3 };
 }
-
-/** "tel" form of a phone number: +15105550100 */
 
 /**
  * The owner's calendar: sign in with the owner password, then see every
@@ -178,6 +189,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
   const [days, setDays] = useState<OwnerDay[]>([]);
   const [recent, setRecent] = useState<OwnerVisit[]>([]);
   const [plans, setPlans] = useState<OwnerPlan[]>([]);
+  const [dueAgain, setDueAgain] = useState<OwnerReminder[]>([]);
+  const [dueLater, setDueLater] = useState(0);
   const [message, setMessage] = useState("");
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -191,6 +204,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
       setDays(s.days);
       setRecent(s.recent);
       setPlans(s.plans);
+      setDueAgain(s.dueAgain);
+      setDueLater(s.dueLater);
       setPhase("ready");
       return;
     }
@@ -207,6 +222,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
     setDays(r.body.days);
     setRecent(r.body.recent ?? []);
     setPlans(r.body.plans ?? []);
+    setDueAgain(r.body.dueAgain ?? []);
+    setDueLater(r.body.dueLater ?? 0);
     setPhase("ready");
   }, [demo]);
 
@@ -288,6 +305,22 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
       r.body.ok
         ? `Stopped the plan for ${p.customer}. Please call or text them at ${p.phone} to let them know.`
         : "That plan could not be stopped. Try Refresh.",
+    );
+    await load();
+  }
+
+  async function reminderDone(r: OwnerReminder) {
+    if (demo) {
+      setDueAgain((all) => all.filter((x) => x.id !== r.id));
+      setMessage("Preview only: nothing was changed.");
+      return;
+    }
+    const res = await ownerApi("reminderDone", { id: r.id });
+    if (res.status === 401) return setPhase("signed-out");
+    setMessage(
+      res.body.ok
+        ? `Took ${r.name} off the due-again list. Their details are deleted.`
+        : "That reminder could not be removed. Try Refresh.",
     );
     await load();
   }
@@ -473,6 +506,12 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
             )}
           </section>
 
+          <DueAgainList
+            due={dueAgain}
+            later={dueLater}
+            onDone={reminderDone}
+            headingId={id("due")}
+          />
           <PlansList plans={plans} onStop={stopPlan} headingId={id("plans")} />
           <RecentList recent={recent} headingId={id("recent")} />
         </>
@@ -785,8 +824,89 @@ function PlansList({
   );
 }
 
-/** Text a customer the Google review link in one tap. */
+/**
+ * Customers who ticked "text me when it's due again" when they booked, from
+ * a few weeks before it is due. Each text is ready to send in one tap.
+ */
+function DueAgainList({
+  due,
+  later,
+  onDone,
+  headingId,
+}: {
+  due: OwnerReminder[];
+  later: number;
+  onDone: (r: OwnerReminder) => Promise<void>;
+  headingId: string;
+}) {
+  const [busy, setBusy] = useState("");
+  if (due.length === 0 && later === 0) return null;
+  const laterLine =
+    later > 0
+      ? `${later} more ${later === 1 ? "is" : "are"} waiting for later months.`
+      : "";
+  return (
+    <section aria-labelledby={headingId} className={cardClass}>
+      <h2 id={headingId} className="text-2xl">
+        Due again: text to rebook ({due.length})
+      </h2>
+      <p className="mt-2 text-muted">
+        These customers asked, when they booked, for a text when the job is due
+        again. Tap Send text, then Sent to take them off the list. Text each one
+        once, and never anyone who did not ask.
+      </p>
+      {due.length === 0 ? (
+        <p className="mt-4">Nobody is due yet. {laterLine}</p>
+      ) : (
+        <>
+          <ul className="mt-4 grid gap-4">
+            {due.map((r) => (
+              <li key={r.id} className="rounded-lg border-2 border-line p-4">
+                <p className="font-semibold">
+                  {r.name} · {r.job}
+                </p>
+                <p className="mt-1 text-muted">
+                  Last done {r.lastDay}. Due around {r.dueMonth}.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <a
+                    href={smsHref(
+                      r.phone,
+                      dueAgainText({
+                        name: r.name,
+                        job: r.job,
+                        link: r.bookUrl,
+                      }),
+                    )}
+                    className={navyButton}
+                  >
+                    Send text
+                  </a>
+                  <button
+                    type="button"
+                    disabled={busy === r.id}
+                    onClick={async () => {
+                      setBusy(r.id);
+                      await onDone(r);
+                      setBusy("");
+                    }}
+                    className={outlineButton}
+                  >
+                    Sent<span className="sr-only"> to {r.name}</span>, take off
+                    the list
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {laterLine ? <p className="mt-3 text-muted">{laterLine}</p> : null}
+        </>
+      )}
+    </section>
+  );
+}
 
+/** Text a customer the Google review link in one tap. */
 function RecentList({
   recent,
   headingId,

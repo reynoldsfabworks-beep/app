@@ -31,6 +31,7 @@ import {
   addTimeOff,
   ownerCalendar,
   ownerCancel,
+  ownerReminderDone,
   ownerStopPlan,
   removeTimeOff,
 } from "@/lib/visits";
@@ -98,6 +99,10 @@ export async function POST(request: Request) {
     switch (body.action) {
       case "list":
         return json({ ok: true, ...(await ownerCalendar(deps)) });
+      case "reminderDone": {
+        const r = await ownerReminderDone(deps, String(body.id ?? ""));
+        return json(r, r.ok ? 200 : 404);
+      }
       case "stopPlan": {
         const r = await ownerStopPlan(deps, String(body.id ?? ""));
         return json(r, r.ok ? 200 : 404);

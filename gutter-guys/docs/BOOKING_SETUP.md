@@ -154,6 +154,12 @@ to stay off the ladder in the dark.
   (unlocked gates, pets inside). Each day also shows what it adds up to and
   a **Route for the day** link that opens Google Maps through every stop.
 - **Leaving for a job:** tap **On my way** under it to text the customer.
+- **Repeat business:** customers can tick "Text me when it's due again"
+  when they book. About 3 weeks before the job is due, they show under
+  **Due again** on `/admin`. Tap **Send text** (it opens a text with a
+  booking link), send it, then tap **Sent**. Each person gets one text;
+  `docs/LEGAL_REVIEW.md` section 6 has the rules. How long each job takes
+  to come due is `remindMonths` in `config/offers.ts`.
 - **Job done:** on `/admin`, under **Recent jobs**, tap **Ask for a review**
   to text the customer your Google review link (once `googleReviewUrl` is
   set). You can also send anyone `thegutter-guys.com/review`, which goes

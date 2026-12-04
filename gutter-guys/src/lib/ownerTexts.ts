@@ -55,6 +55,19 @@ export function reminderText(v: {
 export const onMyWayText = (name: string): string =>
   `Hi ${firstName(name)}, ${fromLine()}. I'm on my way to you now. See you soon!`;
 
+/**
+ * For a customer who asked, when booking, for a text when the job is due
+ * again. Easy to say no to, and nothing else is sent to them.
+ */
+export const dueAgainText = (v: {
+  name: string;
+  /** "Gutter cleaning" */
+  job: string;
+  /** The booking page for the job. */
+  link: string;
+}): string =>
+  `Hi ${firstName(v.name)}, ${fromLine()}. You asked me to let you know when your ${v.job.toLowerCase()} is due again, and it's about that time. You can pick a day here: ${v.link} Or just reply and I'll set it up. If you'd rather not, no problem, I won't text again.`;
+
 /** The review request, with the Google review link from config. */
 export const reviewText = (name: string): string =>
   `Hi ${firstName(name)}, thank you for choosing ${business.name}! If you have a minute, a Google review would help a lot: ${business.googleReviewUrl}`;

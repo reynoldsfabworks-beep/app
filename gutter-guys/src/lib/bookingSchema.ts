@@ -100,6 +100,8 @@ export const jobSchema = z.object({
   slot: slotField,
   /** A neighbor's share link token, for the neighbor deal. */
   neighbor: z.string().max(80).default(""),
+  /** "yes" when the customer ticked "text me when it's due again". */
+  remind: z.string().max(5).optional(),
   ...contactFields,
 });
 

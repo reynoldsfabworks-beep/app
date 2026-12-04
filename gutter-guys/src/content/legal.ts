@@ -60,6 +60,9 @@ export const privacyPolicy: LegalDoc = {
           "That you agreed to the booking terms, with the date and time",
         ),
         p(
+          "If you tick the box asking us to text you when the job is due again, we also keep your name, phone number, the job and its date, so we can send that one text later. The box is optional and starts unticked.",
+        ),
+        p(
           "If you save a price on the booking page without booking, we get your name, your phone number or email, your ZIP code, the price you saw and that you agreed to be contacted about it. We keep it like a quote request.",
         ),
         p(
@@ -87,6 +90,7 @@ export const privacyPolicy: LegalDoc = {
         ul(
           "To reply to your request and give you a price",
           "To schedule and do the work, and follow up about that work",
+          "To send one text when a job is due again, only if you asked for it when you booked",
           "To keep the business and tax records the law requires",
           "To keep the website working and free of spam",
         ),
@@ -130,7 +134,7 @@ export const privacyPolicy: LegalDoc = {
       heading: "How long do we keep it?",
       blocks: [
         p(
-          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Bookings made online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the booking is cancelled. A repeat plan is kept while it runs and deleted when it is stopped. The email we get about each booking is kept and deleted like a quote request. Reviews stay on the site until you ask us to take yours down, and we do that right away.`,
+          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Bookings made online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the booking is cancelled. A repeat plan is kept while it runs and deleted when it is stopped. A "due again" reminder is deleted once we send it, if you cancel the booking, or about four months after it was due, whichever comes first. The email we get about each booking is kept and deleted like a quote request. Reviews stay on the site until you ask us to take yours down, and we do that right away.`,
         ),
       ],
     },

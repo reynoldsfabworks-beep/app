@@ -134,9 +134,11 @@ Ask for the review while the job is fresh (see
 
 ## Once a season
 
-- [ ] At the end of each job, ask: "Want me to text you a reminder before
-      next rain season?" Write down who says yes. In October, text only
-      those people: "Rain season is coming. Want me to put you down for a
-      cleaning before the first storm?" Stop for anyone who asks
-      (`docs/LEGAL_REVIEW.md` section 6).
+- [ ] Check **Due again** on `/admin` each week. Everyone there ticked
+      "Text me when it's due again" when they booked; tap **Send text**,
+      then **Sent**.
+- [ ] For customers who booked by phone, ask at the end of the job: "Want
+      me to text you when it's due again?" Write down who says yes, and
+      text only those people, once, when it's due. Stop for anyone who
+      asks (`docs/LEGAL_REVIEW.md` section 6).
 - [ ] Add a few new before-and-after photos to your Google profile.

@@ -2,8 +2,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { business } from "@config/business";
 import { jobsDoneBy, neighborDiscount } from "@config/offers";
 import {
+  addMonths,
   findSlot,
   candidateSlots,
+  formatMonth,
   openSlots,
   jobHeldMinutes,
   localParts,
@@ -17,7 +19,12 @@ import {
   quoteJob,
   type JobQuote,
 } from "./jobPrice";
-import type { JobDetails, PlanRecord, VisitRecord } from "./store";
+import type {
+  JobDetails,
+  PlanRecord,
+  ReminderRecord,
+  VisitRecord,
+} from "./store";
 import { absoluteUrl } from "./site";
 import {
   addressOf,
@@ -94,6 +101,8 @@ export type JobBookResult =
       slot: PublicSlot;
       address: string;
       job: JobSummary;
+      /** "December 2027", when the customer asked for a due-again text. */
+      remindAround?: string;
       emailed: boolean;
       ics: { uid: string; start: number; end: number };
     }
@@ -254,6 +263,25 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
     await release();
   }
 
+  // "Text me when it's due again": only when ticked, only for jobs that come
+  // due again, and not with a repeat plan (that is booked already).
+  const months = q.offer.remindMonths;
+  const reminder: ReminderRecord | null =
+    d.remind === "yes" && months && !plan
+      ? {
+          id: visit.id,
+          offer: q.offer.id,
+          job: q.offer.name,
+          name: visit.name,
+          phone: visit.phone,
+          lastDate: visit.date,
+          due: addMonths(visit.date, months),
+          createdAt: deps.now(),
+        }
+      : null;
+  if (reminder) await deps.store.putReminder(reminder);
+  const remindAround = reminder ? formatMonth(reminder.due) : null;
+
   const pub = toPublic(slot, b.timeZone);
   const address = addressOf(visit);
   const token = visitToken(deps.linkSecret, visit.id);
@@ -276,6 +304,11 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
       `Length:  about ${formatMinutes(job.minutes)}`,
       `Where:   ${address}`,
       ...(planLine ? [planLine] : []),
+      ...(remindAround
+        ? [
+            `Reminder: wants a text when it is due again, around ${remindAround}. It will show on your owner page.`,
+          ]
+        : []),
       "",
       "Price:",
       ...priceLines(job),
@@ -286,7 +319,7 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
       `Email:   ${visit.email || "(not given)"}`,
       `Notes:   ${visit.notes || "(none)"}`,
       "",
-      `Consent: agreed to the booking terms and to be contacted about this job (${new Date(visit.createdAt).toISOString()})`,
+      `Consent: agreed to the booking terms and to be contacted about this job${remindAround ? ", and asked for a reminder text when it is due again" : ""} (${new Date(visit.createdAt).toISOString()})`,
       "",
       `See your calendar: ${absoluteUrl("/admin")}`,
       "Open the attached file to add this job to your phone's calendar.",
@@ -315,6 +348,12 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
           "",
           "This is the price as long as the job matches what you entered. If it does not, we tell you the new price before we start, and you can say no at no charge.",
           ...(prep ? ["", `Before we come: ${prep}`] : []),
+          ...(remindAround
+            ? [
+                "",
+                `Reminder: you asked for a text when your ${job.name.toLowerCase()} is due again. We will send it around ${remindAround}. If you change your mind, just tell us.`,
+              ]
+            : []),
           ...(share
             ? [
                 "",
@@ -341,6 +380,7 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
     slot: pub,
     address,
     job: toSummary(job, plan?.perVisit),
+    ...(remindAround ? { remindAround } : {}),
     emailed,
     ics: {
       uid: `${visit.id}@gutter-guys`,
