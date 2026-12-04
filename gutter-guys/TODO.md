@@ -21,6 +21,18 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
   holiday lights, with a link to text you a photo. It never names a
   price. Remove it with `homeNotes` in `src/content/seasonal.ts`, or tell
   Claude a price to show.
+- **Owner page texts.** Each job on `/admin` now has **Reminder text**
+  and **On my way** buttons, and each day has its total and **Route for
+  the day**. Read the wording once (`src/lib/ownerTexts.ts`); it signs
+  as "Jacob from Gutter Guys". The reminder includes each job's "Before
+  we come" line from `config/offers.ts`.
+- **Due-again reminders (repeat business).** The booking form has an
+  optional box: "Text me when my gutter cleaning is due again, in about
+  a year." People who tick it show under **Due again** on `/admin` 3
+  weeks before it's due, with the text ready to send. Check the intervals
+  (`remindMonths` in `config/offers.ts`: 12 months for gutters, dryer
+  vents, washing and driveways; 6 for windows and solar) and the rules in
+  `docs/LEGAL_REVIEW.md` section 6.
 - **`docs/GOOGLE_PROFILE_KIT.md`**: set up your free Google Business
   Profile with paste-ready text. This is the biggest free source of leads.
 - **`docs/JOB_CHECKLIST.md`**: what to do on every job, with ready-to-send
