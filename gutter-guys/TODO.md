@@ -18,8 +18,8 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    not offer. Its page, links, schema and FAQ answers go away with it.
 5. **Handyman work.** Done: your job list is in `handyman.groups` in
    `config/services.ts`, shown as grouped cards. Check the one-line
-   descriptions, and read section 14 of `docs/LEGAL_REVIEW.md` (car repair
-   needs Bureau of Automotive Repair registration first).
+   descriptions, and read section 14 of `docs/LEGAL_REVIEW.md`. Car repair
+   was removed on your decision.
 6. **What each service includes.** Read the "What does it include?" lists and
    the three "How it works" steps in `src/content/services.ts`, and the three
    home-page steps (`howItWorks` in `src/content/pages.ts`). Keep only what
@@ -53,41 +53,52 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     the live site shows no prices anywhere: the estimator asks people to
     request a quote, and the structured data has no price range.
 
+## Online booking
+
+15. **Turn on online booking.** Set your prices (above), then connect your
+    Google Calendar and add three settings in Vercel. It is free and takes
+    about 15 minutes; follow `docs/BOOKING_SETUP.md`. Check the booking hours
+    in `booking` in `config/business.ts` (now: every day, arrival windows
+    starting 8 am to 2 pm, 24 hours' notice).
+16. **Customer confirmation emails** need your own domain verified in Resend
+    (item 1). Until then, only you get booking emails, and customers get
+    their confirmation on screen.
+
 ## When you have them
 
-15. **Google links.** `profiles.googleBusinessProfile` (your profile's share
+17. **Google links.** `profiles.googleBusinessProfile` (your profile's share
     link) and `googleReviewUrl` (the "Ask for reviews" link from your
     profile). They show as "See us on Google" and "Leave a Google review"
     buttons in the footer, on the contact page and on the about page. Preview
     deployments show a dashed placeholder where they go; the live site hides
     them until set.
-16. **Other profile links** (`profiles`): Yelp, Facebook, Instagram,
+18. **Other profile links** (`profiles`): Yelp, Facebook, Instagram,
     Nextdoor, Angi. They appear in the footer and as `sameAs` in the
     structured data, which helps search engines and AI assistants tie your
     listings to this site.
-17. **Photos** (`config/photos.ts`): a real before/after pair and up to three
+19. **Photos** (`config/photos.ts`): a real before/after pair and up to three
     job photos for the gutter cleaning page. Put the files in
     `public/photos/`. Only photos you took, with the homeowner's OK. Avoid
     faces, house numbers and car plates, and write a real `alt` description.
-18. **Reviews** (`reviews`): only real reviews, copied word for word from
+20. **Reviews** (`reviews`): only real reviews, copied word for word from
     where customers posted them, with the author name as shown there and the
     date. The star rating in search results is calculated from these. Never
     add made-up ones, and never pay or give discounts for reviews.
-19. **Insurance.** Done: general liability, $1M per occurrence and $2M
+21. **Insurance.** Done: general liability, $1M per occurrence and $2M
     aggregate. Update `insurance` if the policy changes.
-20. **Year founded.** Done: 2024 (shows as "Since 2024").
-21. **About story.** Done: written from what you told me, signed by you as
+22. **Year founded.** Done: 2024 (shows as "Since 2024").
+23. **About story.** Done: written from what you told me, signed by you as
     founder (`founder` and `aboutStory`). Read it on the About page and change
     anything that doesn't sound like you.
-22. **Commitments.** Done: price first, arrival window, debris hauled away,
+24. **Commitments.** Done: price first, arrival window, debris hauled away,
     photos after the job, and a re-clean if something is missed. Add a time
     limit to the re-clean line (for example "within 7 days").
-23. **Old domain.** If you had a previous domain, add it to the Vercel project
+25. **Old domain.** If you had a previous domain, add it to the Vercel project
     and list it in `OLD_DOMAINS` so it 301s to the new one.
 
 ## Logo
 
-24. The GG mark, wordmark and share image were redrawn in code from the logo
+26. The GG mark, wordmark and share image were redrawn in code from the logo
     image you sent, so they stay sharp at any size. If you have the original
     files (SVG is best), send them and I will match them exactly, or put them
     in `public/brand/` and set `logoFiles` in `config/business.ts`.

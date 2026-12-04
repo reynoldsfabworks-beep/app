@@ -22,7 +22,12 @@ export function BlockView({ block }: { block: Block }) {
       );
     case "table":
       return (
-        <div className="table-wrap" role="region" aria-label={block.caption} tabIndex={0}>
+        <div
+          className="table-wrap"
+          role="region"
+          aria-label={block.caption}
+          tabIndex={0}
+        >
           <table>
             <caption>{block.caption}</caption>
             <thead>
@@ -61,7 +66,7 @@ export function Sections({ sections }: { sections: ContentSection[] }) {
     <>
       {sections.map((s) => (
         <section key={s.heading} aria-label={s.heading} className="contents">
-          <h2>{s.heading}</h2>
+          <h2 id={s.id}>{s.heading}</h2>
           {s.blocks.map((b, i) => (
             <BlockView key={i} block={b} />
           ))}

@@ -18,19 +18,19 @@ import { getFaqs } from "@/content/faq";
 const pricing: Pricing = {
   published: true,
   minimumJob: 150,
-  perSqFt: { 1: [0.1, 0.2], 2: [0.2, 0.3], 3: [0.3, 0.4] },
+  perSqFt: { 1: 0.1, 2: 0.2, 3: 0.3 },
   homeSizes: [{ id: "m", label: "Medium", sqft: [1000, 2000] }],
   addOns: {
     "downspout-flushing": {
       label: "Downspout flushing",
       unit: "downspout",
-      price: [10, 20],
+      price: 10,
       defaultQty: 4,
     },
     "roof-edge-debris-removal": {
       label: "Roof edge",
       unit: "home",
-      price: [50, 100],
+      price: 50,
     },
   },
   quotedOnSite: [],
@@ -43,7 +43,8 @@ describe("estimate", () => {
       size: { kind: "home", id: "m" },
       addOns: {},
     });
-    expect(r?.total).toEqual([200, 600]);
+    // 1,000 to 2,000 sq ft at $0.20
+    expect(r?.total).toEqual([200, 400]);
   });
 
   it("applies the minimum job price", () => {
@@ -62,8 +63,8 @@ describe("estimate", () => {
       size: { kind: "sqft", sqft: 1510 },
       addOns: { "downspout-flushing": 3, "roof-edge-debris-removal": 1 },
     });
-    // 151-302 cleaning + 30-60 downspouts + 50-100 roof = 231-462 -> 230-465
-    expect(r?.total).toEqual([230, 465]);
+    // An exact size gives one price: 151 cleaning + 30 downspouts + 50 roof
+    expect(r?.total).toEqual([231, 231]);
     expect(r?.lines).toHaveLength(3);
   });
 

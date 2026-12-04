@@ -11,14 +11,18 @@ export function formatMoney(n: number): string {
 }
 
 export function formatRange([min, max]: PriceRange): string {
-  return min === max ? formatMoney(min) : `${formatMoney(min)} to ${formatMoney(max)}`;
+  return min === max
+    ? formatMoney(min)
+    : `${formatMoney(min)} to ${formatMoney(max)}`;
 }
 
 /**
  * Prices show when the owner has published them, and on every non-production
  * build (local, preview) so the tools can be checked with placeholder numbers.
  */
-export function pricesVisible(env: Record<string, string | undefined> = process.env): boolean {
+export function pricesVisible(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
   return business.pricing.published || env.VERCEL_ENV !== "production";
 }
 
@@ -33,3 +37,8 @@ export function startingPrice(): number {
 
 /** Upper-cases the first letter of a sentence. */
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "Get a free quote" when quotes are free, otherwise "Get a quote". */
+export const quoteLabel = business.freeQuotes
+  ? "Get a free quote"
+  : "Get a quote";

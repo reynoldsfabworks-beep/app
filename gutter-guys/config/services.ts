@@ -82,7 +82,7 @@ export type HandymanGroup = { name: string; tasks: HandymanTask[] };
  * The list is Jacob's own (December 2026). The one-line descriptions were
  * written for the site; correct any that do not match how you work. Before
  * adding jobs, read docs/LEGAL_REVIEW.md sections 1 and 14: some of these
- * have their own California rules (car repair, junk hauling, wash water).
+ * have their own California rules (junk hauling, wash water).
  */
 export const handyman = {
   enabled: true,
@@ -178,10 +178,12 @@ export const handyman = {
           name: "Small engine repair",
           description: "Mowers, trimmers, blowers and other small engines.",
         },
-        { name: "Car repair", description: "Mechanical repairs on cars." },
+        // Car repair was removed on Jacob's decision (Dec 4, 2026). It needs
+        // Bureau of Automotive Repair registration; see docs/LEGAL_REVIEW.md.
         {
-          name: "Other mechanical repairs",
-          description: "If it is mechanical, describe it and ask.",
+          name: "Other small mechanical repairs",
+          description:
+            "Equipment and small machines around the house. Describe it and ask. We do not repair cars.",
         },
       ],
     },

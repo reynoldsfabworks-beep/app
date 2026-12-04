@@ -111,10 +111,24 @@ export const pages = {
   },
   quote: {
     path: "/quote",
-    title: "Request a Quote",
-    description: `Request a quote from ${business.name} for gutter cleaning or other home care needs. Tell us about the job, add photos, and we will reply.`,
-    heading: "Request a quote",
-    answer: `Tell ${business.name} what you need and where, and we will get back to you with a price. A city or ZIP code is enough for now. Up to three photos help us price the job without a visit. If you would rather talk it through, call ${phone}.`,
+    title: business.freeQuotes ? "Request a Free Quote" : "Request a Quote",
+    description: `Request a ${business.freeQuotes ? "free " : ""}quote from ${business.name} for gutter cleaning or other home care needs. Tell us about the job, add photos, and we will reply.`,
+    heading: business.freeQuotes ? "Request a free quote" : "Request a quote",
+    answer: `Tell ${business.name} what you need and where, and we will get back to you with a price${business.freeQuotes ? " at no charge" : ""}. A city or ZIP code is enough for now. Up to three photos help us price the job without a visit. If you would rather talk it through, call ${phone}.`,
+  },
+  book: {
+    path: "/book",
+    title: "Book a Gutter Cleaning Online",
+    description: `Book a ${business.name} gutter cleaning online: a fixed price from your home's size, a day and arrival window you pick, and nothing to pay up front.`,
+    heading: "Book a gutter cleaning",
+    answer: `Enter your home's size to see your price, then pick a day and a two-hour arrival window. The price is fixed for the size you enter, and you pay nothing when you book. Prefer to talk? Call or text ${phone}.`,
+  },
+  bookManage: {
+    path: "/book/manage",
+    title: "Your Booking",
+    description: `See or cancel a gutter cleaning you booked with ${business.name}.`,
+    heading: "Your booking",
+    answer: `See or cancel your booking here. To move it to another time, call or text ${phone}.`,
   },
   quoteSent: {
     path: "/quote/sent",

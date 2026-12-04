@@ -10,7 +10,9 @@ export type AnalyticsEvent =
       name: "Quote Submitted";
       props: { service: string; photos: number; source: string };
     }
-  | { name: "Estimate Requested"; props: { stories: number; addOns: number } };
+  | { name: "Estimate Requested"; props: { stories: number; addOns: number } }
+  | { name: "Booking Made"; props: { stories: number; addOns: number } }
+  | { name: "Booking Cancelled"; props: Record<string, never> };
 
 /**
  * Removes the query string and fragment from an analytics event's URL, so a

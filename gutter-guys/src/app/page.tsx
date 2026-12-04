@@ -21,6 +21,7 @@ import {
   whyChooseUs,
 } from "@/content/pages";
 import { pricesVisible } from "@/lib/format";
+import { canBookOnline } from "@/lib/bookingStatus";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -68,7 +69,11 @@ export default function HomePage() {
           <QuickQuoteCard
             id="hero-quote"
             heading="Get a gutter cleaning price"
-            intro="Start with your ZIP code. You get a price before any work starts."
+            intro={
+              canBookOnline("gutter-cleaning")
+                ? "Start with your ZIP code, then see your price and book a time online."
+                : "Start with your ZIP code. You get a price before any work starts."
+            }
             service="gutter-cleaning"
             className="mx-auto w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center"
           />

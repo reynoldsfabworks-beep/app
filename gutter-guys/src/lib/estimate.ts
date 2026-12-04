@@ -54,7 +54,7 @@ export function estimate(
   const lines: EstimateLine[] = [
     {
       label: "Gutter cleaning",
-      range: [cents(sqft[0] * rate[0]), cents(sqft[1] * rate[1])],
+      range: [cents(sqft[0] * rate), cents(sqft[1] * rate)],
     },
   ];
 
@@ -67,21 +67,25 @@ export function estimate(
         addOn.unit === "downspout"
           ? `${addOn.label} (${count} downspout${count === 1 ? "" : "s"})`
           : addOn.label,
-      range: [addOn.price[0] * count, addOn.price[1] * count],
+      range: [addOn.price * count, addOn.price * count],
     });
   }
 
+  // An exact size gives one exact price (to the dollar); a size bracket
+  // gives a range rounded out to $5.
+  const round = ([lo, hi]: PriceRange): PriceRange =>
+    lo === hi
+      ? [Math.round(lo), Math.round(hi)]
+      : [roundDown5(lo), roundUp5(hi)];
   const rawMin = lines.reduce((sum, l) => sum + l.range[0], 0);
   const rawMax = lines.reduce((sum, l) => sum + l.range[1], 0);
-  const min = Math.max(pricing.minimumJob, roundDown5(rawMin));
-  const max = Math.max(pricing.minimumJob, roundUp5(rawMax));
+  const [lo, hi] = round([rawMin, rawMax]);
+  const min = Math.max(pricing.minimumJob, lo);
+  const max = Math.max(pricing.minimumJob, hi);
 
   return {
     sqft,
-    lines: lines.map((l) => ({
-      label: l.label,
-      range: [roundDown5(l.range[0]), roundUp5(l.range[1])],
-    })),
+    lines: lines.map((l) => ({ label: l.label, range: round(l.range) })),
     total: [min, max],
     minimumApplied: rawMin < pricing.minimumJob,
   };

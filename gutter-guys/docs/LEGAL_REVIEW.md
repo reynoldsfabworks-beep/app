@@ -299,13 +299,13 @@ long as it stays true. Two things to know as it grows:
 These are the jobs in `handyman.groups` in `config/services.ts`. Most are
 fine as small jobs. These ones have their own rules:
 
-- **Car repair (most urgent).** Anyone who repairs cars for pay in
-  California must register with the Bureau of Automotive Repair as an
-  Automotive Repair Dealer before doing or advertising the work. Mobile
-  mechanics count. Customers must also get a written estimate first (B&P
-  Code 9884 and following). Until you are registered, delete the "Car
-  repair" line from the config. Small engines (mowers, blowers) don't need
-  this registration.
+- **Car repair: removed (December 4, 2026, your decision).** The site no
+  longer offers it, and the "other small mechanical repairs" line says you
+  do not repair cars. If you ever add it back, register with the Bureau of
+  Automotive Repair as an Automotive Repair Dealer first. Mobile mechanics
+  count, and customers must get a written estimate before work starts (B&P
+  Code 9884 and following). Small engines (mowers, blowers) don't need this
+  registration.
 - **Jobs that need a contractor license over $1,000.** These include:
   - welding on structures
   - gate and garage door work (CSLB "doors, gates and activating devices")
@@ -355,6 +355,39 @@ The re-clean is a guarantee in all but name. Under FTC guidance, say any
 limits up front, such as "tell us within 7 days". Add your time limit to
 that line in `commitments`.
 
+## 16. Online booking
+
+Customers can now book and get a fixed price online. The booking terms are
+in `src/content/legal.ts` (the "What if I book online?" section of the terms)
+and the privacy policy covers booking data. Points to know:
+
+- **The price is based on what the customer types.** People will sometimes
+  guess low. The terms let you give a new price before you start, and the
+  customer can cancel at no charge. Do that every time, and never charge
+  more without asking first. A habit of raising booked prices on the day
+  could look like bait-and-switch under California's consumer protection
+  laws.
+- **No fee to cancel.** The terms say customers can cancel free at any time
+  before the arrival window. If you ever want a late-cancellation fee, it
+  has to be in the terms and shown before they book, and only for bookings
+  made after the change.
+- **"If something will make us late, we will contact you."** This is in the
+  terms. Keep it, or ask to change it.
+- **Rain and safety.** The terms say you may move a booking for weather or
+  safety and will contact the customer. You can't decline someone for a
+  reason that discriminates (Unruh Civil Rights Act).
+- **Customer details live in your Google Calendar.** Keep that calendar
+  private. Anyone you share it with sees names, phone numbers and
+  addresses. Google is listed in the privacy policy as a service provider.
+- **Texts.** The booking checkbox covers calls, texts and emails about that
+  booking only. Marketing texts (offers, reminders to book again) need a
+  separate opt-in under the TCPA.
+- **Taking payment online later** (deposits, card on file) would cost card
+  fees and needs a refund policy. Ask before turning it on.
+- **Your hosting plan.** Vercel's free Hobby plan is for non-commercial use.
+  A business site with bookings should be on Pro (see
+  `docs/LAUNCH_CHECKLIST.md`). That costs money, so it is your call.
+
 ---
 
 ## Checklist
@@ -370,7 +403,9 @@ that line in `commitments`.
 - [ ] Have a lawyer read `src/content/legal.ts` and this file
 - [ ] Turn on Vercel Web Analytics (section 5)
 - [ ] Before your first hire: payroll, workers' comp and WOTC paperwork (section 13)
-- [ ] Register with the Bureau of Automotive Repair, or remove car repair (section 14)
+- [x] Car repair removed from the site (section 14)
 - [ ] Get written confirmation from your insurance agent that every listed service is covered (section 14)
 - [ ] Check city hauling rules before advertising junk removal (section 14)
 - [ ] Add a time limit to the re-clean promise (section 15)
+- [ ] Read and confirm the online booking terms: free cancellation, the late-arrival promise, weather moves (section 16)
+- [ ] Keep your Google Calendar private (section 16)

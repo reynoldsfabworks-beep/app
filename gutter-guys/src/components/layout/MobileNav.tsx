@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { quoteLabel } from "@/lib/format";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { MenuIcon } from "@/components/ui/icons";
@@ -33,7 +34,7 @@ export function MobileNav({ nav }: { nav: NavItem[] }) {
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -45,9 +46,14 @@ export function MobileNav({ nav }: { nav: NavItem[] }) {
         <MenuIcon open={open} className="size-5" />
         <span>Menu</span>
       </button>
-      <nav id={id} aria-label="Main" hidden={!open} className="absolute inset-x-0 top-full border-t border-white/10 bg-navy shadow-xl">
+      <nav
+        id={id}
+        aria-label="Main"
+        hidden={!open}
+        className="absolute inset-x-0 top-full border-t border-white/10 bg-navy shadow-xl"
+      >
         <ul className="mx-auto grid max-w-6xl gap-1 px-4 py-3 sm:px-6">
-          {[...nav, { href: "/quote", label: "Get a quote" }].map((item) => (
+          {[...nav, { href: "/quote", label: quoteLabel }].map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}

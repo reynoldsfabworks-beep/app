@@ -25,7 +25,7 @@ export const quoteRetentionMonths = 12;
 export type LegalDoc = { updated: string; sections: ContentSection[] };
 
 export const privacyPolicy: LegalDoc = {
-  updated: "2026-12-03",
+  updated: "2026-12-04",
   sections: [
     {
       heading: "Who is responsible for your information?",
@@ -48,6 +48,14 @@ export const privacyPolicy: LegalDoc = {
           "The service you need, and any message you choose to write",
           `Up to ${MAX_PHOTOS} photos, if you choose to add them`,
           "That you agreed to be contacted about your request, with the date and time",
+        ),
+        p("From an online booking:"),
+        ul(
+          "Your name, phone number and email address",
+          "The street address of the home",
+          "Your home's size, number of stories and any extras you add",
+          "The day and arrival window you pick, and any notes you write",
+          "That you agreed to the booking terms, with the date and time",
         ),
         p(
           "If you call, text or email us, we get your number or address and whatever you tell us. If you become a customer, we also keep the job details, the address of the work and billing records.",
@@ -90,7 +98,8 @@ export const privacyPolicy: LegalDoc = {
         ),
         ul(
           "Vercel, which hosts this website and, if you allow it, runs our page-view analytics",
-          "Resend, which delivers quote requests from the website to our inbox",
+          "Resend, which delivers quote requests and booking emails",
+          "Google, whose calendar holds our schedule, including online bookings",
           "The email and phone services we use to talk with you",
         ),
         p(
@@ -113,7 +122,7 @@ export const privacyPolicy: LegalDoc = {
       heading: "How long do we keep it?",
       blocks: [
         p(
-          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them.`,
+          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. When you cancel an online booking, it is removed from our calendar.`,
         ),
       ],
     },
@@ -138,6 +147,9 @@ export const privacyPolicy: LegalDoc = {
         p(
           "The site only works over a secure (HTTPS) connection, the quote form is checked for spam, and only the people who run the business can see your requests. No system is perfectly secure, so please do not send anything through the form that you would not want to share, such as payment card numbers.",
         ),
+        p(
+          "The cancel link in a booking confirmation shows only the service, day, time and price, never your name or address. Anyone with the link can cancel the booking, so keep it to yourself.",
+        ),
       ],
     },
     {
@@ -160,7 +172,7 @@ export const privacyPolicy: LegalDoc = {
 };
 
 export const termsOfUse: LegalDoc = {
-  updated: "2026-12-03",
+  updated: "2026-12-04",
   sections: [
     {
       heading: "Who are these terms with?",
@@ -174,7 +186,7 @@ export const termsOfUse: LegalDoc = {
       heading: "Are the prices and estimates on this site final?",
       blocks: [
         p(
-          "No. Prices, price ranges and the online estimator are guides to help you plan. They are not offers. Your price is set only when we confirm it for your specific home and job, after we have seen photos or the home itself. Steep roofs, heavy debris, hard access or damage we find on the day can change the work needed; if so, we will tell you before doing extra work.",
+          "Mostly no. Prices, price ranges and the online estimator are guides to help you plan. They are not offers. The one exception is the price shown when you book online (see below). Otherwise, your price is set only when we confirm it for your specific home and job, after we have seen photos or the home itself. Steep roofs, heavy debris, hard access or damage we find on the day can change the work needed; if so, we will tell you before doing extra work.",
         ),
       ],
     },
@@ -183,6 +195,20 @@ export const termsOfUse: LegalDoc = {
       blocks: [
         p(
           "No, and it does not commit us either. We may decline a job, for example if it is outside our service area or something we do not do. Booked dates can move because of weather or safety; we will let you know as soon as we can.",
+        ),
+      ],
+    },
+    {
+      id: "booking",
+      heading: "What if I book online?",
+      blocks: [
+        ul(
+          "The price shown when you book is fixed for the home size, number of stories and extras you enter. If the home turns out to be much bigger or different, we will tell you the new price before we start, and you can cancel at no charge.",
+          "Nothing is charged when you book.",
+          "You pick a two-hour arrival window, and we arrive within it. If something will make us late, we will contact you.",
+          "You can cancel at any time before your arrival window starts, with the link in your confirmation or by calling or texting us. There is no fee to cancel.",
+          "We may need to move a booking because of rain, wind or other safety reasons, or decline it if the job is not one we do. If so, we will contact you to find another time.",
+          "Please make sure we can reach the gutters on the day, for example by leaving a gate unlocked or adding a gate code to your notes.",
         ),
       ],
     },

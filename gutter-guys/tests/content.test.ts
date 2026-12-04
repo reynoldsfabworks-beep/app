@@ -61,7 +61,8 @@ describe("answer-first openers are 40-60 words", () => {
     ),
     ...guides.map((g) => [`guide ${g.slug}`, g.answer] as [string, string]),
     ...Object.entries(pages)
-      .filter(([k]) => k !== "quoteSent")
+      // Private, noindex confirmation pages.
+      .filter(([k]) => k !== "quoteSent" && k !== "bookManage")
       .map(([k, v]) => [`page ${k}`, v.answer] as [string, string]),
   ];
   it.each(answers)("%s", (_, answer) => {

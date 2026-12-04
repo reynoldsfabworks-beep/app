@@ -104,6 +104,10 @@ Vercel's current pricing before you pick.
 | `RESEND_API_KEY` | For the quote form | API key from Resend |
 | `QUOTE_TO_EMAIL` | For the quote form | The inbox that should get quote requests |
 | `QUOTE_FROM_EMAIL` | For the quote form | e.g. `Gutter Guys <quotes@your-domain.com>`, on a domain verified in Resend |
+| `GOOGLE_CALENDAR_ID` | For online booking | Your Google Calendar's ID; see `docs/BOOKING_SETUP.md` |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | For online booking | The service account's `client_email` |
+| `GOOGLE_PRIVATE_KEY` | For online booking | The service account's `private_key` (mark it Sensitive) |
+| `BOOKING_LINK_SECRET` | Optional | Long random text that signs booking cancel links |
 | `OLD_DOMAINS` | If you had an old domain | e.g. `old-name.com,www.old-name.com` |
 | `GOOGLE_SITE_VERIFICATION` | Optional | The `content` value of Google's HTML tag |
 | `BING_SITE_VERIFICATION` | Optional | The `content` value of Bing's HTML tag |
@@ -156,6 +160,15 @@ Vercel's current pricing before you pick.
 - `docs/LEGAL_REVIEW.md` lists the legal questions to settle before launch
   (contractor license, business name, "home care" wording and more). It is
   not legal advice.
+
+## Online booking
+
+`/book` lets customers pick a fixed square-foot price and an arrival window
+from your Google Calendar, then books it there. It goes live only when
+`booking.enabled` is true, `pricing.published` is true and the three
+`GOOGLE_*` variables are set. Until then the page, its links and its API are
+off in production, and preview builds show a demo with sample times. Setup,
+step by step: `docs/BOOKING_SETUP.md`.
 
 ## Quote form email (Resend)
 

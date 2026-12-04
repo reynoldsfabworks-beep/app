@@ -1,6 +1,7 @@
 import { business } from "@config/business";
 import { CallLink } from "@/components/ui/CallLink";
 import { ArrowIcon } from "@/components/ui/icons";
+import { canBookOnline } from "@/lib/bookingStatus";
 import { isAlwaysOpen } from "@/lib/hours";
 
 /**
@@ -23,8 +24,9 @@ export function QuickQuote({
 }) {
   const inputId = `${id}-zip`;
   const hintId = `${id}-hint`;
+  const book = canBookOnline(service);
   return (
-    <form action="/quote" method="get" className={className}>
+    <form action={book ? "/book" : "/quote"} method="get" className={className}>
       <label
         htmlFor={inputId}
         className={`font-semibold ${tone === "dark" ? "text-white" : "text-navy"}`}
@@ -41,14 +43,14 @@ export function QuickQuote({
           aria-describedby={hintId}
           className="block min-h-12 w-full min-w-0 rounded-lg border-2 border-line bg-white px-3 py-2 text-base text-navy sm:flex-1"
         />
-        {service ? (
+        {service && !book ? (
           <input type="hidden" name="service" value={service} />
         ) : null}
         <button
           type="submit"
           className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-sky px-5 py-3 text-base font-semibold text-navy hover:bg-sky-deep"
         >
-          Get my price
+          {book ? "See price and times" : "Get my price"}
           <ArrowIcon className="size-5" />
         </button>
       </div>
@@ -56,7 +58,9 @@ export function QuickQuote({
         id={hintId}
         className={`mt-2 text-sm ${tone === "dark" ? "text-steel-light" : "text-muted"}`}
       >
-        Next you add your name, phone and the job. It takes about a minute.
+        {book
+          ? "Next you enter your home size, see your price and pick a time."
+          : "Next you add your name, phone and the job. It takes about a minute."}
       </p>
     </form>
   );

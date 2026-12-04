@@ -12,6 +12,7 @@ import {
   pricesVisible,
   startingPrice,
 } from "@/lib/format";
+import { canBookOnline } from "@/lib/bookingStatus";
 import { formatHours } from "@/lib/hours";
 
 export type FaqItem = {
@@ -64,11 +65,20 @@ export function getFaqs(): FaqItem[] {
         "Late fall, after most of the leaves have dropped and before the biggest storms of December through February. Fall is when most people want their gutters cleaned, so booking early gives you more choice of dates. If the trees near you hold their leaves late, schedule after most have fallen.",
       ],
     },
+    canBookOnline("gutter-cleaning")
+      ? {
+          id: "book-online",
+          question: `Can I book a gutter cleaning with ${business.name} online?`,
+          answer: [
+            "Yes. On the booking page, enter your home's size in square feet and how many stories it has to see a fixed price. Then pick a day and a two-hour arrival window from our live calendar, and add your details. Nothing is charged when you book, and you can cancel online with the link in your confirmation.",
+          ],
+        }
+      : null,
     {
       id: "quote",
       question: "How do I get a quote?",
       answer: [
-        `${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display}, or fill out the quote form with your name, a phone number or email, your city and the service you need. Photos of your gutters help us give an accurate price.`,
+        `${business.freeQuotes ? "Quotes are free. " : ""}${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display}, or fill out the quote form with your name, a phone number or email, your city and the service you need. Photos of your gutters help us give an accurate price.`,
       ],
     },
     {

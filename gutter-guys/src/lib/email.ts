@@ -95,3 +95,33 @@ function safeFilename(photo: File, i: number): string {
   }[photo.type];
   return `photo-${i + 1}.${ext ?? "jpg"}`;
 }
+
+/** Sends one plain-text email through Resend. Throws on failure, with the status only. */
+export async function sendEmail(
+  c: Required<EmailConfig>,
+  m: { to: string[]; subject: string; text: string; replyTo?: string },
+): Promise<void> {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${c.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: c.from,
+      to: m.to,
+      subject: m.subject.slice(0, 150),
+      text: m.text,
+      ...(m.replyTo ? { reply_to: m.replyTo } : {}),
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Resend responded ${res.status}`);
+}
+
+/** The owner's address(es) from QUOTE_TO_EMAIL. */
+export const ownerAddresses = (c: Required<EmailConfig>) =>
+  c.to
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);

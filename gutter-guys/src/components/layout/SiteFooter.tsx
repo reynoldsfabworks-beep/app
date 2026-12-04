@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { quoteLabel } from "@/lib/format";
+import { canBookOnline } from "@/lib/bookingStatus";
 import { cacheLife } from "next/cache";
 import { business } from "@config/business";
 import { counties } from "@config/areas";
@@ -166,7 +168,10 @@ export async function SiteFooter() {
               { href: "/guides", label: "Guides" },
               { href: "/faq", label: "FAQ" },
               { href: "/contact", label: "Contact" },
-              { href: "/quote", label: "Get a quote" },
+              { href: "/quote", label: quoteLabel },
+              ...(canBookOnline("gutter-cleaning")
+                ? [{ href: "/book", label: "Book online" }]
+                : []),
             ].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={linkClass}>

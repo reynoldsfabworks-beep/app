@@ -54,6 +54,9 @@ export type Business = {
   phone: { display: string; e164: string; texts?: boolean };
   /** True if you will travel beyond the listed counties for a job. */
   travelsFurther?: boolean;
+  booking?: Booking;
+  /** True when quotes cost nothing. Adds "free" to quote buttons and copy. */
+  freeQuotes?: boolean;
   email?: string;
   hours?: OpeningHours[];
   license?: { label: string; number: string; verifyUrl?: string };
@@ -110,12 +113,41 @@ export type Business = {
  * Local and preview builds show them with a "placeholder prices" label so you
  * can check the tools. Replace the numbers, then set `published: true`.
  */
+/** Online booking. Bookings land in a Google Calendar; see docs/BOOKING_SETUP.md. */
+export type Booking = {
+  /**
+   * Turn online booking on. It only goes live when this is true, prices are
+   * published, and the Google Calendar settings are in Vercel.
+   */
+  enabled: boolean;
+  /** Service slugs people can book online at the square-foot price. */
+  services: string[];
+  /** IANA time zone for all booking times. */
+  timeZone: string;
+  /** Days people can book. */
+  days: DayOfWeek[];
+  /** Arrival window start times, local "HH:MM". */
+  startTimes: string[];
+  /** Length of each arrival window in minutes (8:00 + 120 = "8 to 10 am"). */
+  arrivalWindowMinutes: number;
+  /** Time each job needs: a base, plus per 1,000 sq ft, plus per story over one. Rounded up to 30 minutes. */
+  jobMinutes: { base: number; per1000SqFt: number; perExtraStory: number };
+  /** Travel and cleanup time kept free after each job. */
+  bufferMinutes: number;
+  /** Jobs must be done by this local time "HH:MM" (counting from the window start). */
+  latestFinish: string;
+  /** Earliest booking, in hours from now. */
+  minNoticeHours: number;
+  /** How many days ahead people can book. */
+  maxDaysAhead: number;
+};
+
 export type Pricing = {
   published: boolean;
   /** Smallest total for any job. */
   minimumJob: number;
-  /** Gutter cleaning price per square foot of the home's living area, by number of stories. */
-  perSqFt: Record<1 | 2 | 3, PriceRange>;
+  /** Gutter cleaning price per square foot of the home's living area, by number of stories. One exact rate each, so online booking can show a fixed price. */
+  perSqFt: Record<1 | 2 | 3, number>;
   /** Home size brackets in square feet, for people who don't know their exact size. */
   homeSizes: { id: string; label: string; sqft: PriceRange }[];
   /** Add-ons the estimator can include, keyed by service slug. */
@@ -124,7 +156,8 @@ export type Pricing = {
     {
       label: string;
       unit: "home" | "downspout";
-      price: PriceRange;
+      /** Exact price per home or per downspout. */
+      price: number;
       defaultQty?: number;
     }
   >;
@@ -153,6 +186,33 @@ export const business: Business = {
 
   // Jacob: based in Newark, but will drive as far as the job needs.
   travelsFurther: true,
+  // Jacob confirmed quotes are free (Dec 4, 2026).
+  freeQuotes: true,
+
+  // Jacob wants customers to book themselves (Dec 4, 2026). The times below
+  // are starting points: change them to suit you. Anything already in your
+  // Google Calendar blocks those times automatically.
+  booking: {
+    enabled: true,
+    services: ["gutter-cleaning"],
+    timeZone: "America/Los_Angeles",
+    days: [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday",
+    ],
+    startTimes: ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00"],
+    arrivalWindowMinutes: 120,
+    jobMinutes: { base: 60, per1000SqFt: 30, perExtraStory: 30 },
+    bufferMinutes: 30,
+    latestFinish: "18:00",
+    minNoticeHours: 24,
+    maxDaysAhead: 45,
+  },
 
   email: "thegutterguys@gmail.com",
 
@@ -261,9 +321,9 @@ export const business: Business = {
     minimumJob: 150, // TODO(owner): placeholder
     // Jacob prices by the square foot of the home (Dec 2026).
     perSqFt: {
-      1: [0.08, 0.11], // TODO(owner): placeholder, per sq ft, one story
-      2: [0.11, 0.15], // TODO(owner): placeholder, per sq ft, two stories
-      3: [0.15, 0.2], // TODO(owner): placeholder, per sq ft, three stories
+      1: 0.1, // TODO(owner): placeholder, dollars per sq ft, one story
+      2: 0.13, // TODO(owner): placeholder, dollars per sq ft, two stories
+      3: 0.17, // TODO(owner): placeholder, dollars per sq ft, three stories
     },
     homeSizes: [
       { id: "small", label: "Under 1,500 sq ft", sqft: [1000, 1500] },
@@ -275,13 +335,13 @@ export const business: Business = {
       "downspout-flushing": {
         label: "Downspout flushing",
         unit: "downspout",
-        price: [10, 20],
+        price: 15,
         defaultQty: 4,
       }, // TODO(owner): placeholder
       "roof-edge-debris-removal": {
         label: "Roof-edge debris removal",
         unit: "home",
-        price: [50, 125],
+        price: 75,
       }, // TODO(owner): placeholder
     },
     quotedOnSite: ["gutter-repair", "gutter-guard-installation"],

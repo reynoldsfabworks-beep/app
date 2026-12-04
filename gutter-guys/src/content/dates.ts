@@ -4,7 +4,7 @@
  * Update the matching date when you edit that content.
  */
 export const contentDates = {
-  home: "2026-12-03",
+  home: "2026-12-04",
   services: "2026-12-03",
   areas: "2026-12-03",
   pricing: "2026-12-03",
@@ -12,9 +12,10 @@ export const contentDates = {
   about: "2026-12-03",
   contact: "2026-12-03",
   quote: "2026-12-03",
+  book: "2026-12-04",
   guides: "2026-12-03",
-  privacy: "2026-12-03",
-  terms: "2026-12-03",
+  privacy: "2026-12-04",
+  terms: "2026-12-04",
   cookies: "2026-12-03",
   accessibility: "2026-12-03",
 } as const;

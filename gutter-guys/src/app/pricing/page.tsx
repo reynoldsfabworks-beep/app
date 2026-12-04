@@ -11,7 +11,7 @@ import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { getFaqsById } from "@/content/faq";
 import { getGuide } from "@/content/guides";
 import { pages } from "@/content/pages";
-import { formatRange, pricesVisible } from "@/lib/format";
+import { formatMoney, pricesVisible } from "@/lib/format";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -22,21 +22,35 @@ export const metadata = pageMetadata(copy);
 export default function PricingPage() {
   const showPrices = pricesVisible();
   const pricing = business.pricing;
-  const factors = getGuide("gutter-cleaning-cost-bay-area")?.sections.find((s) => s.heading.startsWith("What affects"));
+  const factors = getGuide("gutter-cleaning-cost-bay-area")?.sections.find(
+    (s) => s.heading.startsWith("What affects"),
+  );
   const faqs = getFaqsById(["cost", "quote", "photos"]);
-  const addOns = Object.entries(pricing.addOns).filter(([slug]) => enabledServices.some((s) => s.slug === slug));
-  const onSite = enabledServices.filter((s) => pricing.quotedOnSite.includes(s.slug));
+  const addOns = Object.entries(pricing.addOns).filter(([slug]) =>
+    enabledServices.some((s) => s.slug === slug),
+  );
+  const onSite = enabledServices.filter((s) =>
+    pricing.quotedOnSite.includes(s.slug),
+  );
 
   return (
     <>
       <JsonLd data={faqSchema(faqs)} />
-      <PageIntro heading={copy.heading} answer={copy.answer} trail={[{ name: "Pricing", path: copy.path }]}>
+      <PageIntro
+        heading={copy.heading}
+        answer={copy.answer}
+        trail={[{ name: "Pricing", path: copy.path }]}
+      >
         <CallButton location="pricing-intro" />
         <QuoteButton tone="dark" />
       </PageIntro>
 
       {showPrices ? (
-        <Section id="ranges" heading="What does gutter cleaning cost?" intro="Typical ranges for a standard cleaning. Your quote may be higher or lower after we see the home.">
+        <Section
+          id="ranges"
+          heading="What does gutter cleaning cost?"
+          intro="Typical ranges for a standard cleaning. Your quote may be higher or lower after we see the home."
+        >
           <PriceTable />
           {addOns.length > 0 || onSite.length > 0 ? (
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -44,14 +58,17 @@ export default function PricingPage() {
                 <div key={slug} className="rounded-card bg-off-white p-5">
                   <h3 className="text-lg">{a.label}</h3>
                   <p className="mt-1 text-lg">
-                    {formatRange(a.price)} {a.unit === "downspout" ? "per downspout" : "per home"}
+                    {formatMoney(a.price)}{" "}
+                    {a.unit === "downspout" ? "per downspout" : "per home"}
                   </p>
                 </div>
               ))}
               {onSite.map((s) => (
                 <div key={s.slug} className="rounded-card bg-off-white p-5">
                   <h3 className="text-lg">{s.name}</h3>
-                  <p className="mt-1 text-lg">Quoted after we see the job, in photos or in person.</p>
+                  <p className="mt-1 text-lg">
+                    Quoted after we see the job, in photos or in person.
+                  </p>
                 </div>
               ))}
             </div>
@@ -59,7 +76,11 @@ export default function PricingPage() {
         </Section>
       ) : null}
 
-      <Section id="estimate" heading="What would my home cost?" tone="off-white">
+      <Section
+        id="estimate"
+        heading="What would my home cost?"
+        tone="off-white"
+      >
         <EstimatorTool />
       </Section>
 
