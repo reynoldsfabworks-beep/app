@@ -125,6 +125,12 @@
     top: 1rem;
   }
 
+  /* The owner page needs the screen for its own buttons, not the customer
+     call bar. */
+  body:has([data-owner-page]) .mobile-call-bar {
+    display: none;
+  }
+
   /* The brand's gutter: a sky bar with a dark groove, used as a divider. */
   .gutter-bar {
     height: 0.875rem;

@@ -12,6 +12,9 @@ Go to `https://thegutter-guys.com/admin` on your phone and sign in.
 | --- | --- |
 | See booked jobs, quote visits and plan repeats | **Calendar** tab |
 | Cancel a booking | **Cancel** under it, then call or text the customer |
+| Remind a customer the day before | **Reminder text** under the job (opens a text with the day, time and what to get ready) |
+| Tell a customer you are coming | **On my way** under the job (opens a text) |
+| Drive the day's jobs in order | **Route for the day** next to the date (opens Google Maps) |
 | Stop a customer's repeat plan | **Repeat plans**, **Stop plan** |
 | Ask for a Google review | **Recent jobs**, **Ask for a review** (opens a text) |
 | Take time off, or block a job you booked by phone | **Block time off** |

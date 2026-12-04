@@ -38,7 +38,7 @@ export function MobileCallBar() {
   return (
     <nav
       aria-label="Call, text or book"
-      className="surface-dark fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden"
+      className="mobile-call-bar surface-dark fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden"
     >
       <div
         className={`grid gap-2 ${business.phone.texts ? "grid-cols-3" : "grid-cols-2"}`}

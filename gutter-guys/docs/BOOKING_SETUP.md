@@ -149,6 +149,11 @@ to stay off the ladder in the dark.
 
 - **New booking:** you get an email. Open the `.ics` file to add it to your
   phone's calendar.
+- **The day before:** on `/admin`, tap **Reminder text** under each job.
+  It opens a text with the day, the arrival window and what to get ready
+  (unlocked gates, pets inside). Each day also shows what it adds up to and
+  a **Route for the day** link that opens Google Maps through every stop.
+- **Leaving for a job:** tap **On my way** under it to text the customer.
 - **Job done:** on `/admin`, under **Recent jobs**, tap **Ask for a review**
   to text the customer your Google review link (once `googleReviewUrl` is
   set). You can also send anyone `thegutter-guys.com/review`, which goes

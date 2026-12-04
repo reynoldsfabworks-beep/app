@@ -14,6 +14,8 @@ customer tells you within 3 days.
 
 - [ ] Check tomorrow's jobs on `/admin` and the weather. If rain or wind
       makes a job unsafe, text the customer now to pick a new time.
+- [ ] Tap **Reminder text** under each of tomorrow's jobs. It fills in the
+      day, the arrival window and what to get ready.
 - [ ] Load the truck: ladder and stabilizer, gloves, scoop, bags or tarp,
       hose nozzle and downspout snake, blower, drop cloth, phone charged.
 - [ ] For a window job: squeegees, scrubbers, buckets, clean towels,
@@ -23,7 +25,9 @@ customer tells you within 3 days.
 
 ## On the way
 
-Text the customer when you leave for their home:
+Text the customer when you leave for their home (**On my way** under the
+job on `/admin` fills this in). **Route for the day** next to the date
+opens Google Maps through all of the day's stops.
 
 > Hi [first name], it's Jacob from Gutter Guys. I'm on my way and should be
 > there by [time]. See you soon!

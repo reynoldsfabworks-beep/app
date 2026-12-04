@@ -90,7 +90,8 @@ export default function AdminPage() {
   return (
     <>
       <PageIntro heading={copy.heading} answer={copy.answer} />
-      <div className="bg-off-white">
+      {/* data-owner-page hides the customer call bar (globals.css). */}
+      <div className="bg-off-white" data-owner-page>
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
           {ready || mode === "demo" ? (
             <AdminCalendar demo={!ready} />

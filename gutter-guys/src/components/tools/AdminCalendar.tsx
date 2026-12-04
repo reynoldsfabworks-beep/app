@@ -4,6 +4,14 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { business } from "@config/business";
 import { addDays, formatDay, localParts } from "@/lib/booking";
 import { dollars } from "@/lib/jobPrice";
+import {
+  onMyWayText,
+  reminderText,
+  reviewText,
+  routeUrl,
+  smsHref,
+  telOf,
+} from "@/lib/ownerTexts";
 import type {
   OwnerBlock,
   OwnerCalendar,
@@ -93,6 +101,7 @@ function sample(): OwnerCalendar {
         tripFee: 0,
         length: "2 hours 45 minutes",
         plan: "Twice a year, spring and fall",
+        prep: "Please unlock any side gates and keep pets inside while we work.",
       },
     });
   const repeat: OwnerRepeat = {
@@ -106,6 +115,7 @@ function sample(): OwnerCalendar {
     address: "9 Example Ct, Union City, CA 94587",
     plan: "Trash can cleaning, every 4 weeks",
     total: 35,
+    job: "Trash can cleaning",
   };
   const days: OwnerDay[] = [
     {
@@ -155,10 +165,6 @@ function sample(): OwnerCalendar {
 }
 
 /** "tel" form of a phone number: +15105550100 */
-const telOf = (phone: string) => {
-  const digits = phone.replace(/\D/g, "");
-  return digits.length === 10 ? `+1${digits}` : `+${digits}`;
-};
 
 /**
  * The owner's calendar: sign in with the owner password, then see every
@@ -446,7 +452,7 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
             ) : (
               days.map((d) => (
                 <div key={d.date} className={cardClass}>
-                  <h3 className="font-display text-xl">{d.day}</h3>
+                  <DayHeader d={d} />
                   <ul className="mt-4 grid gap-4">
                     {d.items.map((item) =>
                       item.kind === "visit" ? (
@@ -472,6 +478,82 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
         </>
       )}
     </div>
+  );
+}
+
+/** The day, what its jobs add up to, and one route through its stops. */
+function DayHeader({ d }: { d: OwnerDay }) {
+  const stops = d.items.filter(
+    (i): i is OwnerVisit | OwnerRepeat => i.kind !== "block",
+  );
+  const total = stops.reduce(
+    (sum, i) => sum + (i.kind === "repeat" ? i.total : i.job ? i.job.total : 0),
+    0,
+  );
+  const route = routeUrl(
+    [...stops].sort((a, b) => a.start - b.start).map((i) => i.address),
+  );
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h3 className="font-display text-xl">{d.day}</h3>
+      {stops.length > 0 ? (
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <span>
+            {stops.length} {stops.length === 1 ? "stop" : "stops"}
+            {total > 0 ? `, ${dollars(total)} booked` : ""}
+          </span>
+          {route ? (
+            <a
+              href={route}
+              className="font-semibold underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Route for the day
+              <span className="sr-only"> (opens Google Maps in a new tab)</span>
+            </a>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Texts ready to send from the owner's phone: a reminder and "on my way". */
+function ReadyTexts({
+  name,
+  phone,
+  date,
+  when,
+  job,
+  prep,
+}: {
+  name: string;
+  phone: string;
+  date: string;
+  when: string;
+  job: string;
+  prep?: string;
+}) {
+  const reminder = reminderText({
+    name,
+    day: formatDay(date),
+    when,
+    job,
+    prep,
+  });
+  return (
+    <>
+      <a href={smsHref(phone, reminder)} className="font-semibold underline">
+        Reminder text
+      </a>
+      <a
+        href={smsHref(phone, onMyWayText(name))}
+        className="font-semibold underline"
+      >
+        On my way
+      </a>
+    </>
   );
 }
 
@@ -540,6 +622,14 @@ function VisitItem({
         >
           Map<span className="sr-only"> (opens in a new tab)</span>
         </a>
+        <ReadyTexts
+          name={v.name}
+          phone={v.phone}
+          date={v.date}
+          when={v.when}
+          job={v.job ? v.job.name : "quote visit"}
+          prep={v.job?.prep}
+        />
         {v.email ? (
           <a href={`mailto:${v.email}`} className="font-semibold underline">
             Email
@@ -615,6 +705,14 @@ function RepeatItem({ r }: { r: OwnerRepeat }) {
         >
           Map<span className="sr-only"> (opens in a new tab)</span>
         </a>
+        <ReadyTexts
+          name={r.name}
+          phone={r.phone}
+          date={r.date}
+          when={r.when}
+          job={r.job ?? "visit"}
+          prep={r.prep}
+        />
       </p>
     </li>
   );
@@ -688,10 +786,6 @@ function PlansList({
 }
 
 /** Text a customer the Google review link in one tap. */
-function reviewText(name: string): string {
-  const first = name.trim().split(/\s+/)[0] ?? "";
-  return `Hi ${first}, thank you for choosing ${business.name}! If you have a minute, a Google review would help a lot: ${business.googleReviewUrl}`;
-}
 
 function RecentList({
   recent,
@@ -724,7 +818,7 @@ function RecentList({
             </span>
             {canAsk ? (
               <a
-                href={`sms:${telOf(v.phone)}?&body=${encodeURIComponent(reviewText(v.name))}`}
+                href={smsHref(v.phone, reviewText(v.name))}
                 className={navyButton}
               >
                 Ask for a review

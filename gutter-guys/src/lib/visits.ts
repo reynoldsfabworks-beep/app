@@ -25,7 +25,7 @@ import {
   type BlockInput,
   type VisitData,
 } from "./bookingSchema";
-import { dollars, formatMinutes } from "./jobPrice";
+import { dollars, formatMinutes, getOffer } from "./jobPrice";
 import type { DayEntry, PlanRecord, Store, VisitRecord } from "./store";
 import { absoluteUrl } from "./site";
 import { zipZone } from "./zipZones";
@@ -557,6 +557,8 @@ export type OwnerVisit = {
     length: string;
     plan?: string;
     neighborOff?: number;
+    /** What the customer should get ready, for the reminder text. */
+    prep?: string;
   };
 };
 
@@ -573,6 +575,9 @@ export type OwnerRepeat = {
   address: string;
   plan: string;
   total: number;
+  /** The job's name and what the customer should get ready, for the reminder text. */
+  job?: string;
+  prep?: string;
 };
 
 /** An active repeat plan, for the owner's list of plans. */
@@ -640,6 +645,9 @@ function ownerVisit(v: VisitRecord, tz: string): OwnerVisit {
             length: formatMinutes(v.job.minutes),
             ...(v.job.plan ? { plan: v.job.plan.label } : {}),
             ...(v.job.neighborOff ? { neighborOff: v.job.neighborOff } : {}),
+            ...(getOffer(v.job.offer)?.prep
+              ? { prep: getOffer(v.job.offer)?.prep }
+              : {}),
           },
         }
       : {}),
@@ -718,6 +726,10 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
       address: addressOf(r.plan.customer),
       plan: `${r.plan.name}, ${r.plan.label.toLowerCase()}`,
       total: r.plan.perVisit,
+      job: r.plan.name,
+      ...(getOffer(r.plan.offer)?.prep
+        ? { prep: getOffer(r.plan.offer)?.prep }
+        : {}),
     });
   }
 
