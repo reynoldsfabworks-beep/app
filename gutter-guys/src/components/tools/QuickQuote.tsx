@@ -16,6 +16,7 @@ export function QuickQuote({
   tone = "light",
   service,
   offer,
+  choices,
   className = "",
 }: {
   /** Unique per page, used for the input and hint ids. */
@@ -26,6 +27,12 @@ export function QuickQuote({
   service?: string;
   /** An offer id from config/offers.ts to preselect on the booking page. */
   offer?: string;
+  /**
+   * Jobs to pick from before the ZIP code, the first one picked. Each sends
+   * its offer id to /book (or its service slug to /quote). Empty values open
+   * the form with nothing picked. Replaces `service` and `offer`.
+   */
+  choices?: JobChoice[];
   className?: string;
 }) {
   const inputId = `${id}-zip`;
@@ -33,6 +40,32 @@ export function QuickQuote({
   const book = jobsOnline();
   return (
     <form action={book ? "/book" : "/quote"} method="get" className={className}>
+      {choices?.length ? (
+        <fieldset className="mb-4">
+          <legend
+            className={`font-semibold ${tone === "dark" ? "text-white" : "text-navy"}`}
+          >
+            The job
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {choices.map((c, i) => (
+              <label
+                key={c.label}
+                className="inline-flex min-h-10 cursor-pointer items-center rounded-full border-2 border-line bg-white px-4 text-sm font-semibold text-navy hover:border-navy has-[:checked]:border-navy has-[:checked]:bg-navy has-[:checked]:text-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy"
+              >
+                <input
+                  type="radio"
+                  name={book ? "offer" : "service"}
+                  value={book ? (c.offer ?? "") : c.service}
+                  defaultChecked={i === 0}
+                  className="sr-only"
+                />
+                {c.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
       <label
         htmlFor={inputId}
         className={`font-semibold ${tone === "dark" ? "text-white" : "text-navy"}`}
@@ -49,7 +82,7 @@ export function QuickQuote({
           aria-describedby={hintId}
           className="block min-h-12 w-full min-w-0 rounded-lg border-2 border-line bg-white px-3 py-2 text-base text-navy sm:flex-1"
         />
-        {book && offer ? (
+        {choices?.length ? null : book && offer ? (
           <input type="hidden" name="offer" value={offer} />
         ) : service ? (
           <input type="hidden" name="service" value={service} />
@@ -102,6 +135,15 @@ export function RatherTalk({
   );
 }
 
+/** One job in the quick price form's picker. */
+export type JobChoice = {
+  label: string;
+  /** Service slug for the quote form; "" for no service. */
+  service: string;
+  /** Offer id for the booking form; leave out for no offer. */
+  offer?: string;
+};
+
 /** A white card with a heading, the ZIP form and a call line. */
 export function QuickQuoteCard({
   id,
@@ -109,6 +151,7 @@ export function QuickQuoteCard({
   intro,
   service,
   offer,
+  choices,
   headingLevel = "h2",
   call = true,
   className = "",
@@ -118,6 +161,7 @@ export function QuickQuoteCard({
   intro?: string;
   service?: string;
   offer?: string;
+  choices?: JobChoice[];
   headingLevel?: "h2" | "h3" | "p";
   /** Show the "Rather talk?" line. Off where a call button sits next to the card. */
   call?: boolean;
@@ -132,7 +176,13 @@ export function QuickQuoteCard({
         {heading}
       </Heading>
       {intro ? <p className="mt-2 text-muted">{intro}</p> : null}
-      <QuickQuote id={id} service={service} offer={offer} className="mt-5" />
+      <QuickQuote
+        id={id}
+        service={service}
+        offer={offer}
+        choices={choices}
+        className="mt-5"
+      />
       {jobsOnline() ? (
         <NextOpening demo={bookingMode() === "demo"} className="mt-4" />
       ) : null}

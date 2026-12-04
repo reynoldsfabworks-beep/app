@@ -24,7 +24,7 @@ export const homeSeasons: HomeSeason[] = [
     months: [11, 12, 1, 2],
     valueProp:
       "Overflowing gutters? See your price and book a cleaning online in about a minute.",
-    cardHeading: "Book a gutter cleaning",
+    cardHeading: "See your price and book",
     offer: "gutter-cleaning",
     featured: [
       "gutter-cleaning",
@@ -70,7 +70,7 @@ export const homeSeasons: HomeSeason[] = [
     months: [9, 10],
     valueProp:
       "Leaves are coming down: book your gutter cleaning before the first big rain.",
-    cardHeading: "Book a gutter cleaning",
+    cardHeading: "See your price and book",
     offer: "gutter-cleaning",
     featured: [
       "gutter-cleaning",
@@ -81,6 +81,21 @@ export const homeSeasons: HomeSeason[] = [
     ],
   },
 ];
+
+/**
+ * Short names for the job picker on the home page price card. The card shows
+ * the season's job first, then the next two featured jobs that have one here.
+ */
+export const jobChipLabels: Record<string, string> = {
+  "gutter-cleaning": "Gutters",
+  "window-cleaning": "Windows",
+  "gutter-guard-installation": "Gutter guards",
+  "dryer-vent-cleaning": "Dryer vent",
+  "soft-washing": "House washing",
+  "solar-panel-cleaning": "Solar panels",
+  "driveway-and-concrete-cleaning": "Driveway",
+  "yard-care-and-landscaping": "Yard care",
+};
 
 export const homeSeasonFor = (month: number): HomeSeason =>
   homeSeasons.find((s) => s.months.includes(month)) ?? homeSeasons[0];
