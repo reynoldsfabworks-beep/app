@@ -1,5 +1,6 @@
 import { counties } from "@config/areas";
 import { enabledServices } from "@config/services";
+import { audiences } from "@/content/audiences";
 import { contentDates } from "@/content/dates";
 import { guides } from "@/content/guides";
 import { pages } from "@/content/pages";
@@ -58,6 +59,11 @@ export function indexableRoutes(): IndexableRoute[] {
       path: `/guides/${g.slug}`,
       label: g.title,
       lastModified: g.dateModified,
+    })),
+    ...audiences.map((a) => ({
+      path: pages[a.key].path,
+      label: pages[a.key].heading,
+      lastModified: contentDates.audiences,
     })),
     { path: pages.faq.path, label: "FAQ", lastModified: contentDates.faq },
     {

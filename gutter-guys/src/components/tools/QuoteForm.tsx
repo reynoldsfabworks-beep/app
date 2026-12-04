@@ -77,7 +77,14 @@ const inputClass =
  * lands on /quote/sent. With JavaScript it validates as you go, shrinks
  * photos before upload, and shows the success message in place.
  */
-export function QuoteForm({ source = "quote-page" }: { source?: string }) {
+export function QuoteForm({
+  source = "quote-page",
+  defaultService = "",
+}: {
+  source?: string;
+  /** Service picked to start with; a ?service= link still wins. */
+  defaultService?: string;
+}) {
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -85,7 +92,9 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [failMessage, setFailMessage] = useState("");
-  const [service, setService] = useState("");
+  const [service, setService] = useState(defaultService);
+  // The storefront page asks about glass, not gutters.
+  const shop = source === "storefront";
 
   // Carry over the service (?service=) from links on other pages.
   useEffect(() => {
@@ -399,8 +408,9 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
             id={`${fieldId("message")}-hint`}
             className="mt-1 text-sm text-steel"
           >
-            For example: how many stories, big trees over the roof, a handyman
-            job you need, or what days suit you.
+            {shop
+              ? "For example: how many panes, how high the glass goes, inside or outside, and how often."
+              : "For example: how many stories, big trees over the roof, a handyman job you need, or what days suit you."}
           </p>
           <FieldError
             id={`${fieldId("message")}-error`}
@@ -410,7 +420,7 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
 
         <div className="sm:col-span-2">
           <label htmlFor={fieldId("photos")} className="font-semibold">
-            Photos of your gutters{" "}
+            {shop ? "Photos of your storefront" : "Photos of your gutters"}{" "}
             <span className="font-normal text-steel">
               (optional, up to {MAX_PHOTOS})
             </span>

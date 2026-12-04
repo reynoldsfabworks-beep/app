@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { MainActions } from "@/components/ui/buttons";
 import { homeCopy } from "@/content/pages";
 
@@ -7,12 +8,15 @@ export function CtaBand({
   heading = homeCopy.ctaHeading,
   body = homeCopy.ctaBody,
   service = "gutter-cleaning",
+  actions,
 }: {
   location: string;
   heading?: string;
   body?: string;
   /** Service slug to preselect when booking. */
   service?: string;
+  /** Buttons to show instead of the usual ones. */
+  actions?: ReactNode;
 }) {
   const id = `cta-${location}`;
   return (
@@ -24,7 +28,7 @@ export function CtaBand({
         </h2>
         <p className="mt-4 max-w-xl text-lg text-steel-light">{body}</p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <MainActions location={location} service={service} />
+          {actions ?? <MainActions location={location} service={service} />}
         </div>
       </div>
     </section>

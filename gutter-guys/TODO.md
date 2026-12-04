@@ -6,8 +6,8 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 ## Start here: beating local competitors
 
 - **`docs/COMPETITORS.md`**: who you're up against, where you already beat
-  them, and three decisions for you (a longer re-clean promise, landlords,
-  the Marin name question). Window cleaning is now on the site.
+  them, and the decisions (the re-clean promise, windows and landlords
+  are done; the Marin name question is still open).
 - **Window cleaning prices.** Done: you approved them on Dec 4, 2026 ($11
   a window inside and out, smallest visit $149; $7 outside only, $129; $6
   added to a gutter cleaning; screens and tracks $3). Add a line about
@@ -44,6 +44,16 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
   breaks Google's and Yelp's rules); see `docs/LEGAL_REVIEW.md` section 7.
 - **`docs/GOOGLE_PROFILE_KIT.md`**: set up your free Google Business
   Profile with paste-ready text. This is the biggest free source of leads.
+- **`docs/LISTINGS_KIT.md`**: then Apple Maps, Bing, Yelp, Nextdoor and
+  Facebook, all free, with the exact name, phone and links to paste.
+- **`docs/NEIGHBORHOOD_POSTS.md`**: ready-to-post text for Nextdoor and
+  Facebook groups, built around the neighbor deal and friend referral.
+- **New pages for agents, landlords and storefronts:** `/real-estate`,
+  `/property-managers` and `/storefront-window-cleaning`. They use your
+  normal prices. If you want a package price for agents or a storefront
+  price list, tell Claude the numbers. Storefront requests arrive as
+  "Storefront quote" emails. Read the insurance note in
+  `docs/LEGAL_REVIEW.md` section 18 before your first storefront job.
 - **`docs/JOB_CHECKLIST.md`**: what to do on every job, with ready-to-send
   texts, so every customer leaves a review.
 

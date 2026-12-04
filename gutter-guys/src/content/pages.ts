@@ -220,6 +220,30 @@ export const pages = {
     heading: "Guides",
     answer: `Plain answers to the questions Bay Area homeowners ask: how often to clean gutters, how to spot a clog, whether gutter guards are worth it and what cleaning costs, plus how often to clean windows, dryer vents and solar panels and when to soft wash. Written by ${business.name}, based in ${city}, CA.`,
   },
+  realEstate: {
+    path: "/real-estate",
+    title: "Gutter and Window Cleaning for Listings and Move-Outs",
+    description:
+      "Gutters, windows, siding and driveways cleaned before listing photos, open houses or a move-out. Nobody needs to be home. For Bay Area agents and sellers.",
+    heading: "Get a home ready to list or move out",
+    answer: `${business.name} gets a home ready for listing photos, open houses, inspections and move-out walk-throughs: gutters, windows, siding, driveways, dryer vents and trash cans. Nobody needs to be home, so leave a lockbox or gate code in the booking notes. ${visits ? "Book online to see your price first" : `Call ${phone} for a price`}, and we send photos when we finish.`,
+  },
+  propertyManagers: {
+    path: "/property-managers",
+    title: "Home Care for Rentals, Landlords and Property Managers",
+    description:
+      "Gutter cleaning, dryer vents, windows and trash cans for Bay Area rentals. Tenants need not be home, and photos come after every job. Repeat plans too.",
+    heading: "Home care for landlords and property managers",
+    answer: `${business.name} looks after rental homes for landlords and property managers across the Bay Area: gutters before the rains, dryer vents, windows at turnover, trash cans and yard care. Tenants do not need to be home. We send photos when we finish, so you can see the work without driving over.`,
+  },
+  storefronts: {
+    path: "/storefront-window-cleaning",
+    title: "Storefront Window Cleaning for Shops and Offices",
+    description:
+      "Storefront window cleaning for Bay Area shops, cafes, salons and offices: glass and doors, inside and out. Send photos or call for a price per visit.",
+    heading: "Storefront window cleaning",
+    answer: `${business.name} cleans storefront glass for shops, cafes, salons and small offices across the Bay Area: windows and glass doors, inside and out, with frames and sills wiped. Every storefront is different, so send a few photos or call ${phone} for a price, and tell us how often you want the glass done.`,
+  },
   privacy: {
     path: "/privacy",
     title: "Privacy Policy",

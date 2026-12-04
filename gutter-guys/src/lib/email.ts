@@ -9,10 +9,13 @@ export function formatQuoteEmail(
   const service =
     serviceOptions.find((o) => o.value === d.service)?.label ?? d.service;
   const saved = d.source === "saved-price";
+  const storefront = d.source === "storefront";
   const text = [
     saved
       ? `Someone saved a price on the ${business.name} website and has not booked yet`
-      : `New quote request from the ${business.name} website`,
+      : storefront
+        ? `New storefront quote request from the ${business.name} website (a business, not a home)`
+        : `New quote request from the ${business.name} website`,
     "",
     `Name:     ${d.name}`,
     `Phone:    ${d.phone || "(not given)"}`,
@@ -27,7 +30,7 @@ export function formatQuoteEmail(
   ].join("\n");
 
   return {
-    subject: `${saved ? "Saved price" : "Quote request"}: ${service}, ${d.location}`.slice(
+    subject: `${saved ? "Saved price" : storefront ? "Storefront quote" : "Quote request"}: ${service}, ${d.location}`.slice(
       0,
       150,
     ),

@@ -613,6 +613,17 @@ with no quote. Points to know:
   and last of these are before sunrise or after sunset; ladder and roof
   work in the dark raises the safety and insurance risk (section 10), so
   block those times on dark days.
+- **Pages for agents, landlords and storefronts** (December 4, 2026).
+  They use the same online prices as everyone else and promise nothing
+  new. Storefronts are quoted from photos. Before your first storefront
+  job: shop landlords and property managers often ask for a certificate of
+  insurance naming them as "additional insured", so ask your insurance
+  agent how to issue one, and confirm the policy covers business
+  properties, not only homes (section 10). The landlord page quotes
+  California's entry-notice rule (Civil Code section 1954: reasonable
+  written notice, 24 hours presumed reasonable, normal business hours);
+  it is the landlord's duty, not yours, but don't go inside a rental
+  unless the tenant knows you are coming.
 - **Door hangers** (`print/door-hanger/`). Never put them in or on a
   mailbox: federal law (18 U.S.C. 1725) bars anything without postage in a
   mailbox. Hang them on the door handle, skip homes with "No soliciting"
@@ -649,6 +660,7 @@ with no quote. Points to know:
 - [ ] Ask a lawyer about trip fees and "from" prices under the Honest Pricing Law (section 18)
 - [ ] Charge the booked online price; change it only with the customer's OK before work starts (section 18)
 - [ ] Never put door hangers in mailboxes, and skip "No soliciting" homes (section 18)
+- [ ] Before the first storefront job, ask your insurance agent about business properties and certificates of insurance (section 18)
 - [ ] Ask a lawyer before ever charging a card automatically for a plan (section 18)
 - [ ] Only real reviews on the site, each with the customer's OK, and never remove one for being negative (section 7)
 - [ ] Keep proof of your Encon Electronics training (section 14)

@@ -85,9 +85,11 @@ section 3 before advertising in Marin.
    (inside and out from $149, outside only from $129) and a $6-a-window
    add-on to gutter cleaning, the pairing the top-rated companies are
    built on. It leads the home page in spring. You approved the prices.
-3. **Property managers and landlords?** One competitor has a commercial
-   gutter page. Landlords with several rentals are steady repeat work. A
-   page for them costs nothing, but only if you want that work.
+3. **Property managers and landlords: done (December 4, 2026).** You said
+   yes, so there is now a page for them (`/property-managers`), one for
+   real estate agents and move-outs (`/real-estate`) and one for
+   storefront window cleaning (`/storefront-window-cleaning`). They use
+   your normal prices; storefronts are quoted from photos.
 4. **Marin name question** above.
 
 ## Sources

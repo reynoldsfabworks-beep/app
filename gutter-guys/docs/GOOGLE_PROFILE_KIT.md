@@ -162,7 +162,10 @@ section 7):
 
 ## 6. The other free listings (use the exact same name, phone and website)
 
-Do these after Google, about 10 minutes each:
+Do these after Google, about 10 minutes each. `docs/LISTINGS_KIT.md` has
+the step-by-step and paste-ready text for each, and
+`docs/NEIGHBORHOOD_POSTS.md` has what to post on Nextdoor and in Facebook
+groups.
 
 - **Nextdoor business page.** Neighbors recommend home services to each
   other there all the time, so it is one of the best free sources for this

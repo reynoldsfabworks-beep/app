@@ -10,7 +10,7 @@ import { CallLink } from "@/components/ui/CallLink";
 import { GoogleLinks } from "@/components/business/GoogleLinks";
 import { LicenseNotice } from "@/components/business/LicenseNotice";
 import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
-import { brandLine } from "@/content/pages";
+import { brandLine, pages } from "@/content/pages";
 import { countyPath } from "@/lib/areas";
 import { formatHours } from "@/lib/hours";
 import { bayAreaYear } from "@/lib/season";
@@ -130,6 +130,11 @@ export async function SiteFooter() {
               </li>
             ) : null}
             <li>
+              <Link href={pages.storefronts.path} className={linkClass}>
+                Storefront windows
+              </Link>
+            </li>
+            <li>
               <Link href="/pricing" className={linkClass}>
                 Pricing
               </Link>
@@ -166,6 +171,11 @@ export async function SiteFooter() {
               { href: "/about", label: "About" },
               { href: "/guides", label: "Guides" },
               { href: "/faq", label: "FAQ" },
+              { href: pages.realEstate.path, label: "For real estate agents" },
+              {
+                href: pages.propertyManagers.path,
+                label: "For landlords and property managers",
+              },
               { href: "/contact", label: "Contact" },
               { href: ctaFor().href, label: ctaFor().label },
               ...(ctaFor().href === "/book"
