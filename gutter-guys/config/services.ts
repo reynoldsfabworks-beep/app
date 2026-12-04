@@ -16,7 +16,18 @@ export type ServiceConfig = {
   enabled: boolean;
   /** One line for cards and menus. */
   summary: string;
-  icon: "gutter" | "downspout" | "wrench" | "guard" | "roof" | "toolbox";
+  icon:
+    | "gutter"
+    | "downspout"
+    | "wrench"
+    | "guard"
+    | "roof"
+    | "toolbox"
+    | "vent"
+    | "spray"
+    | "solar";
+  /** Gutter work, or other cleaning around the home. Groups the services page. */
+  group: "gutters" | "home";
 };
 
 export const services: ServiceConfig[] = [
@@ -28,43 +39,88 @@ export const services: ServiceConfig[] = [
     summary:
       "Leaves, needles and grit cleared out so rain runs to the downspouts.",
     icon: "gutter",
+    group: "gutters",
   },
   {
     slug: "downspout-flushing",
     name: "Downspout Flushing",
     noun: "downspout flushing",
-    enabled: true, // TODO(owner): confirm you offer this
+    enabled: true,
     summary: "Clogs found and cleared inside downspouts and elbows.",
     icon: "downspout",
+    group: "gutters",
   },
   {
     slug: "gutter-repair",
     name: "Gutter Repair",
     noun: "gutter repair",
-    enabled: true, // TODO(owner): confirm you offer this
+    enabled: true,
     summary: "Sagging runs, leaky seams and loose downspouts put right.",
     icon: "wrench",
+    group: "gutters",
   },
   {
     slug: "gutter-guard-installation",
     name: "Gutter Guard Installation",
     noun: "gutter guard installation",
-    enabled: true, // TODO(owner): confirm you offer this
+    enabled: true,
     summary: "Covers that keep big leaves out of your gutters.",
     icon: "guard",
+    group: "gutters",
   },
   {
     slug: "roof-edge-debris-removal",
     name: "Roof-Edge Debris Removal",
     noun: "roof-edge debris removal",
-    enabled: true, // TODO(owner): confirm you offer this
+    enabled: true,
     summary:
       "Debris cleared from roof edges and valleys before it hits the gutter.",
     icon: "roof",
+    group: "gutters",
+  },
+  // Added Dec 4, 2026 at Jacob's request. See docs/LEGAL_REVIEW.md section 14.
+  {
+    slug: "dryer-vent-cleaning",
+    name: "Dryer Vent Cleaning",
+    noun: "dryer vent cleaning",
+    enabled: true,
+    summary: "Lint cleared from the vent duct so your dryer can breathe.",
+    icon: "vent",
+    group: "home",
+  },
+  {
+    slug: "soft-washing",
+    name: "Soft Washing",
+    noun: "soft washing",
+    enabled: true,
+    summary: "Low-pressure washing for siding, stucco and wooden fences.",
+    icon: "spray",
+    group: "home",
+  },
+  {
+    slug: "solar-panel-cleaning",
+    name: "Solar Panel Cleaning",
+    noun: "solar panel cleaning",
+    enabled: true,
+    summary: "Dust, pollen and bird droppings washed off your panels.",
+    icon: "solar",
+    group: "home",
   },
 ];
 
 export const enabledServices = services.filter((s) => s.enabled);
+
+/**
+ * The services shown as cards on the home page, in order (plus the handyman
+ * card). Every service is on the services page either way.
+ */
+export const homePageServices = [
+  "gutter-cleaning",
+  "gutter-guard-installation",
+  "dryer-vent-cleaning",
+  "soft-washing",
+  "solar-panel-cleaning",
+];
 
 export type HandymanTask = {
   name: string;
@@ -90,7 +146,7 @@ export const handyman = {
   name: "Handyman Work",
   noun: "handyman work",
   summary:
-    "Home repairs, pressure washing, yard work, lighting, gates and garage doors, and more.",
+    "Repairs, pressure washing, trash cans, yard work, dog waste pickup, lighting, gates and more.",
   icon: "toolbox" as const,
   groups: [
     {
@@ -122,22 +178,19 @@ export const handyman = {
     {
       name: "Outside cleaning",
       tasks: [
+        // Soft washing (houses and fences) and solar panel cleaning have
+        // their own pages now, in the list above.
         {
           name: "Pressure washing",
           description: "Driveways, walkways, patios and other hard surfaces.",
         },
         {
-          name: "Soft washing",
-          description:
-            "Low-pressure washing for surfaces that high pressure can damage.",
+          name: "Driveway stain removal",
+          description: "Oil, rust and tire marks lifted off concrete.",
         },
         {
-          name: "Fence soft washing",
-          description: "Low-pressure cleaning for fences.",
-        },
-        {
-          name: "Solar panel cleaning",
-          description: "Dust and grime washed off your solar panels.",
+          name: "Trash can cleaning",
+          description: "Garbage, recycling and green bins washed out.",
         },
       ],
     },
@@ -155,6 +208,10 @@ export const handyman = {
         {
           name: "Junk removal",
           description: "Unwanted junk and debris hauled away.",
+        },
+        {
+          name: "Dog waste pickup",
+          description: "Dog waste picked up from your yard, bagged and binned.",
         },
       ],
     },

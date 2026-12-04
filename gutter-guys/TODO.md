@@ -8,15 +8,18 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 1. **Domain.** Yours is **thegutter-guys.com**. Connect it in Vercel (see
    README, "Connect your domain"), then set
    `SITE_URL=https://thegutter-guys.com` in Vercel and redeploy.
-2. **Base city.** Done: titles and the home page now say "Bay Area", not
-   Newark. **Newark** stays as your base in the structured data and llms.txt
-   (`baseCity` in `config/business.ts`), which helps local search.
+2. **Base city.** Done: Newark, confirmed. Titles and the top of the home
+   page say "Bay Area"; Newark stays in the structured data, footer and
+   llms.txt (`baseCity` in `config/business.ts`), which helps local search.
 3. **License.** Decided: no CSLB license, and nothing about it on the site.
    Read section 1 of `docs/LEGAL_REVIEW.md` about repair and handyman ads.
-4. **Services.** All five gutter services are switched on: gutter cleaning,
-   downspout flushing, gutter repair, gutter guard installation and roof-edge
-   debris removal. In `config/services.ts`, set `enabled: false` on any you do
-   not offer. Its page, links, schema and FAQ answers go away with it.
+4. **Services.** Done: you confirmed all five gutter services. Added on
+   Dec 4, 2026, each with its own page: dryer vent cleaning, soft washing
+   (houses and fences) and solar panel cleaning. Driveway stain removal,
+   trash can cleaning and dog waste pickup are in the handyman list. To stop
+   offering one, set `enabled: false` in `config/services.ts` (or delete
+   its handyman line). Its page, links, schema and FAQ answers go away with
+   it. **Send the rest of your list** when your phone is charged.
 5. **Handyman work.** Done: your job list is in `handyman.groups` in
    `config/services.ts`, shown as grouped cards. Check the one-line
    descriptions, and read section 14 of `docs/LEGAL_REVIEW.md`. Car repair
@@ -24,7 +27,8 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 6. **What each service includes.** Read the "What does it include?" lists and
    the three "How it works" steps in `src/content/services.ts`, and the three
    home-page steps (`howItWorks` in `src/content/pages.ts`). Keep only what
-   you actually do.
+   you actually do. Read the three new pages first (dryer vents, soft
+   washing, solar panels): they describe how the job is done.
 7. **Quote form email.** Make a free Resend account with
    thegutterguys@gmail.com and add its API key in Vercel as `RESEND_API_KEY`.
    That is the only setting needed: emails go to thegutterguys@gmail.com.
@@ -41,9 +45,8 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 10. **Hours.** Done: open 24 hours, 7 days a week, call or text.
 11. **Legal pages.** Have a California lawyer read the privacy policy, terms,
     cookie policy and accessibility statement (`src/content/legal.ts`) and
-    `docs/LEGAL_REVIEW.md`. Confirm the 12-month quote retention
-    (`quoteRetentionMonths`) and actually delete old quote emails on that
-    schedule.
+    `docs/LEGAL_REVIEW.md`. The 12-month quote retention is confirmed; set
+    a reminder to actually delete old quote emails on that schedule.
 12. **"Home care" wording.** The tagline is now "Gutter cleaning & home care
     needs". In California "home care" usually means senior in-home care; see
     section 2 of `docs/LEGAL_REVIEW.md`. Change `tagline` if you prefer

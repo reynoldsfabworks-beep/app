@@ -191,8 +191,9 @@ export const business: Business = {
   // "Reynolds Fabworks LLC, doing business as Gutter Guys".
   legalName: "Reynolds Fabworks LLC",
 
-  // TODO(owner): confirm the city you are based in. Used in titles, H1s and
-  // structured data as "Gutter Guys, <city> gutter cleaning".
+  // Jacob confirmed Newark (Dec 4, 2026). Used in the structured data, the
+  // footer, llms.txt and lower on the home page; titles and the home H1 say
+  // "Bay Area" instead.
   baseCity: "Newark",
   state: "CA",
   region: "San Francisco Bay Area",
@@ -408,6 +409,12 @@ export const business: Business = {
       minimumJob: 400,
       note: "Includes cleaning the gutters first. Prices are for standard screen or mesh guards. We choose the type with you at the quote visit.",
     },
-    quotedOnSite: ["gutter-repair"],
+    // Priced after seeing the job, in photos or in person.
+    quotedOnSite: [
+      "gutter-repair",
+      "dryer-vent-cleaning",
+      "soft-washing",
+      "solar-panel-cleaning",
+    ],
   },
 };

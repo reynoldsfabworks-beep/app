@@ -3,6 +3,7 @@ import { counties } from "@config/areas";
 import {
   enabledServices,
   handyman,
+  handymanTasks,
   type ServiceConfig,
 } from "@config/services";
 
@@ -40,7 +41,13 @@ export function siteKeywords(): string[] {
     ...counties
       .filter((c) => c.tier === "core")
       .map((c) => `gutter cleaning ${c.name}`),
-    ...(handyman.enabled ? [`handyman ${area}`, "home maintenance"] : []),
+    ...(handyman.enabled
+      ? [
+          `handyman ${area}`,
+          "home maintenance",
+          ...handymanTasks.map((t) => t.name.toLowerCase()),
+        ]
+      : []),
     ...(business.freeQuotes ? ["free gutter cleaning quote"] : []),
   ]);
 }
@@ -54,6 +61,9 @@ export function placeKeywords(place: string): string[] {
     ...(offers("gutter-guard-installation") ? [`gutter guards ${place}`] : []),
     ...(offers("downspout-flushing") ? [`downspout cleaning ${place}`] : []),
     ...(offers("gutter-repair") ? [`gutter repair ${place}`] : []),
+    ...enabledServices
+      .filter((s) => s.group === "home")
+      .map((s) => `${s.noun} ${place}`),
     business.name,
   ]);
 }

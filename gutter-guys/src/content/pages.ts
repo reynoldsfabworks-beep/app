@@ -50,9 +50,23 @@ const nearbyNames = counties
   .filter((c) => c.tier === "nearby")
   .map((c) => c.name.replace(/ County$/, ""));
 
-/** Everything offered, as one phrase: "gutter cleaning, ... and handyman work". */
+/**
+ * Everything offered, as one short phrase: "gutter cleaning, gutter guards,
+ * gutter repair, dryer vent cleaning, ... and handyman work". The smaller
+ * gutter add-ons (downspouts, roof edges) are left out to keep it short.
+ */
+const offered = (slug: string) => enabledServices.some((s) => s.slug === slug);
 const offerNouns = [
-  ...enabledServices.map((s) => s.noun),
+  ...(
+    [
+      ["gutter-cleaning", "gutter cleaning"],
+      ["gutter-guard-installation", "gutter guards"],
+      ["gutter-repair", "gutter repair"],
+    ] as const
+  )
+    .filter(([slug]) => offered(slug))
+    .map(([, words]) => words),
+  ...enabledServices.filter((s) => s.group === "home").map((s) => s.noun),
   ...(handyman.enabled ? [handyman.noun] : []),
 ];
 const offerList = formatList(offerNouns);
@@ -72,13 +86,15 @@ export const pages = {
     path: "/",
     title: `${business.name} | ${area} Gutter Cleaning, Gutter Guards & Handyman`,
     absoluteTitle: true,
-    description: `Gutter cleaning, gutter guards, downspouts, gutter repair and handyman work across the ${business.region}. ${business.freeQuotes ? "Free quotes. " : ""}Call or text ${phone}.`,
+    // Written short by hand to stay under 160 characters; update it if you
+    // turn a service off.
+    description: `Gutter cleaning and guards, dryer vents, soft washing, solar panels and handyman work across the ${area}. ${business.freeQuotes ? "Free quotes: " : "Call or text "}${phone}.`,
     heading: brandLine,
     answer: `${business.name}, based in ${city}, CA, handles gutter cleaning and other home care needs for homes across the San Francisco Bay Area and nearby counties. We offer ${offerList}. Call ${phone} or request a quote with a few photos.`,
   },
   services: {
     path: "/services",
-    title: "Gutter Services and Handyman Work in the Bay Area",
+    title: "Services: Gutters, Dryer Vents, Soft Washing and More",
     description: `${capitalize(offerList)} from ${business.name} in ${city}, CA.`,
     heading: "Services",
     answer: `${business.name} offers ${offerList} for homes across the San Francisco Bay Area. Most homes need a gutter cleaning once a year, in late fall before the heavy rain. ${

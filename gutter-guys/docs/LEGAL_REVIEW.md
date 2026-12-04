@@ -358,6 +358,39 @@ fine as small jobs. These ones have their own rules:
 - **Lawn care.** Applying weed killer or other pesticides for pay needs a
   license from the Department of Pesticide Regulation. Mowing and cleanup
   don't.
+
+Added December 4, 2026:
+
+- **Dryer vent cleaning.** Cleaning needs no license. Replacing or
+  rerouting a vent duct is construction work, so keep it under $1,000 with
+  no permit (section 1) or leave it to a licensed contractor. The page says
+  moving or rebuilding vent lines is not included. It never promises the
+  cleaning prevents fires; it only quotes the U.S. Fire Administration on
+  what causes them. On gas dryers, moving the dryer strains the gas
+  connector: if you disconnect it, check for leaks before you leave, or
+  leave gas connections to a plumber or appliance technician. A fire after
+  a cleaning is the main claim risk, so confirm with your insurance agent
+  that dryer vent work is covered.
+- **Soft washing (houses and fences).** The runoff rule above applies. The
+  page says soft washing "lifts" or "washes off" mildew and algae, never
+  that it "kills" them. Products sold to kill mold, mildew or algae are
+  pesticides, and applying them for pay in California can need a license
+  from the Department of Pesticide Regulation. Keep to cleaning claims, and
+  check with DPR before you advertise killing anything.
+- **Solar panel cleaning.** This is roof work, so the fall risk and the
+  insurance question are the same as for gutters. Never touch wiring,
+  connectors or the inverter. The page promises a soft brush and water,
+  never a pressure washer, which is what most panel makers ask for.
+- **Trash can cleaning.** Water from washing bins is dirty and must never
+  reach a storm drain. Collect it, or send it to a sanitary sewer drain with
+  the owner's OK. Check each city's rules before you advertise it widely.
+- **Driveway stain removal.** Degreasers and oily runoff are exactly what
+  storm drain rules target. Block the drain, collect the runoff and use
+  products made for concrete.
+- **Dog waste pickup.** Bag it and put it in the customer's garbage cart,
+  never the green waste or compost cart, and never a storm drain. Clean
+  your tools and shoes between yards so you do not carry dog diseases from
+  one yard to the next.
 - **Stump grinding.** Call 811 (DigAlert) before grinding, so buried gas,
   water and power lines get marked.
 - **"Trained by Encon Electronics."** The gate service says this instead
@@ -441,14 +474,15 @@ personally, is the party to each job.
 - [ ] File a Fictitious Business Name statement for "Gutter Guys" in Alameda County, and publish the notice (section 3)
 - [ ] Run a trademark search on "Gutter Guys" (section 3)
 - [ ] Get city business licenses where you work (section 3)
-- [ ] Confirm the 12-month quote retention, and set a reminder to delete (section 4)
+- [x] Confirm the 12-month quote retention (section 4): confirmed
+- [ ] Set a reminder to delete quote emails older than 12 months (section 4)
 - [x] General liability insurance (section 10)
 - [ ] Workers' comp before your first hire (section 10)
 - [ ] Have a lawyer read `src/content/legal.ts` and this file
 - [ ] Turn on Vercel Web Analytics (section 5)
 - [ ] Before your first hire: payroll, workers' comp and WOTC paperwork (section 13)
 - [x] Car repair removed from the site (section 14)
-- [ ] Get written confirmation from your insurance agent that every listed service is covered (section 14)
+- [ ] Get written confirmation from your insurance agent that every listed service is covered, including dryer vent cleaning, soft washing and solar panel cleaning (section 14)
 - [ ] Check city hauling rules before advertising junk removal (section 14)
 - [x] Add a time limit to the re-clean promise (section 15): 3 days
 - [x] Read and confirm the booking terms: free cancellation, the late-arrival promise, weather moves (section 16)

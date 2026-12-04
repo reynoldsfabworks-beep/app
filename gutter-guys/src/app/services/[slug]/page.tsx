@@ -165,10 +165,16 @@ export default async function ServicePage({
 
       <Section
         id="related"
-        heading="Related services and guides"
+        heading={
+          guides.length > 0 ? "Related services and guides" : "Related services"
+        }
         tone="off-white"
       >
-        <ServicesGrid exclude={service.slug} />
+        <ServicesGrid
+          exclude={service.slug}
+          group={service.group}
+          withHandyman={service.group === "home"}
+        />
         {guides.length > 0 ? (
           <ul className="mt-8 grid gap-2">
             {guides.map((g) => (
@@ -188,6 +194,7 @@ export default async function ServicePage({
       <CtaBand
         location={`service-${service.slug}-cta`}
         service={service.slug}
+        {...(content.cta ?? {})}
       />
     </>
   );

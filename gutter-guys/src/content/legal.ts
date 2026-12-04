@@ -19,7 +19,7 @@ const contactLine = business.email
   ? `call ${business.phone.display} or email ${business.email}`
   : `call ${business.phone.display}`;
 
-/** How long quote requests that never became a job are kept. TODO(owner): confirm. */
+/** How long quote requests that never became a job are kept. Jacob confirmed 12 months (Dec 4, 2026). */
 export const quoteRetentionMonths = 12;
 
 export type LegalDoc = { updated: string; sections: ContentSection[] };

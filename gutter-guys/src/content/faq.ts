@@ -137,6 +137,33 @@ export function getFaqs(): FaqItem[] {
           ],
         }
       : null,
+    enabled("dryer-vent-cleaning")
+      ? {
+          id: "dryer-vent-signs",
+          question: "How do I know if my dryer vent is clogged?",
+          answer: [
+            "Loads take longer to dry, clothes come out hot but damp, the dryer or laundry room gets very hot, or lint gathers around the vent outside. A burning smell is a reason to stop using the dryer until the vent is checked. Most homes should have the vent cleaned about once a year.",
+          ],
+        }
+      : null,
+    enabled("soft-washing")
+      ? {
+          id: "soft-washing-plants",
+          question: "Will soft washing hurt my plants?",
+          answer: [
+            "Plants near the house are wetted before washing and rinsed after, which keeps the cleaning solution from soaking in. Tell us about any plants you are worried about, like vegetable beds or young shrubs, and we will cover them or work around them.",
+          ],
+        }
+      : null,
+    enabled("solar-panel-cleaning")
+      ? {
+          id: "solar-how-often",
+          question: "How often should solar panels be cleaned in the Bay Area?",
+          answer: [
+            "Once or twice a year for most homes: in late spring after pollen season, and in late summer or early fall after the long dry season, before the rains. Homes near freeways, farms, construction or big trees may need it more often.",
+          ],
+        }
+      : null,
     {
       id: "if-not-cleaned",
       question: "What happens if gutters are not cleaned?",

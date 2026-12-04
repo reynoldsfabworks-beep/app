@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { business } from "@config/business";
 import { counties } from "@config/areas";
+import { homePageServices } from "@config/services";
 import { FaqList } from "@/components/content/FaqList";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { ReviewsSection } from "@/components/home/Reviews";
@@ -99,7 +100,12 @@ export default async function HomePage() {
         heading={homeCopy.servicesHeading}
         tone={servicesTone}
       >
-        <ServicesGrid withHandyman />
+        <ServicesGrid only={homePageServices} withHandyman />
+        <p className="mt-6">
+          <Link href="/services" className="font-semibold underline">
+            See all services
+          </Link>
+        </p>
       </Section>
 
       <ReviewsSection reviews={reviews} tone={reviewsTone} />

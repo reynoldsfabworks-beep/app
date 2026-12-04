@@ -35,6 +35,8 @@ export type ServiceContent = {
   guides: string[];
   /** Show the before/after slider and photo slots (outside production only, until real photos exist). */
   showcase?: boolean;
+  /** Closing call to action, when the rain-and-gutters one does not fit. */
+  cta?: { heading: string; body: string };
 };
 
 export const serviceContent: Record<string, ServiceContent> = {
@@ -388,5 +390,218 @@ export const serviceContent: Record<string, ServiceContent> = {
       "how-often-to-clean-gutters-bay-area",
       "what-winter-storms-do-to-clogged-gutters",
     ],
+  },
+
+  // Added Dec 4, 2026. Jacob: read these lists and steps and change anything
+  // that does not match how you do the job.
+  "dryer-vent-cleaning": {
+    heading: "Dryer vent cleaning in the Bay Area",
+    title: "Dryer Vent Cleaning in the Bay Area",
+    description: `Dryer vent cleaning for Bay Area homes: lint cleared from the duct and outside hood so loads dry faster. Call ${business.phone.display}.`,
+    answer:
+      "Dryer vent cleaning means clearing the lint that builds up inside the duct between your dryer and the outside wall. A clogged vent makes loads take longer to dry and lets heat build up, and failure to clean is the leading cause of home dryer fires, according to the U.S. Fire Administration.",
+    includes: [
+      "Clearing lint from the vent duct, from the back of the dryer to the outside wall",
+      "Cleaning out the outside vent hood and checking that its flap opens and closes",
+      "Checking the duct behind the dryer for crushed, kinked or loose sections",
+      "Picking up the lint and dust from the job",
+    ],
+    excludes: [
+      "Repairs to the dryer itself",
+      "Moving or rebuilding a vent line through walls, floors or the roof",
+    ],
+    signs: [
+      "Loads take longer than they used to, or need a second cycle",
+      "Clothes come out hot but still damp",
+      "The dryer or the laundry room gets very hot",
+      "Lint collects around the outside vent, or its flap stays shut while the dryer runs",
+      "A burning smell when the dryer runs (stop using it until the vent is checked)",
+      "It has been more than a year since the vent was cleaned",
+    ],
+    steps: [
+      {
+        title: "Check the vent",
+        body: "We look at the dryer, the duct behind it and the hood outside, and see how long the vent run is.",
+      },
+      {
+        title: "Clear the lint",
+        body: "Lint is cleared from the full length of the duct and the outside hood.",
+      },
+      {
+        title: "Reconnect and test",
+        body: "The dryer is reconnected and run, so you can feel the air moving at the outside vent.",
+      },
+    ],
+    sections: [
+      {
+        heading: "How often should a dryer vent be cleaned?",
+        blocks: [
+          p(
+            "About once a year for most homes. Big households, long vent runs, vents that exit through the roof and homes with pets that shed often need it sooner. Either way, empty the lint screen after every load, because it catches only part of the lint and the rest ends up in the duct.",
+          ),
+        ],
+      },
+      {
+        heading: "Why does a clogged dryer vent matter?",
+        blocks: [
+          p(
+            "Lint is light, dry and catches fire easily. When it packs the duct, hot, damp air cannot get out, so the dryer runs longer and hotter. That wastes energy, wears the dryer out sooner and raises the risk of fire. On a gas dryer, a blocked vent can also let carbon monoxide build up indoors.",
+          ),
+        ],
+      },
+      {
+        heading: "Can I clean my own dryer vent?",
+        blocks: [
+          p(
+            "You can clear the lint screen, the slot it sits in and the outside hood yourself. Brush kits for the duct are sold at hardware stores, but long runs, roof vents and ducts inside walls are easy to damage or leave half done. Unplug the dryer first, and shut off the gas on a gas dryer, before you move it.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["dryer-vent-signs", "quote"],
+    guides: [],
+    cta: {
+      heading: "Dryer taking forever?",
+      body: "Book a dryer vent cleaning. Calling is the quickest way to get on the schedule.",
+    },
+  },
+
+  "soft-washing": {
+    heading: "Soft washing for houses and fences",
+    title: "House and Fence Soft Washing in the Bay Area",
+    description:
+      "Soft washing for Bay Area homes: low-pressure cleaning that lifts dirt, mildew and the gray weathered look off siding, stucco and wooden fences.",
+    answer:
+      "Soft washing cleans a house or fence with low water pressure and a cleaning solution instead of a high-pressure blast. It lifts dirt, mildew, algae and the gray, weathered film off siding, stucco, painted trim and wooden fences, with less risk of stripping paint, gouging wood or forcing water behind siding than a pressure washer.",
+    includes: [
+      "Wetting down and protecting plants near the walls before we start",
+      "Washing siding, stucco, trim and eaves with low pressure",
+      "Rinsing off dirt, mildew, algae and cobwebs",
+      "For wooden fences: washing off the gray, weathered surface and green growth",
+      "Rinsing plants, walkways and windows when we finish",
+    ],
+    signs: [
+      "Green or black streaks on siding, stucco or eaves",
+      "A wooden fence that has turned gray, green or patchy",
+      "Moss or algae on the shady side of the house or fence",
+      "Cobwebs and dirt built up under the eaves",
+      "You are getting ready to paint, stain or sell",
+    ],
+    steps: [
+      {
+        title: "Look at the surfaces",
+        body: "Siding, stucco, paint and bare wood each need a different mix and pressure, so we check what you have first.",
+      },
+      {
+        title: "Protect and wash",
+        body: "Plants are wetted down, then the walls or fence are washed with low pressure and a cleaning solution.",
+      },
+      {
+        title: "Rinse and walk around",
+        body: "Everything is rinsed, and we walk around with you to look at the result.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Is soft washing better than pressure washing?",
+        blocks: [
+          p(
+            "For most siding, stucco, painted surfaces and wood, yes. A pressure washer can strip paint, gouge soft wood, crack old stucco and push water behind siding. High pressure is still the right tool for concrete, like driveways and walkways, and we do that too.",
+          ),
+        ],
+      },
+      {
+        heading: "Can a gray wooden fence look new again?",
+        blocks: [
+          p(
+            "Often a lot closer to new. The gray color on aging redwood and cedar is a thin weathered layer on the surface, and washing it off can bring back much of the wood color underneath. How far it comes back depends on the age and condition of the boards, so we will tell you what to expect when we see the fence. Many owners stain or seal a fence after cleaning to keep the color longer.",
+          ),
+        ],
+      },
+      {
+        heading: "Where does the wash water go?",
+        blocks: [
+          p(
+            "Not down the storm drain. Bay Area cities do not allow wash water in storm drains, which flow straight to creeks and the bay, so runoff is kept on the property, sent to landscaping or collected. Plants are rinsed so the cleaning solution does not soak in.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["soft-washing-plants", "quote"],
+    guides: [],
+    cta: {
+      heading: "Time for a fresh look?",
+      body: "Book a soft wash for your house or fence. Calling is the quickest way to get on the schedule.",
+    },
+  },
+
+  "solar-panel-cleaning": {
+    heading: "Solar panel cleaning in the Bay Area",
+    title: "Solar Panel Cleaning in the Bay Area",
+    description: `Solar panel cleaning for Bay Area homes: dust, pollen and bird droppings washed off gently with water and soft brushes. Call ${business.phone.display}.`,
+    answer:
+      "Solar panel cleaning means gently washing the dust, pollen, leaves and bird droppings off the panels on your roof. The Bay Area's long dry season lets grime build up between rains, and dirty panels make less power. Most homes need it once or twice a year, and more often near freeways, farms or trees.",
+    includes: [
+      "Rinsing off loose dust and leaves",
+      "Washing each panel with a soft brush and water, never a pressure washer",
+      "Clearing leaves and debris from the panel edges where we can reach",
+      "Telling you about any cracked panels or bird nests we notice",
+    ],
+    excludes: [
+      "Electrical, wiring or inverter work (call your solar installer)",
+    ],
+    signs: [
+      "Your solar app shows less power than the same month last year",
+      "A film of dust or pollen you can see from the ground",
+      "Bird droppings or leaves sitting on the panels",
+      "No good rain for a few months",
+      "You live near a freeway, farm fields, construction or big trees",
+    ],
+    steps: [
+      {
+        title: "Check the roof and panels",
+        body: "We look at how the panels are mounted and how to reach them safely.",
+      },
+      {
+        title: "Wash gently",
+        body: "Each panel is rinsed, then washed with a soft brush and water.",
+      },
+      {
+        title: "Rinse and report",
+        body: "The panels are rinsed clean, and we tell you about any damage or nests we saw.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Does cleaning solar panels make a difference?",
+        blocks: [
+          p(
+            "It can. How much depends on how dirty the panels are, how steeply they tilt and how long it has been since a good rain. Flat and low-tilt panels hold dirt longer, and a patch of bird droppings shades the cells underneath it. Your solar app is the easiest way to compare the output before and after a cleaning.",
+          ),
+        ],
+      },
+      {
+        heading: "Is cleaning safe for my solar panels?",
+        blocks: [
+          p(
+            "Gentle cleaning with water and a soft brush is what most panel makers recommend. Many warn against pressure washers, harsh chemicals and scrub pads, which can damage the coating on the glass. If you have your panel or installer care instructions, share them with us and we will follow them.",
+          ),
+        ],
+      },
+      {
+        heading: "Can I clean solar panels myself?",
+        blocks: [
+          p(
+            "Panels on the ground or on a low, flat roof, yes: use a hose and a soft brush early or late in the day, when the glass is cool. Climbing onto a roof is where most of the danger is, so leave second-story and steep roofs to a pro.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["solar-how-often", "quote"],
+    guides: [],
+    cta: {
+      heading: "Ready for clean panels?",
+      body: "Book a solar panel cleaning. Calling is the quickest way to get on the schedule.",
+    },
   },
 };

@@ -1,11 +1,29 @@
 import Link from "next/link";
-import { enabledServices, handyman } from "@config/services";
+import { enabledServices, handyman, type ServiceConfig } from "@config/services";
 import { ArrowIcon, ServiceIcon } from "@/components/ui/icons";
 
-/** One card per enabled service, plus a handyman card when asked for. */
-export function ServicesGrid({ exclude, withHandyman = false }: { exclude?: string; withHandyman?: boolean }) {
+/**
+ * One card per enabled service, plus a handyman card when asked for. `only`
+ * picks and orders the services; `group` keeps one group (gutters or home).
+ */
+export function ServicesGrid({
+  exclude,
+  only,
+  group,
+  withHandyman = false,
+}: {
+  exclude?: string;
+  only?: string[];
+  group?: ServiceConfig["group"];
+  withHandyman?: boolean;
+}) {
+  const picked = only
+    ? only.map((slug) => enabledServices.find((s) => s.slug === slug)).filter((s) => s !== undefined)
+    : enabledServices;
   const services = [
-    ...enabledServices.filter((s) => s.slug !== exclude).map((s) => ({ ...s, href: `/services/${s.slug}` })),
+    ...picked
+      .filter((s) => s.slug !== exclude && (!group || s.group === group))
+      .map((s) => ({ ...s, href: `/services/${s.slug}` })),
     ...(withHandyman && handyman.enabled ? [{ ...handyman, href: `/services#${handyman.slug}` }] : []),
   ];
   return (
