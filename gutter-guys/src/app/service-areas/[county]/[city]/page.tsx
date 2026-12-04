@@ -7,12 +7,14 @@ import { LocalCost } from "@/components/content/LocalCost";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { cityContent } from "@/content/areas/cities";
 import { placeKeywords } from "@/content/keywords";
 import { allCities, cityPath, countyPath, getCity, nearbyCities } from "@/lib/areas";
 import { cityNode, faqSchema, localServiceSchema } from "@/lib/schema";
-import { pageMetadata } from "@/lib/seo";
+import { jobsOnline } from "@/lib/cta";
+import { pageMetadata, withPrice } from "@/lib/seo";
+import { startingPriceFor } from "@/lib/startingPrice";
 
 // The whole page depends on the city, so a shared App Shell would be empty.
 export const instant = false;
@@ -32,8 +34,14 @@ export async function generateMetadata({ params }: PageProps<"/service-areas/[co
   const data = load(county, city);
   if (!data) return {};
   return pageMetadata({
-    title: `Gutter Cleaning in ${data.city.name}, CA`,
-    description: `${data.content.description} Call ${business.phone.display}.`,
+    ...withPrice(
+      {
+        title: `Gutter Cleaning in ${data.city.name}, CA`,
+        description: `${data.content.description} Call ${business.phone.display}.`,
+      },
+      startingPriceFor("gutter-cleaning"),
+      jobsOnline(),
+    ),
     path: cityPath(data.city),
     keywords: placeKeywords(data.city.name),
   });
@@ -81,8 +89,7 @@ export default async function CityPage({ params }: PageProps<"/service-areas/[co
           { name, path },
         ]}
       >
-        <CallButton location={`city-${city.slug}`} />
-        <QuoteButton tone="dark" />
+        <MainActions location={`city-${city.slug}`} service="gutter-cleaning" />
       </PageIntro>
 
       <div className="bg-white">

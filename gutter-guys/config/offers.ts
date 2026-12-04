@@ -14,6 +14,9 @@ import { business } from "./business";
 
 export type Stories = 1 | 2 | 3;
 
+/** Trash can cleaning: per can on its own, and per can added to a wash. */
+const trashCan = { each: 20, withWash: 10 };
+
 /** How the main part of a job is measured and priced. */
 export type Measure =
   /** By the home's living area and stories, like gutter cleaning. */
@@ -216,6 +219,14 @@ export const offers: Offer[] = [
         price: 69,
         minutes: 30,
       },
+      {
+        id: "trash-cans-same-visit",
+        label: "Trash can cleaning, same visit",
+        price: trashCan.withWash,
+        minutes: 10,
+        per: { unit: "can", units: "cans", max: 6, default: 2 },
+        hint: `Instead of $${trashCan.each} a can on its own.`,
+      },
     ],
     minimum: 349,
     baseMinutes: 60,
@@ -246,6 +257,14 @@ export const offers: Offer[] = [
         price: 0.9,
         minutes: 0.5,
         perMeasureUnit: true,
+      },
+      {
+        id: "trash-cans-same-visit",
+        label: "Trash can cleaning, same visit",
+        price: trashCan.withWash,
+        minutes: 10,
+        per: { unit: "can", units: "cans", max: 6, default: 2 },
+        hint: `Instead of $${trashCan.each} a can on its own.`,
       },
     ],
     minimum: 175,
@@ -342,6 +361,14 @@ export const offers: Offer[] = [
         per: { unit: "stain", units: "stains", max: 10, default: 1 },
         hint: "Most stains fade a lot; very old ones may not lift all the way.",
       },
+      {
+        id: "trash-cans-same-visit",
+        label: "Trash can cleaning, same visit",
+        price: trashCan.withWash,
+        minutes: 10,
+        per: { unit: "can", units: "cans", max: 6, default: 2 },
+        hint: `Instead of $${trashCan.each} a can on its own.`,
+      },
     ],
     minimum: 149,
     baseMinutes: 20,
@@ -437,22 +464,22 @@ export const offers: Offer[] = [
       label: "Cans",
       unit: "can",
       units: "cans",
-      first: 35,
-      each: 15,
+      first: trashCan.each,
+      each: trashCan.each,
       min: 1,
       max: 6,
       default: 2,
       minutesEach: 10,
     },
     extras: [],
-    minimum: 35,
+    minimum: trashCan.each,
     baseMinutes: 15,
     plans: [
       {
         id: "every-4-weeks",
         label: "Every 4 weeks",
         everyWeeks: 4,
-        factor: 0.7,
+        factor: 0.9,
       },
     ],
   },
@@ -536,4 +563,4 @@ export const plansEverywhereAtLeastWeeks = 26;
 export const neighborDiscount = 20;
 
 /** Online jobs must be done by this time ("HH:MM"), so work ends in daylight. */
-export const jobsDoneBy = "17:00";
+export const jobsDoneBy = "18:00";

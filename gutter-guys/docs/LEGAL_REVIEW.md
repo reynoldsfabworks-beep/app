@@ -159,6 +159,13 @@ Gutter Guys may contact me by phone, text or email about this request". The
 email you receive records that consent and the time. The privacy policy says
 details are not used for unrelated marketing.
 
+The "Save this price" box on `/book` works the same way: it has its own
+required checkbox ("Gutter Guys may contact me by phone, text or email about
+this price"), it reaches you as an email headed "Saved price", and it is kept
+and deleted like a quote request (12 months). The privacy policy lists it.
+Calling or texting back about that one price is fine; adding the person to
+marketing texts is not.
+
 **Your part:**
 
 - Replying to someone who asked for a quote is fine.
@@ -531,8 +538,10 @@ with no quote. Points to know:
   and garden upkeep are generally maintenance, not contracting, but
   installing landscaping is contracting. If a job would pass $1,000 and
   includes any repair or installation, quote it separately.
-- **Daylight hours.** Booking windows now run 7 am to 5 pm. Ladder and roof
-  work after dark raises the safety and insurance risk (section 10).
+- **Booking hours.** Windows now run 6:30 am to 6 pm. In winter the first
+  and last of these are before sunrise or after sunset; ladder and roof
+  work in the dark raises the safety and insurance risk (section 10), so
+  block those times on dark days.
 - **Door hangers** (`print/door-hanger/`). Never put them in or on a
   mailbox: federal law (18 U.S.C. 1725) bars anything without postage in a
   mailbox. Hang them on the door handle, skip homes with "No soliciting"

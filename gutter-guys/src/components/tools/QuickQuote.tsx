@@ -1,6 +1,8 @@
 import { business } from "@config/business";
 import { CallLink } from "@/components/ui/CallLink";
 import { ArrowIcon } from "@/components/ui/icons";
+import { NextOpening } from "./NextOpening";
+import { bookingMode } from "@/lib/bookingStatus";
 import { jobsOnline } from "@/lib/cta";
 import { isAlwaysOpen } from "@/lib/hours";
 
@@ -131,6 +133,9 @@ export function QuickQuoteCard({
       </Heading>
       {intro ? <p className="mt-2 text-muted">{intro}</p> : null}
       <QuickQuote id={id} service={service} offer={offer} className="mt-5" />
+      {jobsOnline() ? (
+        <NextOpening demo={bookingMode() === "demo"} className="mt-4" />
+      ) : null}
       {call ? (
         <RatherTalk
           location={`${id}-call`}

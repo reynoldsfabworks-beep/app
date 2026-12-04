@@ -1,4 +1,4 @@
-import { CallButton, QuoteButton, TextButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { homeCopy } from "@/content/pages";
 
 /** Closing call to action on every page: call, book online, or text photos. */
@@ -24,9 +24,7 @@ export function CtaBand({
         </h2>
         <p className="mt-4 max-w-xl text-lg text-steel-light">{body}</p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <CallButton location={location} />
-          <QuoteButton tone="dark" service={service} />
-          <TextButton tone="dark" location={`${location}-text`} />
+          <MainActions location={location} service={service} />
         </div>
       </div>
     </section>

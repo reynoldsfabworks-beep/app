@@ -236,19 +236,20 @@ export const business: Business = {
       "Saturday",
       "Sunday",
     ],
-    // Daylight only, so the roof and gutters can be seen (Jacob approved the
-    // audit, Dec 4, 2026; before that windows ran 5 am to midnight). Jobs
-    // booked online must also finish by `jobsDoneBy` in config/offers.ts.
+    // First light to evening: arrival windows start every hour from 6:30 am,
+    // the last at 3:30 pm (Jacob, Dec 4, 2026). Jobs booked online must also
+    // finish by `jobsDoneBy` (6 pm) in config/offers.ts.
     startTimes: [
-      "07:00",
-      "08:00",
-      "09:00",
-      "10:00",
-      "11:00",
-      "12:00",
-      "13:00",
-      "14:00",
-      "15:00",
+      "06:30",
+      "07:30",
+      "08:30",
+      "09:30",
+      "10:30",
+      "11:30",
+      "12:30",
+      "13:30",
+      "14:30",
+      "15:30",
     ],
     arrivalWindowMinutes: 120,
     visitMinutes: 30,

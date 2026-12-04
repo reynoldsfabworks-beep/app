@@ -6,7 +6,7 @@ import { allCities, cityPath, countyPath } from "@/lib/areas";
 import { buildLlmsTxt } from "@/lib/llms";
 import { buildRobotsTxt, crawlers } from "@/lib/robots";
 import { indexableRoutes } from "@/lib/routes";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, withPrice } from "@/lib/seo";
 import { resolveSiteUrl } from "@/lib/site";
 
 describe("robots.txt", () => {
@@ -73,20 +73,33 @@ describe("sitemap routes", () => {
 });
 
 describe("metadata", () => {
-  it("adds the brand line to titles and a canonical URL", () => {
+  it("adds the brand name to titles and a canonical URL", () => {
     const m = pageMetadata({
       title: "Gutter Cleaning in Fremont, CA",
       description: "x",
       path: "/service-areas/alameda-county/fremont",
     });
     expect(m.title).toEqual({
-      absolute: expect.stringMatching(
-        /^Gutter Cleaning in Fremont, CA \| Gutter Guys, .+ Gutter Cleaning$/,
-      ),
+      absolute: "Gutter Cleaning in Fremont, CA | Gutter Guys",
     });
     expect(String(m.alternates?.canonical)).toMatch(
       /\/service-areas\/alameda-county\/fremont$/,
     );
+  });
+
+  it("puts the starting price in titles and descriptions when it fits", () => {
+    const meta = {
+      title: "Gutter Cleaning in Fremont, CA",
+      description: "Gutter cleaning in Fremont. Call (510) 371-4872.",
+    };
+    expect(withPrice(meta, 150, true)).toEqual({
+      title: "Gutter Cleaning in Fremont, CA, From $150",
+      description:
+        "Gutter cleaning in Fremont. From $150. See your price and book online.",
+    });
+    expect(withPrice(meta, null, true)).toBe(meta);
+    const long = { title: "T", description: "x".repeat(150) };
+    expect(withPrice(long, 150, true).description).toBe(long.description);
   });
 
   it("reads the domain from SITE_URL", () => {

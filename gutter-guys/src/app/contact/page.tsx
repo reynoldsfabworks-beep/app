@@ -6,7 +6,7 @@ import { Section } from "@/components/layout/Section";
 import { CallLink } from "@/components/ui/CallLink";
 import { GoogleLinks } from "@/components/business/GoogleLinks";
 import { LicenseNotice } from "@/components/business/LicenseNotice";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions, QuoteButton } from "@/components/ui/buttons";
 import { ClockIcon, MapIcon, PhoneIcon } from "@/components/ui/icons";
 import { brandLine, pages } from "@/content/pages";
 import { legalNameLine } from "@/lib/format";
@@ -25,8 +25,7 @@ export default function ContactPage() {
         answer={copy.answer}
         trail={[{ name: "Contact", path: copy.path }]}
       >
-        <CallButton location="contact-intro" />
-        <QuoteButton tone="dark" />
+        <MainActions location="contact-intro" />
       </PageIntro>
 
       <Section id="details" heading="How can you reach us?">

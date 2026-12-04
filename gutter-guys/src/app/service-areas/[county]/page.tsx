@@ -8,12 +8,14 @@ import { LocalCost } from "@/components/content/LocalCost";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { countyContent } from "@/content/areas/counties";
 import { placeKeywords } from "@/content/keywords";
 import { countyPath, getCounty, siblingCounties } from "@/lib/areas";
 import { countyNode, faqSchema, localServiceSchema } from "@/lib/schema";
-import { pageMetadata } from "@/lib/seo";
+import { jobsOnline } from "@/lib/cta";
+import { pageMetadata, withPrice } from "@/lib/seo";
+import { startingPriceFor } from "@/lib/startingPrice";
 
 // The whole page depends on the county, so a shared App Shell would be empty.
 export const instant = false;
@@ -34,8 +36,14 @@ export async function generateMetadata({ params }: PageProps<"/service-areas/[co
   const data = load((await params).county);
   if (!data) return {};
   return pageMetadata({
-    title: `Gutter Cleaning in ${placeLabel(data.county.name)}`,
-    description: `${data.content.description} Call ${business.phone.display}.`,
+    ...withPrice(
+      {
+        title: `Gutter Cleaning in ${placeLabel(data.county.name)}`,
+        description: `${data.content.description} Call ${business.phone.display}.`,
+      },
+      startingPriceFor("gutter-cleaning"),
+      jobsOnline(),
+    ),
     path: countyPath(data.county),
     keywords: placeKeywords(data.county.name),
   });
@@ -82,8 +90,10 @@ export default async function CountyPage({ params }: PageProps<"/service-areas/[
           { name, path },
         ]}
       >
-        <CallButton location={`county-${county.slug}`} />
-        <QuoteButton tone="dark" />
+        <MainActions
+          location={`county-${county.slug}`}
+          service="gutter-cleaning"
+        />
       </PageIntro>
 
       <div className="bg-white">

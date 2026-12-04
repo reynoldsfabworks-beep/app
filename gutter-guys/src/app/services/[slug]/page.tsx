@@ -13,14 +13,16 @@ import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BeforeAfterSlider } from "@/components/tools/BeforeAfterSlider";
 import { PhotoSlot } from "@/components/tools/PhotoSlot";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
 import { getFaqsById } from "@/content/faq";
 import { getGuide } from "@/content/guides";
 import { serviceKeywords } from "@/content/keywords";
 import { serviceContent } from "@/content/services";
 import { faqSchema, serviceSchema } from "@/lib/schema";
-import { pageMetadata } from "@/lib/seo";
+import { ctaFor, jobsOnline } from "@/lib/cta";
+import { pageMetadata, withPrice } from "@/lib/seo";
+import { startingPriceFor } from "@/lib/startingPrice";
 import { ServicePrice } from "@/components/content/ServicePrice";
 import { showPlaceholders } from "@/lib/site";
 
@@ -48,10 +50,14 @@ export async function generateMetadata({
 }: PageProps<"/services/[slug]">): Promise<Metadata> {
   const data = load((await params).slug);
   if (!data) return {};
+  const slug = data.service.slug;
   return pageMetadata({
-    title: data.content.title,
-    description: data.content.description,
-    path: `/services/${data.service.slug}`,
+    ...withPrice(
+      { title: data.content.title, description: data.content.description },
+      startingPriceFor(slug),
+      jobsOnline() && ctaFor(slug).href.startsWith("/book"),
+    ),
+    path: `/services/${slug}`,
     keywords: serviceKeywords(data.service),
   });
 }
@@ -81,8 +87,10 @@ export default async function ServicePage({
           { name: service.name, path: `/services/${service.slug}` },
         ]}
       >
-        <CallButton location={`service-${service.slug}`} />
-        <QuoteButton tone="dark" service={service.slug} />
+        <MainActions
+          location={`service-${service.slug}`}
+          service={service.slug}
+        />
       </PageIntro>
 
       <Section id="includes" heading={`What does ${service.noun} include?`}>

@@ -8,8 +8,11 @@ export function formatQuoteEmail(
 ): { subject: string; text: string } {
   const service =
     serviceOptions.find((o) => o.value === d.service)?.label ?? d.service;
+  const saved = d.source === "saved-price";
   const text = [
-    `New quote request from the ${business.name} website`,
+    saved
+      ? `Someone saved a price on the ${business.name} website and has not booked yet`
+      : `New quote request from the ${business.name} website`,
     "",
     `Name:     ${d.name}`,
     `Phone:    ${d.phone || "(not given)"}`,
@@ -24,7 +27,10 @@ export function formatQuoteEmail(
   ].join("\n");
 
   return {
-    subject: `Quote request: ${service}, ${d.location}`.slice(0, 150),
+    subject: `${saved ? "Saved price" : "Quote request"}: ${service}, ${d.location}`.slice(
+      0,
+      150,
+    ),
     text,
   };
 }

@@ -1,3 +1,4 @@
+import { business } from "@config/business";
 import { offers } from "@config/offers";
 import { bookingMode } from "./bookingStatus";
 import { quoteLabel } from "./format";
@@ -21,7 +22,9 @@ export function ctaFor(service?: string): { href: string; label: string } {
   if (!jobsOnline())
     return { href: service ? q(service) : "/quote", label: quoteLabel };
   if (!service) return { href: "/book", label: bookLabel };
-  const offer = offers.find((o) => o.service === service);
+  // Add-ons such as downspout flushing are booked with a gutter cleaning.
+  const slug = business.pricing.addOns[service] ? "gutter-cleaning" : service;
+  const offer = offers.find((o) => o.service === slug);
   return offer
     ? { href: `/book?offer=${offer.id}`, label: "See your price and book" }
     : { href: q(service), label: photoLabel };

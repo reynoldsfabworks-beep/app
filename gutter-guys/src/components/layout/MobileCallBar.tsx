@@ -7,6 +7,12 @@ import { jobsOnline } from "@/lib/cta";
 
 /** Sticky call, text and book bar on small screens. Plain links, so it works without JavaScript. */
 export function MobileCallBar() {
+  // With online booking on, "See price" leads; otherwise calling does.
+  const online = jobsOnline();
+  const solid =
+    "flex min-h-12 items-center justify-center gap-2 rounded-lg bg-sky px-2 font-semibold text-navy no-underline";
+  const line =
+    "flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-white px-2 font-semibold text-white no-underline";
   return (
     <nav
       aria-label="Call, text or book"
@@ -15,10 +21,7 @@ export function MobileCallBar() {
       <div
         className={`grid gap-2 ${business.phone.texts ? "grid-cols-3" : "grid-cols-2"}`}
       >
-        <CallLink
-          location="mobile-bar"
-          className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-sky px-2 font-semibold text-navy no-underline"
-        >
+        <CallLink location="mobile-bar" className={online ? line : solid}>
           <PhoneIcon className="size-5" />
           <span>Call</span>
         </CallLink>
@@ -26,17 +29,17 @@ export function MobileCallBar() {
           <TextLink
             location="mobile-bar"
             body={`Hi ${business.name}, I would like a price. Here are photos of the job:`}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-white px-2 font-semibold text-white no-underline"
+            className={line}
           >
             <MessageIcon className="size-5" />
             <span>Text</span>
           </TextLink>
         ) : null}
         <Link
-          href={jobsOnline() ? "/book" : "/quote"}
-          className="flex min-h-12 items-center justify-center rounded-lg border-2 border-white px-2 text-center leading-tight font-semibold text-white no-underline"
+          href={online ? "/book" : "/quote"}
+          className={`${online ? solid : line} text-center leading-tight`}
         >
-          {jobsOnline() ? "Book online" : "Get a quote"}
+          {online ? "See price" : "Get a quote"}
         </Link>
       </div>
     </nav>

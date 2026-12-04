@@ -745,27 +745,34 @@ describe("quote visits against an in-memory database", () => {
 
     // Part of the next day: only windows that touch it close.
     const next = addDays(first.date, 1);
+    const t = [...(business.booking?.startTimes ?? [])].sort();
     const part = await addTimeOff(deps, {
       from: next,
       allDay: false,
-      start: "07:00",
-      end: "10:00",
+      start: t[0],
+      end: t[3],
       note: "",
     });
     expect(part).toEqual({ ok: true, days: 1, overlapsVisits: 0 });
     const nextOpen = (await listOpenSlots(deps))
       .filter((s) => s.date === next)
       .map((s) => s.id.slice(11));
-    expect(nextOpen).not.toContain("08:00");
-    expect(nextOpen).not.toContain("09:00");
-    expect(nextOpen).toContain("10:00");
+    expect(nextOpen).not.toContain(t[1]);
+    expect(nextOpen).not.toContain(t[2]);
+    expect(nextOpen).toContain(t[3]);
 
     const calendar = (await ownerCalendar(deps)).days;
     const block = calendar[0].items.find((i) => i.kind === "block")!;
     expect(block).toMatchObject({ when: "All day", note: "Day off" });
     expect(calendar[1].items[0]).toMatchObject({
       kind: "block",
-      when: "7 to 10 am",
+      when: formatWindow(
+        {
+          start: zonedTimeToUtc(next, t[0], TZ),
+          arrivalEnd: zonedTimeToUtc(next, t[3], TZ),
+        },
+        TZ,
+      ),
     });
 
     // The visit stays booked while the day off is removed.

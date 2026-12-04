@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand/BrandMark";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { titleSuffix } from "@/lib/seo";
 import { mainNav } from "@/lib/nav";
 
@@ -24,8 +24,7 @@ export default function NotFound() {
             We could not find that page. It may have moved, or the link may be wrong. Give us a call, or try one of these:
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <CallButton location="404" />
-            <QuoteButton tone="dark" />
+            <MainActions location="404" />
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
             {links.map((l) => (

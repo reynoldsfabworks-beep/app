@@ -140,8 +140,14 @@
     font-size: 1.0625rem;
   }
 
-  .prose-gg > * + * {
+  /* Sections wrap their heading and blocks in display: contents. */
+  .prose-gg > * + *,
+  .prose-gg > section > * + * {
     margin-top: 1rem;
+  }
+
+  .prose-gg > section:first-child > h2:first-child {
+    margin-top: 0;
   }
 
   .prose-gg h2 {

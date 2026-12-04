@@ -10,7 +10,7 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PriceTable } from "@/components/tools/PriceTable";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { getFaqsById } from "@/content/faq";
 import { getGuide } from "@/content/guides";
 import { pages } from "@/content/pages";
@@ -73,8 +73,7 @@ export default function PricingPage() {
         answer={copy.answer}
         trail={[{ name: "Pricing", path: copy.path }]}
       >
-        <CallButton location="pricing-intro" />
-        <QuoteButton tone="dark" />
+        <MainActions location="pricing-intro" />
       </PageIntro>
 
       {showPrices ? (

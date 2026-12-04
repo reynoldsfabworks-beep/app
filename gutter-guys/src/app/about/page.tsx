@@ -4,7 +4,7 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { Section } from "@/components/layout/Section";
 import { TrustStrip } from "@/components/home/TrustStrip";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
 import { GoogleLinks } from "@/components/business/GoogleLinks";
 import { brandLine, pages } from "@/content/pages";
@@ -30,8 +30,7 @@ export default function AboutPage() {
         eyebrow={brandLine}
         aside={<BrandSign location="about-sign" className="w-full" />}
       >
-        <CallButton location="about-intro" />
-        <QuoteButton tone="dark" />
+        <MainActions location="about-intro" />
       </PageIntro>
       <TrustStrip />
 

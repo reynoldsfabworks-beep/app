@@ -9,7 +9,8 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PriceTable } from "@/components/tools/PriceTable";
 import { RainReadyChecklist } from "@/components/tools/RainReadyChecklist";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { jobsOnline } from "@/lib/cta";
+import { MainActions } from "@/components/ui/buttons";
 import { getGuide, guides } from "@/content/guides";
 import { pricesVisible } from "@/lib/format";
 import { articleSchema } from "@/lib/schema";
@@ -77,11 +78,11 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
               <div className="surface-dark rounded-card bg-navy p-6 text-white">
                 <h2 className="text-2xl">Need a hand?</h2>
                 <p className="mt-3 text-steel-light">
-                  {business.name} cleans gutters for homes across the {business.region}.
+                  {business.name} does this work for homes across the {business.region}.
+                  {jobsOnline() ? " See your price and book online in about a minute." : ""}
                 </p>
                 <div className="mt-5 grid gap-3">
-                  <CallButton location={`guide-${guide.slug}`} />
-                  <QuoteButton tone="dark" />
+                  <MainActions location={`guide-${guide.slug}`} service={services[0]?.slug} text={false} />
                 </div>
               </div>
               {services.length > 0 ? (

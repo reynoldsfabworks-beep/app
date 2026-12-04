@@ -78,8 +78,8 @@ export default async function HomePage() {
         aria-labelledby="hero-heading"
         className="surface-dark relative overflow-hidden bg-navy text-white"
       >
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20 lg:grid-cols-[1.3fr_1fr]">
-          <div>
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20 lg:grid-cols-[1.3fr_1fr] lg:gap-x-10 lg:gap-y-8">
+          <div className="lg:self-end">
             <h1
               id="hero-heading"
               className="text-[2.6rem] leading-[1.02] sm:text-6xl"
@@ -90,15 +90,8 @@ export default async function HomePage() {
             <p className="mt-5 max-w-xl font-display text-xl text-white sm:text-2xl">
               {season.valueProp}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <CallButton location="hero" className="text-lg" />
-              <TextButton
-                location="hero-text"
-                tone="dark"
-                className="text-lg"
-              />
-            </div>
           </div>
+          {/* On phones the price card comes right after the headline. */}
           <QuickQuoteCard
             id="hero-quote"
             heading={
@@ -111,8 +104,16 @@ export default async function HomePage() {
             }
             service="gutter-cleaning"
             offer={season.offer}
-            className="mx-auto w-full max-w-md lg:justify-self-end"
+            className="mx-auto w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center lg:justify-self-end"
           />
+          <div className="flex flex-wrap gap-3 lg:self-start">
+            <CallButton
+              location="hero"
+              className="text-lg"
+              outline={jobsOnline() ? "dark" : undefined}
+            />
+            <TextButton location="hero-text" tone="dark" className="text-lg" />
+          </div>
         </div>
       </section>
 
@@ -170,7 +171,7 @@ export default async function HomePage() {
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
               <QuoteButton />
               <Link href="/pricing" className="font-semibold underline">
-                See prices
+                Full price list
               </Link>
             </div>
           </div>

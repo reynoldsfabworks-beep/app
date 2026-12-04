@@ -6,9 +6,12 @@
  * steps, and change anything that does not match how you actually work.
  */
 import { business } from "@config/business";
+import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { p, ul, table, type ContentSection } from "./types";
 
 const name = business.name;
+/** Jobs with a set price are priced and booked online. */
+const online = quoteVisitsOnline();
 
 export type ServiceContent = {
   /** Page H1. */
@@ -61,20 +64,35 @@ export const serviceContent: Record<string, ServiceContent> = {
       "Puddles or washed-out soil along the foundation",
       "A downspout stays dry, or only drips, during a storm",
     ],
-    steps: [
-      {
-        title: "Tell us about your home",
-        body: "Call, or send the quote form with your city, how many stories your home has and a few photos if you have them.",
-      },
-      {
-        title: "Get a clear price",
-        body: "We confirm the price with you before any work starts.",
-      },
-      {
-        title: "We clean and check",
-        body: "We clear the gutters, remove the debris, check the downspouts and tell you about anything worth keeping an eye on.",
-      },
-    ],
+    steps: online
+      ? [
+          {
+            title: "See your price and book",
+            body: "Enter your home's size and how many stories it has, and the price shows right away. Then pick a day and a two-hour arrival window.",
+          },
+          {
+            title: "We clean and check",
+            body: "We clear every gutter run, haul the debris away and make sure each downspout drains.",
+          },
+          {
+            title: "Photos when we finish",
+            body: "You get photos of the clean gutters, plus a note about anything worth keeping an eye on.",
+          },
+        ]
+      : [
+          {
+            title: "Tell us about your home",
+            body: "Call, or send the quote form with your city, how many stories your home has and a few photos if you have them.",
+          },
+          {
+            title: "Get a clear price",
+            body: "We confirm the price with you before any work starts.",
+          },
+          {
+            title: "We clean and check",
+            body: "We clear the gutters, remove the debris, check the downspouts and tell you about anything worth keeping an eye on.",
+          },
+        ],
     sections: [
       {
         heading: "How often should gutters be cleaned in the Bay Area?",
@@ -341,10 +359,15 @@ export const serviceContent: Record<string, ServiceContent> = {
       "Dry debris on the roof heading into fire season",
     ],
     steps: [
-      {
-        title: "Tell us what you see",
-        body: "Call or send the quote form. Photos of the roof from the ground or a window help.",
-      },
+      online
+        ? {
+            title: "Add it when you book",
+            body: "Pick roof-edge debris removal as an extra when you book a gutter cleaning online, and it is done at the same visit.",
+          }
+        : {
+            title: "Tell us what you see",
+            body: "Call or send the quote form. Photos of the roof from the ground or a window help.",
+          },
       {
         title: "Clear the roof edge",
         body: "Valleys, chimneys and the lower edge of the roof are cleared by hand, working down toward the gutters.",

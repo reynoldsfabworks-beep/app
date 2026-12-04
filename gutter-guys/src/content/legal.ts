@@ -59,6 +59,9 @@ export const privacyPolicy: LegalDoc = {
           "That you agreed to the booking terms, with the date and time",
         ),
         p(
+          "If you save a price on the booking page without booking, we get your name, your phone number or email, your ZIP code, the price you saw and that you agreed to be contacted about it. We keep it like a quote request.",
+        ),
+        p(
           "If you call, text or email us, we get your number or address and whatever you tell us. If you become a customer, we also keep the job details, the address of the work and billing records.",
         ),
         p(

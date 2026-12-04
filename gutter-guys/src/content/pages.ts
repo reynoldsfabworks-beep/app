@@ -81,7 +81,6 @@ const area = business.region.replace(/^San Francisco /, "");
  * area and service. Jacob asked for the region, not the base city (Dec 2026).
  */
 export const brandLine = `${business.name}, ${area} gutter cleaning`;
-export const brandTitle = `${business.name}, ${area} Gutter Cleaning`;
 
 export const pages = {
   home: {
@@ -90,9 +89,11 @@ export const pages = {
     absoluteTitle: true,
     // Written short by hand to stay under 160 characters; update it if you
     // turn a service off.
-    description: `Gutter cleaning and guards, dryer vents, soft washing, solar panels, driveways, yard care and handyman work across the ${area}. ${business.freeQuotes ? "Free quotes: " : "Call or text "}${phone}.`,
+    description: quoteVisitsOnline()
+      ? `Gutter cleaning from ${formatMoney(startingPrice())}, plus guards, dryer vents, soft washing, solar panels, driveways and yard care across the ${area}. Book online.`
+      : `Gutter cleaning and guards, dryer vents, soft washing, solar panels, driveways, yard care and handyman work across the ${area}. ${business.freeQuotes ? "Free quotes: " : "Call or text "}${phone}.`,
     heading: brandLine,
-    answer: `${business.name}, based in ${city}, CA, handles gutter cleaning and other home care needs for homes across the San Francisco Bay Area and nearby counties. We offer ${offerList}. Call ${phone} or request a quote with a few photos.`,
+    answer: `${business.name}, based in ${city}, CA, handles gutter cleaning and other home care needs for homes across the San Francisco Bay Area and nearby counties. We offer ${offerList}. ${quoteVisitsOnline() ? `See your price and book online, or call or text ${phone}.` : `Call ${phone} or request a quote with a few photos.`}`,
   },
   services: {
     path: "/services",

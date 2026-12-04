@@ -50,6 +50,8 @@ what is between quotes or after a colon, and keep the commas.
 | Phone, email, hours, tagline | `gutter-guys/config/business.ts` | `phone`, `email`, `hours`, `tagline` |
 | Gutter cleaning and guard prices | `gutter-guys/config/business.ts` | `pricing` (`perSqFt`, `minimumJob`, `guards`) |
 | Every other price, plans, trip fees, neighbor deal | `gutter-guys/config/offers.ts` | the service's `name`, `tripFees`, `neighborDiscount` |
+| Trash can price, alone and added to a wash | `gutter-guys/config/offers.ts` | `trashCan` (`each: 20`, `withWash: 10`) |
+| Latest time an online job must finish | `gutter-guys/config/offers.ts` | `jobsDoneBy` (now `"18:00"`, 6 pm) |
 | Booking hours and notice | `gutter-guys/config/business.ts` | `booking` |
 | Google, Yelp, Facebook links | `gutter-guys/config/business.ts` | `profiles`, `googleReviewUrl` |
 | Services on or off | `gutter-guys/config/services.ts` | `enabled: true` or `false` |

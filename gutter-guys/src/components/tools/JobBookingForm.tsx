@@ -36,6 +36,7 @@ import {
 } from "@/lib/jobPrice";
 import { zipZone } from "@/lib/zipZones";
 import { FieldError, TextField, cardClass, inputClass } from "./BookingForm";
+import { SavePrice } from "./SavePrice";
 
 type PublicSlot = { id: string; date: string; day: string; window: string };
 type SlotState =
@@ -837,6 +838,9 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
           </div>
 
           <PriceBox quote={quote} zipKnown={Boolean(zone)} tooLong={tooLong} />
+          {quote && zone && !tooLong ? (
+            <SavePrice quote={quote} zip={zip5} demo={demo} />
+          ) : null}
         </section>
       ) : null}
 

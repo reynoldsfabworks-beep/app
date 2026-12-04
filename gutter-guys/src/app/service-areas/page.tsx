@@ -3,7 +3,7 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { Section } from "@/components/layout/Section";
 import { WhereWeWork } from "@/components/tools/AreaLinks";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { pages } from "@/content/pages";
 import { formatList } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
@@ -16,8 +16,7 @@ export default function ServiceAreasPage() {
   return (
     <>
       <PageIntro heading={copy.heading} answer={copy.answer} trail={[{ name: "Service areas", path: copy.path }]}>
-        <CallButton location="areas-intro" />
-        <QuoteButton tone="dark" />
+        <MainActions location="areas-intro" />
       </PageIntro>
       <Section
         id="find"

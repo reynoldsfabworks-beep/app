@@ -124,7 +124,7 @@ In `config/business.ts`, under `booking`:
 | Setting | Now | Meaning |
 | --- | --- | --- |
 | `days` | every day | Days people can book |
-| `startTimes` | 7 am to 3 pm, every hour | When arrival windows start (the last is 3 to 5 pm) |
+| `startTimes` | 6:30 am to 3:30 pm, every hour | When arrival windows start (the first is 6:30 to 8:30 am, the last 3:30 to 5:30 pm) |
 | `arrivalWindowMinutes` | 120 | So a visit says "8 to 10 am" |
 | `visitMinutes` | 30 | How long a quote visit takes |
 | `bufferMinutes` | 60 | Travel time kept free after each visit |
@@ -134,14 +134,16 @@ In `config/business.ts`, under `booking`:
 
 A quote visit holds 1½ hours from the start of its window (the 30-minute
 visit plus an hour to drive on). A job holds its working time, worked out
-from its size, plus that hour. Every job must be done by 5 pm (`jobsDoneBy`
+from its size, plus that hour. Every job must be done by 6 pm (`jobsDoneBy`
 in `config/offers.ts`), so a long job only shows morning windows. Plan to
 arrive near the start of each window and the day always fits. Change any of
 these and redeploy, or ask Claude to.
 
-Booking hours were 5 am to 10 pm before December 4, 2026. They were moved
-to daylight hours because ladder and roof work after dark is not safe, and
-customers expect daytime work.
+Booking hours were 5 am to 10 pm until December 4, 2026, and are now
+6:30 am to 6 pm, from first light (Jacob's choice). In winter the sun rises around 7:15 am and sets before 5 pm in the
+Bay Area, so the earliest and latest windows from November to February
+start or end in the dark. Block those times on `/admin` on days you want
+to stay off the ladder in the dark.
 
 ## Day to day
 

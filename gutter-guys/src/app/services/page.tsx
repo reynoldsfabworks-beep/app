@@ -7,7 +7,7 @@ import { HandymanSection } from "@/components/home/HandymanSection";
 import { ServiceFeature } from "@/components/home/ServiceFeature";
 import { serviceContent } from "@/content/services";
 import { enabledServices, handyman, type ServiceConfig } from "@config/services";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { MainActions } from "@/components/ui/buttons";
 import { howItWorks, pages } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo";
 
@@ -30,8 +30,7 @@ export default function ServicesPage() {
   return (
     <>
       <PageIntro heading={copy.heading} answer={copy.answer} trail={[{ name: "Services", path: copy.path }]}>
-        <CallButton location="services-intro" />
-        <QuoteButton tone="dark" />
+        <MainActions location="services-intro" />
       </PageIntro>
       <Section id="list" heading="Which gutter service do you need?" tone="off-white">
         <ServicesGrid group="gutters" />

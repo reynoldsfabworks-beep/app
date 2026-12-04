@@ -47,8 +47,8 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    Clerk-Recorder, plus a newspaper notice. See section 3 of
    `docs/LEGAL_REVIEW.md`. **(small filing and newspaper fees)**
 10. **Hours.** Done: calls and texts 24 hours, 7 days a week. Online
-    bookings now run in daylight only: arrival windows from 7 am to 3 pm,
-    every job done by 5 pm (changed Dec 4, 2026 from 5 am to 10 pm).
+    bookings run from first light: arrival windows from 6:30 am to 3:30
+    pm, every job done by 6 pm (changed Dec 4, 2026 from 5 am to 10 pm).
 11. **Legal pages.** Have a California lawyer read the privacy policy, terms,
     cookie policy and accessibility statement (`src/content/legal.ts`) and
     `docs/LEGAL_REVIEW.md`. The 12-month quote retention is confirmed; set
@@ -81,6 +81,12 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 14b. **Door hangers** (`print/door-hanger/`). A print-ready PDF with your
     prices and a QR code to `/book`. Nothing has been ordered. Read its
     README first. **(costs money to print, your call)**
+14c. **"Saved price" emails.** People who see their price but are not
+    ready to pick a time can leave a name and number under "Save this
+    price" on `/book`. You get an email headed "Saved price" with the job,
+    the price and their ZIP code. Call or text them the same day: they
+    already know the price and nearly booked. Nothing is on your calendar
+    until they book.
 
 ## Quote visit calendar
 
@@ -89,8 +95,8 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     `RESEND_API_KEY` (item 7). Open `/admin` on your site: it shows which
     steps are done. Follow `docs/BOOKING_SETUP.md`.
     Booking hours are in `booking` in `config/business.ts` (now: every day,
-    two-hour arrival windows starting every hour from 7 am to 3 pm, so
-    the last is 3 to 5 pm; 24 hours' notice; an hour of travel after each
+    two-hour arrival windows starting every hour from 6:30 am to 3:30 pm,
+    so the last is 3:30 to 5:30 pm; 24 hours' notice; an hour of travel after each
     job or visit). The same three steps turn on online job booking, plans
     and the neighbor deal.
 16. **Customer confirmation emails** (optional) need your own domain
