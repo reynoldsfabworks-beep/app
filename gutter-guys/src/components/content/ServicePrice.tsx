@@ -13,13 +13,9 @@ type Row = {
   cta: string;
 };
 
-/**
- * Starting prices for one service page, from config/offers.ts (and the
- * gutter add-ons and guards in config/business.ts). Nothing shows when the
- * service has no set price.
- */
-export function ServicePrice({ slug }: { slug: string }) {
-  if (!pricesVisible()) return null;
+/** The price lines for a service page; empty when prices are off or it has none. */
+function priceRows(slug: string): Row[] {
+  if (!pricesVisible()) return [];
   const online = jobsOnline();
   const book = (id: string) =>
     online ? `/book?offer=${id}` : `/quote?service=${slug}`;
@@ -50,6 +46,20 @@ export function ServicePrice({ slug }: { slug: string }) {
       href: `/quote?service=${slug}`,
       cta: "Send photos for a price",
     });
+  return rows;
+}
+
+/** True when the service page shows a price box. */
+export const hasServicePrice = (slug: string): boolean =>
+  priceRows(slug).length > 0;
+
+/**
+ * Starting prices for one service page, from config/offers.ts (and the
+ * gutter add-ons and guards in config/business.ts). Nothing shows when the
+ * service has no set price.
+ */
+export function ServicePrice({ slug }: { slug: string }) {
+  const rows = priceRows(slug);
   if (rows.length === 0) return null;
   const promise = workPromise(slug);
   return (

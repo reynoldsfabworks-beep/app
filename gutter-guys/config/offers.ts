@@ -217,7 +217,7 @@ export const offers: Offer[] = [
     name: "Window cleaning, inside and out",
     service: "window-cleaning",
     blurb:
-      "Priced per window. Count each window frame once; a sliding door counts as one.",
+      "Priced per window, both sides. Count each window frame once; a sliding door counts as one.",
     includes:
       "The glass washed inside and out, frames and sills wiped, and photos when we finish.",
     prep: "Please clear the window sills, move anything fragile away from the windows, and keep pets inside while we work.",
@@ -261,7 +261,7 @@ export const offers: Offer[] = [
     name: "Window cleaning, outside only",
     service: "window-cleaning",
     blurb:
-      "Priced per window. Count each window frame once; a sliding door counts as one.",
+      "Priced per window, outside glass only. Good between full cleanings, or added to a gutter cleaning.",
     includes:
       "The outside glass washed, frames and sills wiped, and photos when we finish.",
     prep: "Please unlock any side gates, turn off sprinklers that reach the windows, and keep pets inside while we work.",

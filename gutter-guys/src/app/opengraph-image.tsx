@@ -5,7 +5,7 @@ import { business } from "@config/business";
 import { brandLine } from "@/content/pages";
 import { colors, markSvg, svgDataUri } from "@/lib/brand";
 
-export const alt = `${brandLine}: gutter cleaning and home care needs in the ${business.region}. Call ${business.phone.display}.`;
+export const alt = `${brandLine}: gutter and window cleaning and home care in the ${business.region}. Call ${business.phone.display}.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

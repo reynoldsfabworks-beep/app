@@ -184,8 +184,8 @@ export async function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-steel-light sm:px-6 md:flex-row md:items-center md:justify-between">
           <p>
-            © {year} {business.legalName ?? business.name}. Gutter cleaning and
-            home care needs in the {business.region}.
+            © {year} {business.legalName ?? business.name}. Gutter and window
+            cleaning and home care in the {business.region}.
           </p>
           <nav aria-label="Legal">
             <ul className="flex flex-wrap gap-x-5 gap-y-2">

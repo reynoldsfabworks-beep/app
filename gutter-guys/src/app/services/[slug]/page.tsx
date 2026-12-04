@@ -24,7 +24,10 @@ import { faqSchema, serviceSchema } from "@/lib/schema";
 import { ctaFor, jobsOnline } from "@/lib/cta";
 import { pageMetadata, withPrice } from "@/lib/seo";
 import { startingPriceFor } from "@/lib/startingPrice";
-import { ServicePrice } from "@/components/content/ServicePrice";
+import {
+  hasServicePrice,
+  ServicePrice,
+} from "@/components/content/ServicePrice";
 import { showPlaceholders } from "@/lib/site";
 
 /** Keeps the build valid if every service is switched off. */
@@ -82,6 +85,7 @@ export default async function ServicePage({
   const data = load((await params).slug);
   if (!data) notFound();
   const { service, content } = data;
+  const hasPrice = hasServicePrice(service.slug);
   const faqs = getFaqsById(content.faqIds);
   const guides = content.guides.map(getGuide).filter((g) => g !== undefined);
   const photos = jobPhotos.slice(0, 3);
@@ -113,8 +117,10 @@ export default async function ServicePage({
       </PageIntro>
 
       <Section id="includes" heading={`What does ${service.noun} include?`}>
-        <div className="grid gap-10 lg:grid-cols-2">
-          <ul className="grid gap-3">
+        {/* On wide screens the signs sit under the list and the price box
+            beside both; on phones the price comes right after the list. */}
+        <div className="grid content-start items-start gap-10 lg:grid-cols-2">
+          <ul className="grid content-start gap-3 lg:col-start-1 lg:row-start-1">
             {content.includes.map((item) => (
               <li key={item} className="flex gap-3 text-lg">
                 <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-sky">
@@ -124,26 +130,30 @@ export default async function ServicePage({
               </li>
             ))}
           </ul>
-          <div className="grid content-start gap-6">
-            <ServicePrice slug={service.slug} />
-            <div className="rounded-card bg-off-white p-6">
-              <h3 className="text-xl">When do you need {service.noun}?</h3>
-              <ul className="mt-4 grid list-disc gap-2 pl-5 text-lg marker:text-navy">
-                {content.signs.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-              {content.excludes ? (
-                <>
-                  <h3 className="mt-6 text-xl">What is not included?</h3>
-                  <ul className="mt-3 grid list-disc gap-2 pl-5 text-lg">
-                    {content.excludes.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
+          {hasPrice ? (
+            <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <ServicePrice slug={service.slug} />
             </div>
+          ) : null}
+          <div
+            className={`rounded-card bg-off-white p-6 ${hasPrice ? "lg:col-start-1 lg:row-start-2" : "lg:col-start-2 lg:row-start-1"}`}
+          >
+            <h3 className="text-xl">When do you need {service.noun}?</h3>
+            <ul className="mt-4 grid list-disc gap-2 pl-5 text-lg marker:text-navy">
+              {content.signs.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            {content.excludes ? (
+              <>
+                <h3 className="mt-6 text-xl">What is not included?</h3>
+                <ul className="mt-3 grid list-disc gap-2 pl-5 text-lg">
+                  {content.excludes.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
           </div>
         </div>
       </Section>

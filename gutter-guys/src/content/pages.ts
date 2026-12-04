@@ -134,17 +134,17 @@ export const pages = {
   },
   faq: {
     path: "/faq",
-    title: "Gutter Cleaning FAQ",
-    description: `Answers to common gutter questions: how often to clean, cost, timing, gutter guards and downspouts. From ${brandLine}.`,
-    heading: "Gutter cleaning questions, answered",
-    answer: `Straight answers to the questions Bay Area homeowners ask most about gutters: how often to clean them, what affects the cost, when to book, what gutter guards can and cannot do, and what happens if you wait. If your question is not here, call ${business.name} at ${phone}.`,
+    title: "Gutter and Window Cleaning FAQ",
+    description: `Answers to common gutter, window and home care questions: how often to clean, cost, timing and gutter guards. From ${brandLine}.`,
+    heading: "Gutter, window and home care questions, answered",
+    answer: `Straight answers to the questions Bay Area homeowners ask most about gutters, windows, dryer vents and outdoor cleaning: how often to clean them, what affects the cost, when to book, what gutter guards can and cannot do, and what happens if you wait. If your question is not here, call ${business.name} at ${phone}.`,
   },
   about: {
     path: "/about",
     title: "About Us",
-    description: `About ${brandLine}${business.founder ? `, started by ${business.founder.name}` : ""}: gutter cleaning and home care needs across the San Francisco Bay Area.`,
+    description: `About ${brandLine}${business.founder ? `, started by ${business.founder.name}` : ""}: gutter and window cleaning and home care across the San Francisco Bay Area.`,
     heading: `About ${business.name}`,
-    answer: `${business.name} is a local business based in ${city}, CA, that cleans gutters and helps with other home care needs across the San Francisco Bay Area and nearby counties. ${
+    answer: `${business.name} is a local business based in ${city}, CA, that cleans gutters and windows and helps with other home care needs across the San Francisco Bay Area and nearby counties. ${
       business.founder
         ? `${business.founder.name} started it ${business.founder.reason}.`
         : "We come to you, look at the job, give you a price and do the work."
@@ -153,9 +153,9 @@ export const pages = {
   contact: {
     path: "/contact",
     title: "Contact Us",
-    description: `Call ${business.name} at ${phone} for gutter cleaning and home care in the Bay Area, or send a quote request online.`,
+    description: `Call ${business.name} at ${phone} for gutter cleaning, window cleaning and home care in the Bay Area, or send a quote request online.`,
     heading: `Contact ${business.name}`,
-    answer: `Call ${business.name} at ${phone} about gutter cleaning or other home care needs anywhere in the San Francisco Bay Area and nearby counties, or send the quote form and we will get back to you. We are based in ${city}, CA, and we come to you, so there is no office to visit.`,
+    answer: `Call ${business.name} at ${phone} about gutter cleaning, window cleaning or other home care needs anywhere in the San Francisco Bay Area and nearby counties, or send the quote form and we will get back to you. We are based in ${city}, CA, and we come to you, so there is no office to visit.`,
   },
   book: {
     path: "/book",
