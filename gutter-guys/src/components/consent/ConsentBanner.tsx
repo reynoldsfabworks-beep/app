@@ -13,6 +13,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { withoutQuery } from "@/lib/analytics";
 import {
+  countsVisit,
   onOpenConsentSettings,
   readConsent,
   saveConsent,
@@ -23,9 +24,10 @@ import {
 const getServerSnapshot = () => "ssr" as const;
 
 /**
- * Asks before loading analytics. Vercel Web Analytics and Speed Insights set
- * no cookies, but they only load after the visitor says yes. The panel sits
- * above the mobile call bar and never blocks the page.
+ * Loads Vercel Web Analytics and Speed Insights, which set no cookies,
+ * unless the visitor turned them off or their browser sends Global Privacy
+ * Control or Do Not Track. The choice panel opens only from the "Cookie
+ * settings" link, sits above the mobile call bar and never blocks the page.
  */
 export function ConsentBanner({ analytics }: { analytics: boolean }) {
   const state = useSyncExternalStore(
@@ -47,17 +49,14 @@ export function ConsentBanner({ analytics }: { analytics: boolean }) {
     setReopened(false);
   };
 
-  const showPanel = state !== "ssr" && (state === "unset" || reopened);
-  const current =
-    state === "granted"
-      ? " Right now you allow it."
-      : state === "denied" || state === "gpc"
-        ? " Right now you do not allow it."
-        : "";
+  const showPanel = state !== "ssr" && reopened;
+  const current = countsVisit(state)
+    ? " Right now your visits are counted."
+    : " Right now your visits are not counted.";
 
   return (
     <>
-      {analytics && state === "granted" ? (
+      {analytics && countsVisit(state) ? (
         <Suspense fallback={null}>
           <Analytics beforeSend={withoutQuery} />
           <SpeedInsights beforeSend={withoutQuery} />
@@ -74,12 +73,12 @@ export function ConsentBanner({ analytics }: { analytics: boolean }) {
             tabIndex={-1}
             className="font-display text-lg"
           >
-            Can we count your visit?
+            Count your visit?
           </h2>
           <p className="mt-2 text-sm text-steel-light sm:text-base">
-            We would like to use Vercel Web Analytics to see which pages help
-            people. No cookies, no tracking across sites, and it never sees what
-            you type.{current}{" "}
+            We use Vercel Web Analytics to see which pages help people. No
+            cookies, no tracking across sites, and it never sees what you type.
+            {current}{" "}
             <Link
               href="/cookies"
               className="font-semibold text-white underline"
@@ -93,14 +92,14 @@ export function ConsentBanner({ analytics }: { analytics: boolean }) {
               onClick={() => choose("granted")}
               className="inline-flex min-h-11 items-center rounded-lg bg-sky px-4 font-semibold text-navy hover:bg-sky-deep"
             >
-              Allow analytics
+              Count my visit
             </button>
             <button
               type="button"
               onClick={() => choose("denied")}
               className="inline-flex min-h-11 items-center rounded-lg border-2 border-white/70 px-4 font-semibold text-white hover:border-sky hover:text-sky"
             >
-              Don&rsquo;t allow
+              Don&rsquo;t count my visit
             </button>
           </div>
         </section>

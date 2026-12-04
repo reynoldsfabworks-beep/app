@@ -2,9 +2,9 @@
 
 /**
  * The visitor's analytics choice, kept in this browser's localStorage.
- * Nothing is sent anywhere. Analytics load only after "granted".
- * A browser sending Global Privacy Control or Do Not Track counts as "no"
- * until the visitor chooses otherwise.
+ * Nothing is sent anywhere. Cookie-free analytics count visits unless the
+ * visitor turns them off ("denied"). A browser sending Global Privacy
+ * Control or Do Not Track counts as "off" until the visitor chooses otherwise.
  */
 
 export const CONSENT_KEY = "gg-consent-v1";
@@ -32,8 +32,12 @@ export function readConsent(): ConsentState {
     : "unset";
 }
 
+/** True unless the visitor turned analytics off or the browser asks not to be tracked. */
+export const countsVisit = (state: ConsentState | "ssr"): boolean =>
+  state === "granted" || state === "unset";
+
 export function analyticsAllowed(): boolean {
-  return typeof window !== "undefined" && readConsent() === "granted";
+  return typeof window !== "undefined" && countsVisit(readConsent());
 }
 
 export function saveConsent(choice: ConsentChoice): void {

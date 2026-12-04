@@ -70,9 +70,23 @@ export function indexableRoutes(): IndexableRoute[] {
       label: "Contact",
       lastModified: contentDates.contact,
     },
+    ...(quoteVisitsOnline()
+      ? [
+          {
+            path: pages.book.path,
+            label: "See prices and book online",
+            lastModified: contentDates.book,
+          },
+          {
+            path: pages.quoteVisit.path,
+            label: "Book a quote visit",
+            lastModified: contentDates.quote,
+          },
+        ]
+      : []),
     {
       path: pages.quote.path,
-      label: quoteVisitsOnline() ? "Book a quote visit" : "Request a quote",
+      label: "Send photos for a price",
       lastModified: contentDates.quote,
     },
     {

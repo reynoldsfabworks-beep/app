@@ -1,14 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { quoteLabel } from "@/lib/format";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { MenuIcon } from "@/components/ui/icons";
 import type { NavItem } from "@/lib/nav";
 
 /** Disclosure menu for small screens. Closes on Escape and on navigation. */
-export function MobileNav({ nav }: { nav: NavItem[] }) {
+export function MobileNav({
+  nav,
+  cta,
+}: {
+  nav: NavItem[];
+  /** The book or quote link, last in the menu. */
+  cta: NavItem;
+}) {
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState<string | null>(null);
   const id = useId();
@@ -53,7 +59,7 @@ export function MobileNav({ nav }: { nav: NavItem[] }) {
         className="absolute inset-x-0 top-full border-t border-white/10 bg-navy shadow-xl"
       >
         <ul className="mx-auto grid max-w-6xl gap-1 px-4 py-3 sm:px-6">
-          {[...nav, { href: "/quote", label: quoteLabel }].map((item) => (
+          {[...nav, cta].map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}

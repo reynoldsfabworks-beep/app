@@ -8,8 +8,10 @@
  * docs/LEGAL_REVIEW.md.
  */
 import { business } from "@config/business";
-import { legalNameLine } from "@/lib/format";
+import { neighborDiscount } from "@config/offers";
+import { formatMoney, legalNameLine } from "@/lib/format";
 import { MAX_PHOTOS } from "@/lib/quoteSchema";
+import { zoneMiles } from "@/lib/zipZones";
 import { p, table, ul, type ContentSection } from "./types";
 
 const name = business.name;
@@ -49,12 +51,12 @@ export const privacyPolicy: LegalDoc = {
           `Up to ${MAX_PHOTOS} photos, if you choose to add them`,
           "That you agreed to be contacted about your request, with the date and time",
         ),
-        p("When you book a quote visit online:"),
+        p("When you book a job or a quote visit online:"),
         ul(
           "Your name and phone number, and your email address if you give it",
           "The street address of the home",
-          "What you want a quote for, the day and arrival window you pick, and any notes you write",
-          "That you agreed to the quote visit terms, with the date and time",
+          "What you want done or quoted, the details you enter for the price (such as your home's size), any repeat plan you pick, the day and arrival window, and any notes you write",
+          "That you agreed to the booking terms, with the date and time",
         ),
         p(
           "If you call, text or email us, we get your number or address and whatever you tell us. If you become a customer, we also keep the job details, the address of the work and billing records.",
@@ -99,7 +101,7 @@ export const privacyPolicy: LegalDoc = {
           "We only pass information to the service providers that help us run the business, and only what each one needs:",
         ),
         ul(
-          "Vercel, which hosts this website and, if you allow it, runs our page-view analytics",
+          "Vercel, which hosts this website and runs our page-view analytics, unless you turn them off",
           "Resend, which delivers quote requests and quote visit emails",
           "Upstash, whose database holds our quote visit calendar",
           "The email and phone services we use to talk with you",
@@ -113,10 +115,10 @@ export const privacyPolicy: LegalDoc = {
       heading: "Does this site use cookies or analytics?",
       blocks: [
         p(
-          "We do not set cookies. If you allow it, we use Vercel Web Analytics and Speed Insights to count page views and see how fast pages load. They do not set cookies and are not used to identify you or to follow you to other sites. We cut off anything after the question mark in a page address before it is sent, so what you type into a form, like your ZIP code, is not included. Without your OK, they do not load at all.",
+          "We do not set cookies. We use Vercel Web Analytics and Speed Insights to count page views, see which buttons people use (such as call, text or book) and see how fast pages load. They do not set cookies and are not used to identify you or to follow you to other sites. We cut off anything after the question mark in a page address before it is sent, so what you type into a form, like your ZIP code, is not included.",
         ),
         p(
-          'If your browser sends a Global Privacy Control or Do Not Track signal, analytics stay off unless you turn them on yourself. You can change your choice at any time with the "Cookie settings" link at the bottom of every page. The cookie policy has the details.',
+          'You can turn them off at any time: choose "Don\'t count my visit" under the "Cookie settings" link at the bottom of every page. If your browser sends a Global Privacy Control or Do Not Track signal, they stay off unless you turn them on yourself. The cookie policy has the details.',
         ),
       ],
     },
@@ -124,7 +126,7 @@ export const privacyPolicy: LegalDoc = {
       heading: "How long do we keep it?",
       blocks: [
         p(
-          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Quote visits booked online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the visit is cancelled. The email we get about each booking is kept and deleted like a quote request. Reviews stay on the site until you ask us to take yours down, and we do that right away.`,
+          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Bookings made online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the booking is cancelled. A repeat plan is kept while it runs and deleted when it is stopped. The email we get about each booking is kept and deleted like a quote request. Reviews stay on the site until you ask us to take yours down, and we do that right away.`,
         ),
       ],
     },
@@ -150,7 +152,7 @@ export const privacyPolicy: LegalDoc = {
           "The site only works over a secure (HTTPS) connection, the quote form is checked for spam, and only the people who run the business can see your requests. No system is perfectly secure, so please do not send anything through the form that you would not want to share, such as payment card numbers.",
         ),
         p(
-          "The cancel link on a quote visit confirmation shows only what you asked us to quote, the day and the arrival window, never your name or address. Anyone with the link can cancel the visit, so keep it to yourself. Our own calendar page is protected by a password.",
+          "The cancel link on a booking confirmation shows only the job, its price, the day and the arrival window, never your name or address. Anyone with the link can cancel the booking or stop its plan, so keep it to yourself. Our own calendar page is protected by a password.",
         ),
       ],
     },
@@ -188,10 +190,43 @@ export const termsOfUse: LegalDoc = {
       heading: "Are the prices on this site final?",
       blocks: [
         p(
-          "No. Prices and price ranges on this site are guides to help you plan. They are not offers. Your price is set only when we confirm it for your specific home and job, after we have seen the home or photos of it. Steep roofs, heavy debris, hard access or damage we find on the day can change the work needed; if so, we will tell you before doing extra work.",
+          "A price you book online is set for the job you describe: your home's size and stories, or the number, size or hours you pick, plus the extras, plan and trip fee shown. If the job matches what you entered, that is the price. If it does not, for example the home is larger or taller, or there are more panels or vents, we tell you the new price before we start, and you can say no and cancel at no charge.",
+        ),
+        p(
+          "Other prices and price ranges on this site are guides to help you plan, not offers. For those, your price is set when we confirm it for your home and job, after seeing the home or photos of it. Damage we find on the day can change the work needed; if so, we will tell you before doing extra work.",
         ),
       ],
     },
+    {
+      id: "plans",
+      heading: "How do repeat plans work?",
+      blocks: [
+        ul(
+          "A plan books your first visit, then repeats on the same weekday and arrival window, as often as you picked.",
+          "Each visit costs the plan price shown when you booked. Nothing is charged when you book.",
+          `You can stop a plan at any time with the link on your confirmation or by ${business.phone.texts ? "calling or texting" : "calling"} us. There is no fee to stop.`,
+          `Plans that come more often than twice a year are only for homes within about ${zoneMiles[0]} miles of ${business.baseCity}.`,
+          "If a visit falls on a day we cannot work, because of weather or safety, we contact you to move it.",
+          "If we need to change a plan's price, we tell you before the next visit, and you can stop the plan.",
+        ),
+      ],
+    },
+    ...(neighborDiscount > 0
+      ? [
+          {
+            id: "neighbor-deal",
+            heading: "How does the neighbor deal work?",
+            blocks: [
+              ul(
+                "After you book a job online, you get a link to share with neighbors.",
+                `When a neighbor in the same ZIP code books a job for the same day with your link, ${formatMoney(neighborDiscount)} comes off each of the two bookings.`,
+                "Each booking gets the discount once. It is not paid out as cash.",
+                "If one of the two bookings is cancelled, the other keeps its discount.",
+              ),
+            ],
+          },
+        ]
+      : []),
     {
       heading: "Does a quote request or quote visit commit me to anything?",
       blocks: [
@@ -202,15 +237,16 @@ export const termsOfUse: LegalDoc = {
     },
     {
       id: "booking",
-      heading: "What if I book a quote visit online?",
+      heading: "What if I book online?",
       blocks: [
         ul(
-          `On a quote visit, we come to your home, look at the job and give you a price.${business.freeQuotes ? " The visit is free." : ""} You decide afterwards whether to book the work.`,
+          "When you book a job, we do the job you booked at the price shown, as long as the job matches what you entered.",
+          `On a quote visit, we come to your home, look at the job and give you a price.${business.freeQuotes ? " The visit is free." : ""} You decide afterwards whether to book the work. Quote visits are for homes within about ${zoneMiles[0]} miles of ${business.baseCity}.`,
           "Nothing is charged when you book.",
           `You pick a ${windowHours}-hour arrival window, and we arrive within it. If something will make us late, we will contact you.`,
           `You can cancel at any time before your arrival window starts, with the link on your confirmation or by ${business.phone.texts ? "calling or texting" : "calling"} us. There is no fee to cancel.`,
           "We may need to move a visit because of rain, wind or other safety reasons, or decline it if the home is outside our service area or the job is not one we do. If so, we will contact you to find another time.",
-          "Please make sure we can see the gutters or the job on the day, for example by leaving a gate unlocked or adding a gate code to your notes.",
+          "Please make sure we can reach the gutters or the job on the day, for example by leaving a gate unlocked or adding a gate code to your notes. Jobs inside the home, such as dryer vents, need someone there to let us in.",
         ),
       ],
     },
@@ -318,7 +354,7 @@ export const cookiePolicy: LegalDoc = {
           [
             [
               "gg-consent-v1",
-              "Remembers whether you allowed analytics, so we do not ask on every page",
+              "Remembers whether you turned analytics off or back on",
               "Until you clear it or change your choice",
             ],
             [
@@ -337,7 +373,7 @@ export const cookiePolicy: LegalDoc = {
           "Vercel Web Analytics, which counts page views and the pages people come from, and Vercel Speed Insights, which measures how fast pages load. Both are made by Vercel, the company that hosts this site. They do not set cookies and are not used to identify you or follow you to other sites. We cut off anything after the question mark in a page address before it is sent to them.",
         ),
         p(
-          'They load only after you choose "Allow analytics". If your browser sends a Global Privacy Control or Do Not Track signal, we treat that as a no until you say otherwise.',
+          'They count your visit unless you choose "Don\'t count my visit" in the cookie settings. If your browser sends a Global Privacy Control or Do Not Track signal, we treat that as a no until you say otherwise.',
         ),
       ],
     },
@@ -345,7 +381,7 @@ export const cookiePolicy: LegalDoc = {
       heading: "How do I change my choice?",
       blocks: [
         p(
-          'Use the "Cookie settings" button below or at the bottom of any page. You can also clear this site\'s data in your browser settings; the site will then ask again.',
+          'Use the "Cookie settings" button below or at the bottom of any page. If you clear this site\'s data in your browser, your choice is cleared too, and visits are counted again unless your browser sends a Global Privacy Control or Do Not Track signal.',
         ),
       ],
     },

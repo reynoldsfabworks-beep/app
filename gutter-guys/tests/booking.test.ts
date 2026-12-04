@@ -663,7 +663,10 @@ describe("quote visits against an in-memory database", () => {
     for (const secret of ["Pat", "555", "Main St", "94560", "Gate"])
       expect(shown).not.toContain(secret);
 
-    expect(await cancelByToken(deps, r.token)).toEqual({ ok: true });
+    expect(await cancelByToken(deps, r.token)).toEqual({
+      ok: true,
+      planStopped: false,
+    });
     const note = sent.at(-1)!;
     expect(note.to).toBe("owner");
     expect(note.ics?.content).toContain("METHOD:CANCEL");
@@ -704,7 +707,7 @@ describe("quote visits against an in-memory database", () => {
     const { deps, sent } = setup();
     const r = await bookVisit(deps, data(first.id));
     if (!r.ok) throw new Error("not booked");
-    const days = await ownerCalendar(deps);
+    const { days } = await ownerCalendar(deps);
     expect(days).toHaveLength(1);
     const v = days[0].items[0];
     expect(v).toMatchObject({
@@ -721,7 +724,7 @@ describe("quote visits against an in-memory database", () => {
     expect(await ownerCancel(deps, v.id)).toEqual({ ok: true, emailed: true });
     expect(sent.at(-1)!.to).toBe("pat@example.com");
     expect(sent.at(-1)!.text).toContain("/quote");
-    expect(await ownerCalendar(deps)).toEqual([]);
+    expect((await ownerCalendar(deps)).days).toEqual([]);
   });
 
   it("blocks time off, reports visits it overlaps, and frees it again", async () => {
@@ -757,7 +760,7 @@ describe("quote visits against an in-memory database", () => {
     expect(nextOpen).not.toContain("09:00");
     expect(nextOpen).toContain("10:00");
 
-    const calendar = await ownerCalendar(deps);
+    const calendar = (await ownerCalendar(deps)).days;
     const block = calendar[0].items.find((i) => i.kind === "block")!;
     expect(block).toMatchObject({ when: "All day", note: "Day off" });
     expect(calendar[1].items[0]).toMatchObject({

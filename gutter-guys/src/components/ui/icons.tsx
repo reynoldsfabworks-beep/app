@@ -95,6 +95,12 @@ export const CameraIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const MessageIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  </Icon>
+);
+
 export const MenuIcon = ({ open, ...p }: IconProps & { open?: boolean }) => (
   <Icon {...p}>{open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 6h16M4 12h16M4 18h16" />}</Icon>
 );

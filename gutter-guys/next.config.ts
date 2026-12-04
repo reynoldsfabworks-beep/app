@@ -47,9 +47,8 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    // Online booking moved from /book to the quote page.
+    // Booking links share /quote/manage for jobs and quote visits.
     const moved = [
-      { source: "/book", destination: "/quote", permanent: true },
       { source: "/book/manage", destination: "/quote/manage", permanent: true },
     ];
     if (!canonicalHost) return moved;

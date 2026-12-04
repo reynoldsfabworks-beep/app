@@ -1,29 +1,35 @@
 import Link from "next/link";
 import { business } from "@config/business";
 import { CallLink } from "@/components/ui/CallLink";
-import { quoteVisitsOnline } from "@/lib/bookingStatus";
+import { ctaFor, jobsOnline } from "@/lib/cta";
 import { formatMoney, pricesVisible, startingPrice } from "@/lib/format";
 
 /** Shared, config-driven part of the "How much does it cost in X?" answer. */
 export function LocalCost({ note, location }: { note: string; location: string }) {
-  const quoteAction = quoteVisitsOnline()
-    ? `Book a ${business.freeQuotes ? "free " : ""}quote visit`
-    : "Request a quote";
+  const online = jobsOnline();
+  const href = ctaFor("gutter-cleaning").href;
   return (
     <>
       <p>{note}</p>
       {pricesVisible() ? (
         <p>
           Gutter cleaning with {business.name} starts at {formatMoney(startingPrice())}.{" "}
-          <Link href="/quote?service=gutter-cleaning">{quoteAction}</Link> for an exact price.
+          {online ? (
+            <>
+              <Link href={href}>See your exact price</Link> and book online.
+            </>
+          ) : (
+            <>
+              <Link href={href}>Request a quote</Link> for an exact price.
+            </>
+          )}
         </p>
       ) : (
         <p>
           For an exact price, call{" "}
           <CallLink location={location}>{business.phone.display}</CallLink> or{" "}
-          <Link href="/quote?service=gutter-cleaning">{quoteAction.toLowerCase()}</Link>
-          {quoteVisitsOnline() ? "" : " with a few photos"}. See{" "}
-          <Link href="/pricing">what affects the price</Link>.
+          <Link href="/quote?service=gutter-cleaning">request a quote</Link> with a few
+          photos. See <Link href="/pricing">what affects the price</Link>.
         </p>
       )}
     </>

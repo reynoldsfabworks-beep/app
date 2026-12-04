@@ -236,11 +236,10 @@ export const business: Business = {
       "Saturday",
       "Sunday",
     ],
-    // Jacob (Dec 4, 2026): arrival windows can start any hour from 5 am to
-    // 10 pm; the last window is 10 pm to midnight.
+    // Daylight only, so the roof and gutters can be seen (Jacob approved the
+    // audit, Dec 4, 2026; before that windows ran 5 am to midnight). Jobs
+    // booked online must also finish by `jobsDoneBy` in config/offers.ts.
     startTimes: [
-      "05:00",
-      "06:00",
       "07:00",
       "08:00",
       "09:00",
@@ -250,13 +249,6 @@ export const business: Business = {
       "13:00",
       "14:00",
       "15:00",
-      "16:00",
-      "17:00",
-      "18:00",
-      "19:00",
-      "20:00",
-      "21:00",
-      "22:00",
     ],
     arrivalWindowMinutes: 120,
     visitMinutes: 30,
@@ -407,16 +399,10 @@ export const business: Business = {
         3: 1.2,
       },
       minimumJob: 400,
-      note: "Includes cleaning the gutters first. Prices are for standard screen or mesh guards. We choose the type with you at the quote visit.",
+      note: "Includes cleaning the gutters first. Prices are for standard screen or mesh guards. We choose the type with you before any work starts.",
     },
     // Priced after seeing the job, in photos or in person.
-    quotedOnSite: [
-      "gutter-repair",
-      "dryer-vent-cleaning",
-      "soft-washing",
-      "solar-panel-cleaning",
-      "driveway-and-concrete-cleaning",
-      "yard-care-and-landscaping",
-    ],
+    // Services with a set price are in config/offers.ts instead.
+    quotedOnSite: ["gutter-repair"],
   },
 };

@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { enabledServices, handyman, type ServiceConfig } from "@config/services";
+import { guardStartingPrice, pricesVisible } from "@/lib/format";
+import { dollars, serviceFromPrice } from "@/lib/jobPrice";
 import { ArrowIcon, ServiceIcon } from "@/components/ui/icons";
+
+/** Starting price for a card, or null when the service has none on the site. */
+function fromFor(slug: string): number | null {
+  if (!pricesVisible()) return null;
+  if (slug === "gutter-guard-installation") return guardStartingPrice();
+  return serviceFromPrice(slug);
+}
 
 /**
  * One card per enabled service, plus a handyman card when asked for. `only`
@@ -43,6 +52,11 @@ export function ServicesGrid({
             </span>
             <span className="mt-5 font-display text-xl">{s.name}</span>
             <span className="mt-2 text-steel">{s.summary}</span>
+            {fromFor(s.slug) !== null ? (
+              <span className="mt-3 font-semibold">
+                From {dollars(fromFor(s.slug) as number)}
+              </span>
+            ) : null}
             <span className="mt-auto flex items-center gap-1 pt-5 font-semibold group-hover:underline">
               Learn more <span className="sr-only">about {s.noun}</span>
               <ArrowIcon className="size-4" />

@@ -21,6 +21,7 @@ import { serviceKeywords } from "@/content/keywords";
 import { serviceContent } from "@/content/services";
 import { faqSchema, serviceSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
+import { ServicePrice } from "@/components/content/ServicePrice";
 import { showPlaceholders } from "@/lib/site";
 
 /** Keeps the build valid if every service is switched off. */
@@ -81,7 +82,7 @@ export default async function ServicePage({
         ]}
       >
         <CallButton location={`service-${service.slug}`} />
-        <QuoteButton tone="dark" href={`/quote?service=${service.slug}`} />
+        <QuoteButton tone="dark" service={service.slug} />
       </PageIntro>
 
       <Section id="includes" heading={`What does ${service.noun} include?`}>
@@ -96,23 +97,26 @@ export default async function ServicePage({
               </li>
             ))}
           </ul>
-          <div className="rounded-card bg-off-white p-6">
-            <h3 className="text-xl">When do you need {service.noun}?</h3>
-            <ul className="mt-4 grid list-disc gap-2 pl-5 text-lg marker:text-navy">
-              {content.signs.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-            {content.excludes ? (
-              <>
-                <h3 className="mt-6 text-xl">What is not included?</h3>
-                <ul className="mt-3 grid list-disc gap-2 pl-5 text-lg">
-                  {content.excludes.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
+          <div className="grid content-start gap-6">
+            <ServicePrice slug={service.slug} />
+            <div className="rounded-card bg-off-white p-6">
+              <h3 className="text-xl">When do you need {service.noun}?</h3>
+              <ul className="mt-4 grid list-disc gap-2 pl-5 text-lg marker:text-navy">
+                {content.signs.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+              {content.excludes ? (
+                <>
+                  <h3 className="mt-6 text-xl">What is not included?</h3>
+                  <ul className="mt-3 grid list-disc gap-2 pl-5 text-lg">
+                    {content.excludes.map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </div>
           </div>
         </div>
       </Section>

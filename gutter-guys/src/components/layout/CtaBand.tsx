@@ -1,9 +1,7 @@
-import { business } from "@config/business";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { CallButton, QuoteButton, TextButton } from "@/components/ui/buttons";
 import { homeCopy } from "@/content/pages";
-import { quoteVisitsOnline } from "@/lib/bookingStatus";
 
-/** Closing call to action on every page: call, or book a quote visit. */
+/** Closing call to action on every page: call, book online, or text photos. */
 export function CtaBand({
   location,
   heading = homeCopy.ctaHeading,
@@ -13,7 +11,7 @@ export function CtaBand({
   location: string;
   heading?: string;
   body?: string;
-  /** Service slug to preselect on the quote form. */
+  /** Service slug to preselect when booking. */
   service?: string;
 }) {
   const id = `cta-${location}`;
@@ -27,14 +25,8 @@ export function CtaBand({
         <p className="mt-4 max-w-xl text-lg text-steel-light">{body}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <CallButton location={location} />
-          <QuoteButton
-            tone="dark"
-            href={`/quote?service=${encodeURIComponent(service)}`}
-          >
-            {quoteVisitsOnline()
-              ? `Book a ${business.freeQuotes ? "free " : ""}quote visit`
-              : "Get a quote"}
-          </QuoteButton>
+          <QuoteButton tone="dark" service={service} />
+          <TextButton tone="dark" location={`${location}-text`} />
         </div>
       </div>
     </section>

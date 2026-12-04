@@ -187,8 +187,8 @@ describe("services", () => {
 });
 
 describe("guides", () => {
-  it("has the six requested guides with valid dates and links", () => {
-    expect(guides).toHaveLength(6);
+  it("has the nine requested guides with valid dates and links", () => {
+    expect(guides).toHaveLength(9);
     const slugs = guides.map((g) => g.slug);
     for (const g of guides) {
       expect(g.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/);

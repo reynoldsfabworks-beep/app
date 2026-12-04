@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { quoteLabel } from "@/lib/format";
+import { ctaFor } from "@/lib/cta";
 import { cacheLife } from "next/cache";
 import { business } from "@config/business";
 import { counties } from "@config/areas";
@@ -167,7 +167,10 @@ export async function SiteFooter() {
               { href: "/guides", label: "Guides" },
               { href: "/faq", label: "FAQ" },
               { href: "/contact", label: "Contact" },
-              { href: "/quote", label: quoteLabel },
+              { href: ctaFor().href, label: ctaFor().label },
+              ...(ctaFor().href === "/book"
+                ? [{ href: "/quote", label: "Send photos for a price" }]
+                : []),
             ].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={linkClass}>

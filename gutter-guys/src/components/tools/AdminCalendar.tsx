@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { business } from "@config/business";
 import { addDays, formatDay, localParts } from "@/lib/booking";
-import type { OwnerBlock, OwnerDay, OwnerVisit } from "@/lib/visits";
+import { dollars } from "@/lib/jobPrice";
+import type {
+  OwnerBlock,
+  OwnerCalendar,
+  OwnerDay,
+  OwnerPlan,
+  OwnerRepeat,
+  OwnerVisit,
+} from "@/lib/visits";
 import { AdminReviews } from "./AdminReviews";
 import {
   cardClass,
@@ -38,7 +46,7 @@ const tz = () => business.booking?.timeZone ?? "America/Los_Angeles";
 const todayLocal = () => localParts(Date.now(), tz()).date;
 
 /** Made-up visits for the preview, a few days from now. */
-function sampleDays(): OwnerDay[] {
+function sample(): OwnerCalendar {
   const today = todayLocal();
   const d = (n: number) => addDays(today, n);
   const visit = (
@@ -68,15 +76,43 @@ function sampleDays(): OwnerDay[] {
     when,
     note,
   });
-  return [
+  const sampleJob = (n: number, when: string): OwnerVisit =>
+    visit(n, when, {
+      services: ["Gutter cleaning"],
+      notes: "Side gate code 1234. Dog in the back yard.",
+      job: {
+        name: "Gutter cleaning",
+        size: "2,000 sq ft, 2 stories",
+        lines: [
+          "Gutter cleaning",
+          "Downspout flushing (4 downspouts)",
+          "Roof-edge debris removal",
+          "Rainy-season package, 10% off",
+        ],
+        total: 342,
+        tripFee: 0,
+        length: "2 hours 45 minutes",
+        plan: "Twice a year, spring and fall",
+      },
+    });
+  const repeat: OwnerRepeat = {
+    kind: "repeat",
+    id: "sample-plan",
+    date: d(3),
+    start: 0,
+    when: "8 to 10 am",
+    name: "Plan Customer",
+    phone: "(510) 555-0101",
+    address: "9 Example Ct, Union City, CA 94587",
+    plan: "Trash can cleaning, every 4 weeks",
+    total: 35,
+  };
+  const days: OwnerDay[] = [
     {
       date: d(1),
       day: formatDay(d(1)),
       items: [
-        visit(1, "9 to 11 am", {
-          services: ["Gutter Cleaning", "Downspout Flushing"],
-          notes: "Side gate code 1234. Dog in the back yard.",
-        }),
+        sampleJob(1, "9 to 11 am"),
         visit(1, "1 to 3 pm", {
           name: "Another Sample",
           address: "45 Example Ave, Newark, CA 94560",
@@ -90,6 +126,7 @@ function sampleDays(): OwnerDay[] {
       day: formatDay(d(2)),
       items: [block(2, "All day", "Day off")],
     },
+    { date: d(3), day: formatDay(d(3)), items: [repeat] },
     {
       date: d(4),
       day: formatDay(d(4)),
@@ -99,7 +136,29 @@ function sampleDays(): OwnerDay[] {
       ],
     },
   ];
+  const recent = [
+    { ...sampleJob(-2, "10 am to 12 pm"), name: "Past Customer", date: d(-2) },
+  ];
+  const plans: OwnerPlan[] = [
+    {
+      id: "sample-plan",
+      name: "Trash can cleaning",
+      label: "Every 4 weeks",
+      customer: "Plan Customer",
+      phone: "(510) 555-0101",
+      address: "9 Example Ct, Union City, CA 94587",
+      perVisit: 35,
+      since: formatDay(d(-25)),
+    },
+  ];
+  return { days, recent, plans };
 }
+
+/** "tel" form of a phone number: +15105550100 */
+const telOf = (phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length === 10 ? `+1${digits}` : `+${digits}`;
+};
 
 /**
  * The owner's calendar: sign in with the owner password, then see every
@@ -111,6 +170,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
   const id = (name: string) => `${uid}-${name}`;
   const [phase, setPhase] = useState<Phase>("checking");
   const [days, setDays] = useState<OwnerDay[]>([]);
+  const [recent, setRecent] = useState<OwnerVisit[]>([]);
+  const [plans, setPlans] = useState<OwnerPlan[]>([]);
   const [message, setMessage] = useState("");
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -120,11 +181,14 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
 
   const load = useCallback(async () => {
     if (demo) {
-      setDays(sampleDays());
+      const s = sample();
+      setDays(s.days);
+      setRecent(s.recent);
+      setPlans(s.plans);
       setPhase("ready");
       return;
     }
-    const r = await ownerApi<{ days?: OwnerDay[] }>("list");
+    const r = await ownerApi<Partial<OwnerCalendar>>("list");
     if (r.status === 401) return setPhase("signed-out");
     if (r.status === 503) return setPhase("not-set-up");
     if (!r.body.ok || !r.body.days) {
@@ -135,6 +199,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
       return;
     }
     setDays(r.body.days);
+    setRecent(r.body.recent ?? []);
+    setPlans(r.body.plans ?? []);
     setPhase("ready");
   }, [demo]);
 
@@ -200,6 +266,22 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
               : `Please call or text them at ${v.phone} to let them know.`
           } The time is open again.`
         : "That visit could not be cancelled. Try Refresh.",
+    );
+    await load();
+  }
+
+  async function stopPlan(p: OwnerPlan) {
+    if (demo) {
+      setPlans((all) => all.filter((x) => x.id !== p.id));
+      setMessage("Preview only: nothing was changed.");
+      return;
+    }
+    const r = await ownerApi("stopPlan", { id: p.id });
+    if (r.status === 401) return setPhase("signed-out");
+    setMessage(
+      r.body.ok
+        ? `Stopped the plan for ${p.customer}. Please call or text them at ${p.phone} to let them know.`
+        : "That plan could not be stopped. Try Refresh.",
     );
     await load();
   }
@@ -271,7 +353,7 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
     );
 
   const visitCount = days.reduce(
-    (n, d) => n + d.items.filter((i) => i.kind === "visit").length,
+    (n, d) => n + d.items.filter((i) => i.kind !== "block").length,
     0,
   );
 
@@ -328,8 +410,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
               {visitCount === 0
-                ? "No quote visits booked yet"
-                : `${visitCount} quote ${visitCount === 1 ? "visit" : "visits"} coming up`}
+                ? "Nothing booked yet"
+                : `${visitCount} ${visitCount === 1 ? "booking" : "bookings"} coming up`}
             </h2>
             <button
               type="button"
@@ -373,6 +455,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
                           v={item}
                           onCancel={cancelVisit}
                         />
+                      ) : item.kind === "repeat" ? (
+                        <RepeatItem key={`${item.id}-${item.date}`} r={item} />
                       ) : (
                         <BlockItem key={item.id} b={item} onRemove={unblock} />
                       ),
@@ -382,6 +466,9 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
               ))
             )}
           </section>
+
+          <PlansList plans={plans} onStop={stopPlan} headingId={id("plans")} />
+          <RecentList recent={recent} headingId={id("recent")} />
         </>
       )}
     </div>
@@ -403,16 +490,39 @@ function VisitItem({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const digits = v.phone.replace(/\D/g, "");
-  const tel = digits.length === 10 ? `+1${digits}` : `+${digits}`;
+  const tel = telOf(v.phone);
   return (
     <li className="rounded-lg border-2 border-navy p-4">
       <p className="font-display text-lg">
         {v.when}{" "}
-        <span className="font-sans text-base font-semibold">· Quote visit</span>
+        <span className="font-sans text-base font-semibold">
+          · {v.job ? `Job, ${dollars(v.job.total)}` : "Quote visit"}
+        </span>
       </p>
       <p className="mt-1 text-lg font-semibold">{v.name}</p>
-      <p className="mt-1">{v.services.join(", ")}</p>
+      {v.job ? (
+        <>
+          <p className="mt-1">
+            {v.job.name}: {v.job.size}. About {v.job.length}.
+          </p>
+          {v.job.lines.length > 1 ? (
+            <p className="mt-1 text-muted">{v.job.lines.slice(1).join("; ")}</p>
+          ) : null}
+          <p className="mt-1 text-muted">
+            {[
+              v.job.tripFee ? `Trip fee ${dollars(v.job.tripFee)}` : "",
+              v.job.neighborOff
+                ? `Neighbor deal ${dollars(-v.job.neighborOff)}`
+                : "",
+              v.job.plan ? `Plan: ${v.job.plan}` : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </>
+      ) : (
+        <p className="mt-1">{v.services.join(", ")}</p>
+      )}
       <p className="mt-1">{v.address}</p>
       {v.notes ? <p className="mt-1 text-muted">Notes: {v.notes}</p> : null}
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
@@ -439,7 +549,7 @@ function VisitItem({
       {confirming ? (
         <div className="mt-4 rounded-lg border-2 border-red-700 bg-red-50 p-3">
           <p className="font-semibold text-red-900">
-            Cancel the visit with {v.name}?
+            Cancel the {v.job ? "job" : "visit"} with {v.name}?
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button
@@ -470,10 +580,164 @@ function VisitItem({
           onClick={() => setConfirming(true)}
           className={`${outlineButton} mt-4`}
         >
-          Cancel visit
+          Cancel {v.job ? "job" : "visit"}
         </button>
       )}
     </li>
+  );
+}
+
+function RepeatItem({ r }: { r: OwnerRepeat }) {
+  const tel = telOf(r.phone);
+  return (
+    <li className="rounded-lg border-2 border-line p-4">
+      <p className="font-display text-lg">
+        {r.when}{" "}
+        <span className="font-sans text-base font-semibold">
+          · Plan visit, {dollars(r.total)}
+        </span>
+      </p>
+      <p className="mt-1 text-lg font-semibold">{r.name}</p>
+      <p className="mt-1">{r.plan}</p>
+      <p className="mt-1">{r.address}</p>
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+        <a href={`tel:${tel}`} className="font-semibold underline">
+          Call {r.phone}
+        </a>
+        <a href={`sms:${tel}`} className="font-semibold underline">
+          Text
+        </a>
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.address)}`}
+          className="font-semibold underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Map<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </p>
+    </li>
+  );
+}
+
+function PlansList({
+  plans,
+  onStop,
+  headingId,
+}: {
+  plans: OwnerPlan[];
+  onStop: (p: OwnerPlan) => Promise<void>;
+  headingId: string;
+}) {
+  const [confirming, setConfirming] = useState("");
+  if (plans.length === 0) return null;
+  return (
+    <section aria-labelledby={headingId} className={cardClass}>
+      <h2 id={headingId} className="text-2xl">
+        Repeat plans ({plans.length})
+      </h2>
+      <p className="mt-2 text-muted">
+        Each plan comes back on the same weekday and arrival window. Repeat
+        visits show on your calendar for the next two months.
+      </p>
+      <ul className="mt-4 grid gap-4">
+        {plans.map((p) => (
+          <li key={p.id} className="rounded-lg border-2 border-line p-4">
+            <p className="font-semibold">
+              {p.name}, {p.label.toLowerCase()}: {dollars(p.perVisit)} a visit
+            </p>
+            <p className="mt-1">
+              {p.customer} · {p.phone}
+            </p>
+            <p className="mt-1">{p.address}</p>
+            <p className="mt-1 text-muted">Since {p.since}</p>
+            {confirming === p.id ? (
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await onStop(p);
+                    setConfirming("");
+                  }}
+                  className="inline-flex min-h-12 items-center rounded-lg bg-red-800 px-5 font-semibold text-white hover:bg-red-900"
+                >
+                  Yes, stop this plan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirming("")}
+                  className={outlineButton}
+                >
+                  No, keep it
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirming(p.id)}
+                className={`${outlineButton} mt-3`}
+              >
+                Stop plan
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Text a customer the Google review link in one tap. */
+function reviewText(name: string): string {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return `Hi ${first}, thank you for choosing ${business.name}! If you have a minute, a Google review would help a lot: ${business.googleReviewUrl}`;
+}
+
+function RecentList({
+  recent,
+  headingId,
+}: {
+  recent: OwnerVisit[];
+  headingId: string;
+}) {
+  if (recent.length === 0) return null;
+  const canAsk = Boolean(business.googleReviewUrl);
+  return (
+    <section aria-labelledby={headingId} className={cardClass}>
+      <h2 id={headingId} className="text-2xl">
+        Recent jobs: ask for a review
+      </h2>
+      <p className="mt-2 text-muted">
+        {canAsk
+          ? "Tap Ask for a review to open a text with your Google review link, ready to send."
+          : "Add your Google review link (googleReviewUrl in config/business.ts) to text review requests in one tap."}
+      </p>
+      <ul className="mt-4 grid gap-3">
+        {recent.map((v) => (
+          <li
+            key={v.id}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-line p-4"
+          >
+            <span>
+              <span className="font-semibold">{v.name}</span> ·{" "}
+              {formatDay(v.date)} · {v.job ? v.job.name : "Quote visit"}
+            </span>
+            {canAsk ? (
+              <a
+                href={`sms:${telOf(v.phone)}?&body=${encodeURIComponent(reviewText(v.name))}`}
+                className={navyButton}
+              >
+                Ask for a review
+              </a>
+            ) : (
+              <a href={`sms:${telOf(v.phone)}`} className={outlineButton}>
+                Text
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

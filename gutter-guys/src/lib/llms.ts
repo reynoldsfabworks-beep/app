@@ -6,6 +6,9 @@ import { brandLine, pages } from "@/content/pages";
 import { serviceContent } from "@/content/services";
 import { allCities, cityPath, countyPath } from "./areas";
 import { formatHours } from "./hours";
+import { neighborDiscount, offers, tripFees } from "@config/offers";
+import { dollars, fromPrice, priceLines } from "./jobPrice";
+import { zoneMiles } from "./zipZones";
 import { quoteVisitsOnline } from "./bookingStatus";
 import {
   formatList,
@@ -49,7 +52,7 @@ export function buildLlmsTxt(): string {
     ? [
         "## Prices",
         "",
-        `- Gutter cleaning: ${rateLine(p.perSqFt)}. Minimum job ${formatMoney(p.minimumJob)}. Heavy debris or hard-to-reach gutters can add to that.`,
+        `- Gutter cleaning: ${rateLine(p.perSqFt)}. Minimum job ${formatMoney(p.minimumJob)}.${quoteVisitsOnline() ? " Book online for your exact price." : " Heavy debris or hard-to-reach gutters can add to that."}`,
         ...Object.values(p.addOns).map(
           (a) => `- ${a.label}: ${formatMoney(a.price)} per ${a.unit}`,
         ),
@@ -58,10 +61,26 @@ export function buildLlmsTxt(): string {
               `- Gutter guards: from ${formatMoney(guardsFrom)}, ${rateLine(p.guards.perSqFt)}. Minimum job ${formatMoney(p.guards.minimumJob)}. ${p.guards.note}`,
             ]
           : []),
+        ...offers
+          .filter((o) => o.id !== "gutter-cleaning")
+          .filter(
+            (o) =>
+              !o.service || enabledServices.some((s) => s.slug === o.service),
+          )
+          .map((o) => {
+            const l = priceLines(o);
+            return `- ${o.name}: from ${dollars(fromPrice(o))}. ${[...l.basis, ...l.extras, ...l.plans].join("; ")}.`;
+          }),
         ...p.quotedOnSite
           .map((slug) => enabledServices.find((s) => s.slug === slug))
           .filter((s) => s !== undefined)
           .map((s) => `- ${s.name}: priced on site, before any work starts`),
+        `- Trip fee: none within ${zoneMiles[0]} miles of ${business.baseCity}; ${([2, 3, 4] as const).map((z) => `${dollars(tripFees[z])} up to ${zoneMiles[z - 1]} miles`).join(", ")}, once per visit`,
+        ...(neighborDiscount > 0
+          ? [
+              `- Neighbor deal: ${dollars(neighborDiscount)} off each home when neighbors in the same ZIP code book the same day`,
+            ]
+          : []),
         `- Full price list: ${absoluteUrl("/pricing")}`,
         "",
       ]
@@ -73,7 +92,8 @@ export function buildLlmsTxt(): string {
     `- ${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display}`,
     ...(quoteVisitsOnline()
       ? [
-          `- Book a ${business.freeQuotes ? "free " : ""}quote visit online: ${absoluteUrl("/quote")}`,
+          `- See your price and book online: ${absoluteUrl("/book")}`,
+          `- Send photos for a price: ${absoluteUrl("/quote")}`,
         ]
       : [`- Request a quote online: ${absoluteUrl("/quote")}`]),
     ...(business.email ? [`- Email ${business.email}`] : []),

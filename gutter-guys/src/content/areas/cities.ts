@@ -533,4 +533,289 @@ export const cityContent: Record<string, CityContent> = {
     timing:
       "Book in December, once the shade trees are bare. If a big ash or sycamore shades your roof, plan on a second visit in late winter.",
   },
+
+  "union-city": {
+    answer: `${name} cleans gutters in Union City, from Alvarado and Decoto to the hillside streets near Dry Creek. Union City sits between Hayward and Fremont, a short drive from our base in Newark, and its street trees drop most of their leaves in late fall, so November or December is the time to book.`,
+    description:
+      "Gutter cleaning in Union City, from Alvarado to Decoto. Street trees, hillside homes and when to book.",
+    local: [
+      "Union City was formed in 1959 when the towns of Alvarado and Decoto joined. Most of its homes are one- and two-story houses built from the 1960s through the 1980s, with newer townhomes near the BART station.",
+      "The east side of the city climbs toward the hills by Dry Creek Pioneer Regional Park, where homes sit closer to oaks and get more runoff in a storm. The flatter west side is lined with street trees that shed onto roofs every fall.",
+    ],
+    issues: [
+      "Leaves from street trees packing the gutters of single-story ranch homes",
+      "Runoff from the hills overwhelming downspouts on the east side",
+      "Debris on the flat roof sections of townhomes near the station",
+    ],
+    costNote:
+      "Most Union City homes are one or two stories with simple roofs, so the size of the home sets most of the price.",
+    timing:
+      "Late November or early December suits most Union City homes. Homes near the hills under oaks often need another look in spring.",
+  },
+
+  "san-leandro": {
+    answer: `${name} cleans gutters in San Leandro, from Estudillo Estates and Broadmoor to Washington Manor and the Bay-O-Vista hills. Many San Leandro homes date from the 1920s to the 1950s and sit under mature trees, so a cleaning in late fall, before the big December storms, protects older roofs and gutters.`,
+    description:
+      "Gutter cleaning in San Leandro, from Broadmoor to Bay-O-Vista. Older homes, mature trees and storm timing.",
+    local: [
+      "San Leandro grew from cherry orchards into a city of small, well-kept homes. Neighborhoods such as Estudillo Estates and Broadmoor have homes from the 1920s through the 1940s, while Washington Manor and the streets near the marina filled in after World War II.",
+      "Above Interstate 580, the Bay-O-Vista neighborhood climbs into the hills, with split-level homes, steep driveways and oaks close to the roof. Those homes get more leaves and more wind than the flat neighborhoods near the bay.",
+    ],
+    issues: [
+      "Old gutters on prewar homes that sag or leak at the joints",
+      "Oak leaves and acorns filling gutters on hillside homes",
+      "Split-level roofs where the upper gutter spills onto the lower roof",
+    ],
+    costNote:
+      "In San Leandro, the age and height of the home matter most. A flat-lot bungalow is quicker to clean than a split-level home in the hills.",
+    timing:
+      "Book in November, once the street trees have dropped their leaves. Homes in the hills under oaks may need a second visit after the winter storms.",
+  },
+
+  "castro-valley": {
+    answer: `${name} cleans gutters in Castro Valley, from the neighborhoods near Lake Chabot to the Palomares Hills and Five Canyons. Castro Valley's canyons are full of oaks and bay laurels that drop leaves through late fall, so the best time to book a gutter cleaning is just before the heavy winter rain.`,
+    description:
+      "Gutter cleaning in Castro Valley, from Lake Chabot to Five Canyons. Oak canyons, hillside homes and timing.",
+    local: [
+      "Castro Valley is an unincorporated community in Alameda County, set in a valley between the hills east of San Leandro and Hayward. Homes near the town center date from the 1940s to the 1960s, and the canyon neighborhoods were built later on the slopes around them.",
+      "Neighborhoods like Five Canyons and the Palomares Hills sit among oak woodland, and the streets near Lake Chabot are shaded by tall trees. Many homes there have one tall side facing downhill.",
+    ],
+    issues: [
+      "Oak and bay laurel leaves filling gutters on canyon homes",
+      "Tall downhill sides that are hard to reach safely",
+      "Mud and runoff from slopes washing into gutters and drains",
+    ],
+    costNote:
+      "In Castro Valley, slope and tree cover drive the price. A home on a flat street near the town center is quicker than one in a wooded canyon.",
+    timing:
+      "Book in late November or December, once the oaks have finished dropping. Homes under heavy tree cover often need a spring cleaning as well.",
+  },
+
+  pleasanton: {
+    answer: `${name} cleans gutters in Pleasanton, from downtown and Main Street to Ruby Hill, Castlewood and the homes below Pleasanton Ridge. The Tri-Valley has hot, dry summers and cooler winters than the bay, and its oaks and street trees drop leaves in late fall, so book before the first big storm.`,
+    description:
+      "Gutter cleaning in Pleasanton, from downtown to Ruby Hill. Tri-Valley weather, oaks and two-story homes.",
+    local: [
+      "Pleasanton's older homes are near downtown and Main Street, and most of the city was built from the 1970s through the 2000s. Two-story homes are common, along with larger estate homes in Ruby Hill and on the slopes toward Pleasanton Ridge.",
+      "The Amador Valley is drier and windier than the bay shore. Valley oaks, sycamores and street trees drop leaves in late fall, and dry summer wind leaves dust and seed pods in gutters before the rain arrives.",
+    ],
+    issues: [
+      "Leaves collecting where two-story roofs meet the lower roof",
+      "Dust and seed pods turning to sludge with the first rain",
+      "Oak leaves on homes near the ridge and the golf courses",
+    ],
+    costNote:
+      "Most Pleasanton homes are two stories, so height adds to the price more often than debris does. Large estate homes take longer simply because of their size.",
+    timing:
+      "Book in November, before the first big storm. Homes under large oaks or sycamores may need a second cleaning in early spring.",
+  },
+
+  dublin: {
+    answer: `${name} cleans gutters in Dublin, from the older neighborhoods west of Dougherty Road to Dublin Ranch and the newer homes on the east side. Dublin's newer two- and three-story homes have tall walls and roof valleys where leaves and dust collect, so a late fall cleaning keeps the winter rain flowing.`,
+    description:
+      "Gutter cleaning in Dublin, CA, from west Dublin to Dublin Ranch. Tall newer homes, wind and timing.",
+    local: [
+      "West Dublin has homes from the 1960s and 1970s on quiet streets with mature trees. East Dublin, including Dublin Ranch, grew quickly after 2000 with two- and three-story homes and townhomes built close together.",
+      "Wind through the Tri-Valley carries leaves, dust and seed pods onto roofs, even on newer streets where the trees are still young. Narrow side yards between newer homes can make ladder access tight.",
+    ],
+    issues: [
+      "Roof valleys on newer homes that funnel debris into one corner",
+      "Three-story walls that need careful ladder work",
+      "Tight side yards between closely built homes",
+    ],
+    costNote:
+      "In Dublin, height and access matter most. A single-story home in west Dublin is quicker than a three-story home with narrow side yards.",
+    timing:
+      "Late fall is best for most Dublin homes. If wind fills your gutters again by midwinter, a quick second visit before spring helps.",
+  },
+
+  livermore: {
+    answer: `${name} cleans gutters in Livermore, from downtown and the older neighborhoods near First Street to south Livermore near the vineyards. Livermore has hot summers, cool winters and strong wind from the Altamont Pass, which piles leaves and dust into gutters, so late fall is the time to book.`,
+    description:
+      "Gutter cleaning in Livermore, from downtown to wine country. Altamont wind, valley trees and storm timing.",
+    local: [
+      "Livermore has homes from the early 1900s near downtown, ranch homes from the 1950s and 1960s, and larger two-story homes built later on the south side near the wineries.",
+      "Wind from the Altamont Pass is part of life in Livermore. It blows leaves from street trees and vineyards onto roofs and leaves a fine layer of dust that turns to mud in the gutters once the rain starts.",
+    ],
+    issues: [
+      "Wind-blown leaves and dust settling in gutters all summer",
+      "Mud from that dust clogging downspouts in the first storm",
+      "Long gutter runs on ranch homes that sag over time",
+    ],
+    costNote:
+      "Most Livermore homes are one or two stories on wide lots, so jobs are usually simple. Home size and the amount of built-up dust set most of the price.",
+    timing:
+      "Book in November, after the hot, dry months and before the first big storm. One cleaning a year works for most Livermore homes.",
+  },
+
+  "san-ramon": {
+    answer: `${name} cleans gutters in San Ramon, from the older streets near Crow Canyon to Twin Creeks, Bollinger Canyon and the Dougherty Valley. Most San Ramon homes are two stories with roof valleys that catch leaves, and the oaks in the canyons drop through late fall, so book before the winter storms.`,
+    description:
+      "Gutter cleaning in San Ramon, from Twin Creeks to the Dougherty Valley. Canyon oaks and two-story homes.",
+    local: [
+      "San Ramon grew from a small farming town into a city of planned neighborhoods, most built from the 1970s through the 2000s. The Dougherty Valley on the east side is the newest, with homes and townhomes from the 2000s and later.",
+      "The west side of the city sits below Las Trampas Ridge, and neighborhoods along Bollinger Canyon and Crow Canyon are close to oak woodland. Those homes see more leaves than the newer streets in the valley.",
+    ],
+    issues: [
+      "Leaves in the roof valleys of two-story homes",
+      "Oak debris on homes along the canyons and the ridge",
+      "Seed pods and dust blowing in from the open hills by the Dougherty Valley",
+    ],
+    costNote:
+      "Most San Ramon homes are two stories, so height is the main factor. Homes along the canyons with heavy oak cover can take longer.",
+    timing:
+      "Aim for the weeks after Thanksgiving, once the canyon oaks are bare. Homes near the canyons and the ridge often need a second cleaning in spring.",
+  },
+
+  danville: {
+    answer: `${name} cleans gutters in Danville, from the downtown and Old Town streets to the neighborhoods below Mount Diablo and Las Trampas. Danville's large valley oaks drop leaves and acorns well into winter, so most Danville homes do best with a cleaning in December and a second check in spring.`,
+    description:
+      "Gutter cleaning in Danville, from Old Town to the foothills of Mount Diablo. Valley oaks, large lots and timing.",
+    local: [
+      "Danville is known for its oak-lined streets and large lots. Homes range from older ranch houses near downtown to large two-story homes on the slopes toward Mount Diablo and in the hills to the west.",
+      "Danville protects many of its large oaks, and they grow wide over many roofs. They drop leaves, acorns and twigs over several months, so gutters on Danville homes fill steadily rather than all at once.",
+    ],
+    issues: [
+      "Acorns and oak twigs wedged in downspouts",
+      "Leaves that keep falling after the first cleaning",
+      "Large homes with many roof lines and long gutter runs",
+    ],
+    costNote:
+      "In Danville, the size of the home and the oaks above it decide the price. A large home under several old oaks takes longer than a ranch house with open sky.",
+    timing:
+      "Book in December, once the oaks have dropped most of their leaves. Plan on a second visit in March or April for homes under heavy oak cover.",
+  },
+
+  milpitas: {
+    answer: `${name} cleans gutters in Milpitas, from the older neighborhoods near Calaveras Boulevard to the hillside homes on the east side and the newer townhomes near the transit center. Milpitas is close to our base in Newark, and its street trees shed in late fall, so book in November or December.`,
+    description:
+      "Gutter cleaning in Milpitas, from the east hills to the transit area. Street trees, townhomes and timing.",
+    local: [
+      "Most Milpitas homes are one- and two-story houses built from the 1960s through the 1990s. Since the BART station opened in 2020, many newer townhomes and condos have gone up near the Great Mall and the transit center.",
+      "The east side of the city rises toward the hills by Ed R. Levin County Park, where homes get more wind and runoff. The rest of Milpitas is flat, with street trees that drop leaves onto roofs every fall.",
+    ],
+    issues: [
+      "Street-tree leaves filling gutters on ranch homes",
+      "Hill runoff pushing debris into downspouts on the east side",
+      "Short gutter runs on townhomes that clog quickly",
+    ],
+    costNote:
+      "Most Milpitas jobs are straightforward. Home size and stories set the price, and hillside homes with steep driveways can take a little longer.",
+    timing:
+      "Late fall suits most Milpitas homes. Homes near the hills under oaks may want another cleaning in spring.",
+  },
+
+  "santa-clara": {
+    answer: `${name} cleans gutters in Santa Clara, from the Old Quad near Santa Clara University to the ranch-home neighborhoods across the city. Most Santa Clara homes are single-story houses from the 1950s and 1960s under mature street trees, so a late fall cleaning before the winter storms suits most of them.`,
+    description:
+      "Gutter cleaning in Santa Clara, from the Old Quad to the ranch-home neighborhoods. Trees, roofs and timing.",
+    local: [
+      "Santa Clara grew up around Mission Santa Clara, and the Old Quad neighborhood nearby has some of the oldest homes in the South Bay. Most of the city filled in after World War II with single-story ranch homes on flat lots.",
+      "Mature street trees shade many of those neighborhoods, and some homes have low-slope roof sections where leaves sit instead of washing into the gutters.",
+    ],
+    issues: [
+      "Leaves from mature street trees on single-story homes",
+      "Debris resting on low-slope roof sections",
+      "Older gutters on early homes in the Old Quad",
+    ],
+    costNote:
+      "Most Santa Clara homes are single-story on flat lots, which keeps cleaning simple. Home size and the number of downspouts set most of the price.",
+    timing:
+      "Book in November or December. One cleaning a year is enough for most Santa Clara homes unless a big tree hangs over the roof.",
+  },
+
+  "mountain-view": {
+    answer: `${name} cleans gutters in Mountain View, from Old Mountain View and the streets near Castro Street to Monta Loma, Cuesta Park and Waverly Park. Mountain View's mix of older homes, Eichlers and newer townhomes sits under mature trees, so a cleaning in late fall keeps the winter rain flowing.`,
+    description:
+      "Gutter cleaning in Mountain View, from Old Mountain View to Monta Loma. Eichlers, mature trees and timing.",
+    local: [
+      "Old Mountain View, near downtown and Castro Street, has homes from the early 1900s through the 1940s. Neighborhoods such as Monta Loma include Eichler homes with low-slope roofs, and newer townhomes have been built across the city.",
+      "Mature trees shade many streets, especially in Old Mountain View and around Cuesta Park. Low-slope roofs hold onto leaves longer than steep ones, so debris builds up in places a quick look from the ground misses.",
+    ],
+    issues: [
+      "Leaves resting on low-slope Eichler roofs and edges",
+      "Older gutters on early homes in Old Mountain View",
+      "Townhome gutters that clog at shared downspouts",
+    ],
+    costNote:
+      "In Mountain View, roof shape matters as much as size. Low-slope roofs and older homes can take more care than a simple newer home.",
+    timing:
+      "Early December is a good time for most Mountain View homes. Homes under large trees in Old Mountain View may need a second cleaning in spring.",
+  },
+
+  cupertino: {
+    answer: `${name} cleans gutters in Cupertino, from Monta Vista and the foothill homes near Rancho San Antonio to the neighborhoods east of De Anza Boulevard. Many Cupertino homes have been rebuilt as larger two-story houses, and the foothill oaks drop leaves through fall, so book before the winter rain.`,
+    description:
+      "Gutter cleaning in Cupertino, from Monta Vista to the foothills. Rebuilt two-story homes, oaks and timing.",
+    local: [
+      "Cupertino was mostly orchards until the 1950s and 1960s, when ranch homes filled the valley floor. Many of those homes have since been replaced or expanded into larger two-story houses with more roof lines.",
+      "The west side of the city rises into the foothills toward Rancho San Antonio and the Santa Cruz Mountains. Homes there sit closer to oaks and get more rain than the neighborhoods on the flat east side.",
+    ],
+    issues: [
+      "Leaves in the roof valleys of rebuilt two-story homes",
+      "Oak leaves and twigs on foothill homes",
+      "Gutter corners overflowing where several roof lines meet",
+    ],
+    costNote:
+      "In Cupertino, home size and height drive the price. A large rebuilt two-story home has more gutter to clean than an original ranch house.",
+    timing:
+      "Late November or December works for most Cupertino homes. Foothill homes under oaks often need a spring cleaning too.",
+  },
+
+  "los-altos": {
+    answer: `${name} cleans gutters in Los Altos, from the streets around downtown and Main Street to the larger lots toward the foothills. Los Altos is known for its heavy tree canopy, with oaks, redwoods and big street trees over many roofs, so most homes do best with a cleaning in December and another in spring.`,
+    description:
+      "Gutter cleaning in Los Altos, from downtown to the foothill lots. Heavy tree canopy, redwoods and timing.",
+    local: [
+      "Los Altos has a small downtown around Main Street and State Street, surrounded by neighborhoods of single-story and two-story homes on large lots. Many lots keep their old orchard trees, oaks and tall redwoods.",
+      "That canopy is a big part of what people love about Los Altos, and it is also why gutters here fill fast. Redwood needles and oak leaves fall through much of the year, not just in autumn.",
+    ],
+    issues: [
+      "Redwood needles packing gutters and downspouts tightly",
+      "Oak leaves falling for months after the first cleaning",
+      "Moss growing in gutters that stay shaded and damp",
+    ],
+    costNote:
+      "In Los Altos, the trees over the roof matter most. A home under redwoods and oaks has much more to clear than one with open sky.",
+    timing:
+      "Book in December, then again in March or April. Homes under redwoods may need cleaning more often than twice a year.",
+  },
+
+  saratoga: {
+    answer: `${name} cleans gutters in Saratoga, from Saratoga Village and the streets near Hakone Gardens to the foothill homes toward Villa Montalvo. Saratoga's large lots sit under oaks, redwoods and pines at the edge of the Santa Cruz Mountains, so plan on a cleaning before winter and another before fire season.`,
+    description:
+      "Gutter cleaning in Saratoga, from the Village to the foothills. Oaks, redwoods and fire season timing.",
+    local: [
+      "Saratoga is a small city of large lots at the base of the Santa Cruz Mountains, with Saratoga Village at its center. Many homes are large one- and two-story houses on wooded parcels, and some foothill homes sit on steep slopes.",
+      "Oaks, redwoods and pines cover much of the town. Dry needles and leaves in gutters can catch embers during a wildfire, so keeping them clear matters before summer as well as before the rain.",
+    ],
+    issues: [
+      "Pine and redwood needles packing gutters on wooded lots",
+      "Needles drying out in gutters through the summer, a risk when fire season comes",
+      "Steep foothill lots where ladder access needs care",
+    ],
+    costNote:
+      "In Saratoga, lot slope, home size and tree cover all add to the time a job takes. A large wooded property takes longer than a home on a flat street.",
+    timing:
+      "Book in December, and again in late spring before fire season. Homes in the foothills often need both cleanings.",
+  },
+
+  "los-gatos": {
+    answer: `${name} cleans gutters in Los Gatos, from the historic homes near downtown and Main Street to the neighborhoods by Vasona Lake and the hillside homes along Highway 17. Los Gatos gets more rain than most of the valley, and its redwoods and oaks shed often, so clean before winter and again in spring.`,
+    description:
+      "Gutter cleaning in Los Gatos, from downtown to the hills along Highway 17. Redwoods, extra rain and timing.",
+    local: [
+      "Los Gatos is a town at the base of the Santa Cruz Mountains. Near downtown and along its older streets are Victorian and early 1900s homes, while the neighborhoods near Vasona Lake and the hillsides are filled with newer houses.",
+      "The hills above the town catch more rain than the valley floor, and redwoods, oaks and pines grow close to many roofs. Hillside homes along Highway 17 and in the mountains above get the most debris.",
+    ],
+    issues: [
+      "Redwood and pine needles in gutters on hillside homes",
+      "Older gutters on historic homes near downtown",
+      "Heavy runoff from the hills during big storms",
+    ],
+    costNote:
+      "In Los Gatos, slope and tree cover matter most. A historic home on a flat street is quicker to clean than a hillside home under redwoods.",
+    timing:
+      "Book in late November or December, then again in spring. Hillside homes may also want a check before fire season.",
+  },
 };

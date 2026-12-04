@@ -11,10 +11,11 @@ import { isAlwaysOpen } from "@/lib/hours";
 import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { enabledServices, handyman } from "@config/services";
 import { counties } from "@config/areas";
+import { tripFees } from "@config/offers";
+import { zoneMiles } from "@/lib/zipZones";
 import {
   formatList,
   formatMoney,
-  guardStartingPrice,
   pricesVisible,
   startingPrice,
 } from "@/lib/format";
@@ -35,8 +36,6 @@ const callOrText = business.phone.texts ? "Call or text" : "Call";
 const free = business.freeQuotes ? "free " : "";
 /** Customers book quote visits on the calendar (or try it in a preview). */
 const visits = quoteVisitsOnline();
-/** Lowest gutter guard price when guards are priced on the site. */
-const guardsFrom = guardStartingPrice();
 /** "two-hour" from the booking rules. */
 const windowWords = (() => {
   const hours = (business.booking?.arrivalWindowMinutes ?? 120) / 60;
@@ -116,20 +115,11 @@ export const pages = {
   },
   pricing: {
     path: "/pricing",
-    title:
-      guardsFrom === null
-        ? "Gutter Cleaning Prices"
-        : "Gutter Cleaning and Gutter Guard Prices",
-    description:
-      guardsFrom === null
-        ? `What gutter cleaning costs with ${business.name}: priced by your home's square footage and stories, plus debris and access. Call ${phone}.`
-        : `What gutter cleaning and gutter guards cost with ${business.name}: priced by your home's square footage and stories. Call ${phone}.`,
-    heading:
-      guardsFrom === null
-        ? "Gutter cleaning prices"
-        : "Gutter cleaning and gutter guard prices",
+    title: "Prices for Gutter Cleaning and Home Care",
+    description: `Starting prices from ${business.name} for gutter cleaning, dryer vents, soft washing, solar panels, driveways, yard care, trash cans and dog waste.`,
+    heading: "Prices",
     answer: pricesVisible()
-      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}${guardsFrom === null ? "" : `, and gutter guards start at ${formatMoney(guardsFrom)} with a cleaning first`}. The price is set by your home's size in square feet and how many stories it has, with heavy debris or hard access adding to it. ${visits ? `Book a ${free}quote visit and we will give you the exact price for your home.` : "Request a quote for your exact price."}`
+      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}, set by your home's size and stories. Every service below has a starting price${visits ? ", and online booking shows your exact price before you book" : ""}. Homes more than ${zoneMiles[0]} miles from ${city} pay a trip fee from ${formatMoney(tripFees[2])}. Plans, packages and neighbor bookings cost less.`
       : `${business.name} prices gutter cleaning by the size of your home in square feet and how many stories it has. Heavy debris and gutters that are hard to reach can add to the price. ${
           visits
             ? `Call ${phone} or book a ${free}quote visit, and we will come out and give you a price for your home.`
@@ -161,39 +151,49 @@ export const pages = {
     heading: `Contact ${business.name}`,
     answer: `Call ${business.name} at ${phone} about gutter cleaning or other home care needs anywhere in the San Francisco Bay Area and nearby counties, or send the quote form and we will get back to you. We are based in ${city}, CA, and we come to you, so there is no office to visit.`,
   },
-  quote: visits
-    ? {
-        path: "/quote",
-        title: business.freeQuotes
-          ? "Book a Free Quote Visit"
-          : "Book a Quote Visit",
-        description: `Book a ${free}quote visit with ${business.name}: pick a day and a ${windowWords} arrival window, and we come out, look at the job and give you a price.`,
-        heading: `Book a ${free}quote visit`,
-        answer: `Pick a day and a ${windowWords} arrival window, and ${business.name} comes to your home, looks at the gutters or the job, and gives you a price${business.freeQuotes ? " at no charge" : ""}. Only open times are shown. You pay nothing to book, and you decide afterwards whether to go ahead. Prefer to talk? ${callOrText} ${phone}.`,
-      }
-    : {
-        path: "/quote",
-        title: business.freeQuotes ? "Request a Free Quote" : "Request a Quote",
-        description: `Request a ${free}quote from ${business.name} for gutter cleaning or other home care needs. Tell us about the job, add photos, and we will reply.`,
-        heading: business.freeQuotes
-          ? "Request a free quote"
-          : "Request a quote",
-        answer: `Tell ${business.name} what you need and where, and we will get back to you with a price${business.freeQuotes ? " at no charge" : ""}. A city or ZIP code is enough for now. Up to three photos help us price the job without a visit. If you would rather talk it through, call ${phone}.`,
-      },
+  book: {
+    path: "/book",
+    title: "Book Online at a Set Price",
+    description: `See your price and book online with ${business.name}: gutter cleaning, dryer vents, soft washing, solar panels, driveways and yard care. No quote visit.`,
+    heading: "See your price and book",
+    answer: `Pick the job, enter a few details such as your home's size, and see your price right away. Then choose a day and a ${windowWords} arrival window. Nothing is due when you book. If the job matches what you entered, that is the price; if not, we tell you before we start and you can say no.`,
+  },
+  quote: {
+    path: "/quote",
+    title: business.freeQuotes
+      ? "Send Photos for a Free Quote"
+      : "Send Photos for a Quote",
+    description: `Send ${business.name} a few photos and a short note about the job, here or by text, and we reply with a price${business.freeQuotes ? " at no charge" : ""}.`,
+    heading: "Send photos for a price",
+    answer: `Tell ${business.name} what you need and where, add up to three photos, and we reply with a price${business.freeQuotes ? " at no charge" : ""}. ${business.phone.texts ? `You can also text photos to ${phone}.` : `You can also call ${phone}.`} ${
+      visits
+        ? "For jobs with a set price, such as gutter cleaning, you can see the price and book online right away."
+        : "A city or ZIP code is enough for now, and photos help us price the job without a visit."
+    }`,
+  },
+  quoteVisit: {
+    path: "/quote/visit",
+    title: business.freeQuotes
+      ? "Book a Free Quote Visit"
+      : "Book a Quote Visit",
+    description: `Book a ${free}quote visit with ${business.name} for homes near ${city}: pick a day and a ${windowWords} window, and we look at the job and price it.`,
+    heading: `Book a ${free}quote visit`,
+    answer: `Pick a day and a ${windowWords} arrival window, and ${business.name} comes to your home, looks at the job and gives you a price${business.freeQuotes ? " at no charge" : ""}. Quote visits are for homes within about ${zoneMiles[0]} miles of ${city}. If you say yes and there is time, we can do the work on the same visit.`,
+  },
   quoteManage: {
     path: "/quote/manage",
-    title: "Your Quote Visit",
-    description: `See or cancel a quote visit you booked with ${business.name}.`,
-    heading: "Your quote visit",
-    answer: `See or cancel your quote visit here. To move it to another time, ${callOrText.toLowerCase()} ${phone}.`,
+    title: "Your Booking",
+    description: `See or cancel a booking with ${business.name}, or stop a repeat plan.`,
+    heading: "Your booking",
+    answer: `See or cancel your booking here, or stop a repeat plan. To move it to another time, ${callOrText.toLowerCase()} ${phone}.`,
   },
   admin: {
     path: "/admin",
     title: "Owner Page",
-    description: `The ${business.name} owner's page: quote visits, time off and customer reviews.`,
+    description: `The ${business.name} owner's page: bookings, repeat plans, time off and customer reviews.`,
     heading: "Your owner page",
     answer:
-      "Every quote visit customers book, with their details. Block time off so customers cannot book it, and add real customer reviews to the home page.",
+      "Every job and quote visit customers book, with their details, plus repeat plans. Block time off so customers cannot book it, ask recent customers for a review, and add real reviews to the home page.",
   },
   quoteSent: {
     path: "/quote/sent",
@@ -204,31 +204,31 @@ export const pages = {
   },
   guides: {
     path: "/guides",
-    title: "Gutter Guides for Bay Area Homeowners",
-    description: `Plain answers to common gutter questions for Bay Area homes: timing, clogs, storms, gutter guards, downspouts and cost.`,
-    heading: "Gutter guides",
-    answer: `Plain answers to the gutter questions Bay Area homeowners ask: how often to clean, how to spot a clog, what winter storms do, whether gutter guards are worth it, what downspout flushing is and what gutter cleaning costs. Written by ${business.name}, a gutter cleaning business based in ${city}, CA.`,
+    title: "Gutter and Home Care Guides for Bay Area Homeowners",
+    description: `Plain answers for Bay Area homes: gutter timing, clogs, storms, guards, downspouts and cost, plus dryer vents, soft washing and solar panels.`,
+    heading: "Guides",
+    answer: `Plain answers to the questions Bay Area homeowners ask: how often to clean gutters, how to spot a clog, whether gutter guards are worth it and what cleaning costs, plus how often to clean dryer vents and solar panels and when to soft wash. Written by ${business.name}, based in ${city}, CA.`,
   },
   privacy: {
     path: "/privacy",
     title: "Privacy Policy",
     description: `How ${business.name} collects, uses and protects the information you send through this website, and the choices you have.`,
     heading: "Privacy policy",
-    answer: `${business.name} collects only what you choose to send, such as your name, phone number, email, city and photos on the quote form, and uses it to reply to you and do the work you ask for. We do not sell or share your information, and analytics load only if you allow them.`,
+    answer: `${business.name} collects only what you choose to send, such as your name, phone number, email, city and photos on the quote form, and uses it to reply to you and do the work you ask for. We do not sell or share your information, and you can turn off our cookie-free analytics at any time.`,
   },
   terms: {
     path: "/terms",
     title: "Terms of Use",
-    description: `The terms for using the ${business.name} website: prices, quote requests and quote visits, content you send, links and limits.`,
+    description: `The terms for using the ${business.name} website: online booking, set prices, repeat plans, quote requests, content you send, links and limits.`,
     heading: "Terms of use",
-    answer: `These terms cover your use of the ${business.name} website. Prices shown here are guides, not offers: your price is set when we confirm it for your job. Quote requests and quote visits do not commit you or us to anything. The agreement for any work we do is made separately with you.`,
+    answer: `These terms cover your use of the ${business.name} website. A price you book online holds when the job matches what you entered; if it does not, we tell you the new price before we start and you can cancel at no charge. Quote requests do not commit you to anything. Other prices here are guides.`,
   },
   cookies: {
     path: "/cookies",
     title: "Cookie Policy",
     description: `${business.name} sets no cookies for visitors. See the two settings this site keeps in your browser and how to change your analytics choice.`,
     heading: "Cookie policy",
-    answer: `The ${business.name} website does not set cookies for visitors. It keeps two small settings in your own browser: your analytics choice and your rain-ready checklist ticks. Vercel Web Analytics, which sets no cookies, loads only if you allow it, and you can change that choice at any time.`,
+    answer: `The ${business.name} website does not set cookies for visitors. It keeps two small settings in your own browser: your analytics choice and your rain-ready checklist ticks. Vercel Web Analytics, which sets no cookies, counts visits unless you turn it off, and a Global Privacy Control signal turns it off too.`,
   },
   accessibility: {
     path: "/accessibility",
@@ -250,20 +250,23 @@ export const homeCopy = {
   howHeading: "How does it work?",
   whyHeading: `Why choose ${business.name}?`,
   costHeading: "How much will my gutter cleaning cost?",
-  costBody: `It depends on your home's size in square feet, how many stories it has, how much debris is in the gutters and how easy they are to reach.${
-    pricesVisible()
-      ? ` Gutter cleaning starts at ${formatMoney(startingPrice())}.`
-      : ""
-  } ${
-    visits
-      ? `Book a ${free}quote visit and we will look at your home and give you an exact price.`
-      : "Request a quote and we will reply with a price for your home."
-  }`,
+  costBody: visits
+    ? `It depends on your home's size in square feet and how many stories it has.${
+        pricesVisible()
+          ? ` Gutter cleaning starts at ${formatMoney(startingPrice())}.`
+          : ""
+      } See your exact price online and book in about a minute, with no quote visit needed.`
+    : `It depends on your home's size in square feet, how many stories it has, how much debris is in the gutters and how easy they are to reach.${
+        pricesVisible()
+          ? ` Gutter cleaning starts at ${formatMoney(startingPrice())}.`
+          : ""
+      } Request a quote and we will reply with a price for your home.`,
   areasHeading: `Where does ${business.name} work?`,
   faqHeading: "Questions homeowners ask",
   ctaHeading: "Ready for the rain?",
-  ctaBody:
-    "Book a gutter cleaning before the next storm. Calling is the quickest way to get on the schedule.",
+  ctaBody: visits
+    ? "See your price and book online in about a minute, or text us photos for a price."
+    : "Book a gutter cleaning before the next storm. Calling is the quickest way to get on the schedule.",
 };
 
 /** "Why choose us" checklist on the home page, built only from real facts in config. */
@@ -305,16 +308,16 @@ export const gutterSigns = {
 export const howItWorks = visits
   ? [
       {
-        title: `Book a ${free}quote visit`,
-        body: `Pick a day and a ${windowWords} arrival window online, or ${callOrText.toLowerCase()} us. Only open times are shown.`,
+        title: "See your price",
+        body: `Pick the job and enter your home's size or a few details, and the price shows right away. Or ${business.phone.texts ? "text us photos" : "send us photos"}.`,
       },
       {
-        title: "Get a price",
-        body: "We come out, look at the job and give you a price. You decide whether to book the work.",
+        title: "Pick a time",
+        body: `Choose a day and a ${windowWords} arrival window. Only open times are shown, and nothing is due when you book.`,
       },
       {
         title: "We do the work",
-        body: "We do the job, haul away the debris and send you photos when it is done.",
+        body: "We do the job at the price you booked, haul away the debris and send you photos when it is done.",
       },
     ]
   : [

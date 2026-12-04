@@ -12,6 +12,7 @@ export const contentDates = {
   about: "2026-12-03",
   contact: "2026-12-04",
   quote: "2026-12-04",
+  book: "2026-12-04",
   guides: "2026-12-04",
   privacy: "2026-12-04",
   terms: "2026-12-04",

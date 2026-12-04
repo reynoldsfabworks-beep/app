@@ -3,6 +3,7 @@ import { Logo } from "@/components/brand/Logo";
 import { CallLink } from "@/components/ui/CallLink";
 import { PhoneIcon } from "@/components/ui/icons";
 import { business } from "@config/business";
+import { ctaFor } from "@/lib/cta";
 import { isAlwaysOpen } from "@/lib/hours";
 import { mainNav } from "@/lib/nav";
 import { MobileNav } from "./MobileNav";
@@ -40,7 +41,7 @@ export function SiteHeader() {
               {business.phone.display}
             </span>
           </CallLink>
-          <MobileNav nav={nav} />
+          <MobileNav nav={nav} cta={ctaFor()} />
         </div>
       </div>
     </header>

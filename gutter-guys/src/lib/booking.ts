@@ -115,24 +115,42 @@ export const END_TIME_RE = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
 /** Minutes each visit holds in the calendar: the visit plus travel time. */
 export const heldMinutes = (b: Booking) => b.visitMinutes + b.bufferMinutes;
 
+/**
+ * A job booked online instead of a quote visit: how long the work takes,
+ * and the time it must be done by ("17:00"), counted from the window start.
+ */
+export type JobLength = { workMinutes: number; doneBy: string };
+
+/** Minutes a job holds in the calendar: the work plus travel time. */
+export const jobHeldMinutes = (b: Booking, job: JobLength) =>
+  job.workMinutes + b.bufferMinutes;
+
 /** Every window that fits the rules (notice, days, how far ahead), ignoring the calendar. */
-export function candidateSlots(b: Booking, now: number): Slot[] {
+export function candidateSlots(
+  b: Booking,
+  now: number,
+  job?: JobLength,
+): Slot[] {
   const earliest = now + b.minNoticeHours * HOUR;
   const today = localParts(now, b.timeZone).date;
+  const held = job ? jobHeldMinutes(b, job) : heldMinutes(b);
   const slots: Slot[] = [];
   for (let i = 0; i <= b.maxDaysAhead; i++) {
     const date = addDays(today, i);
     const weekday = DAY_NAMES[new Date(`${date}T00:00:00Z`).getUTCDay()];
     if (!b.days.includes(weekday)) continue;
+    const latest = job ? zonedTimeToUtc(date, job.doneBy, b.timeZone) : null;
     for (const time of [...b.startTimes].sort()) {
       const start = zonedTimeToUtc(date, time, b.timeZone);
       if (start < earliest) continue;
+      if (latest !== null && start + job!.workMinutes * MINUTE > latest)
+        continue;
       slots.push({
         id: `${date}T${time}`,
         date,
         start,
         arrivalEnd: start + b.arrivalWindowMinutes * MINUTE,
-        blockEnd: start + heldMinutes(b) * MINUTE,
+        blockEnd: start + held * MINUTE,
       });
     }
   }
@@ -150,9 +168,39 @@ export function openSlots(slots: Slot[], busy: Interval[]): Slot[] {
 }
 
 /** Finds a slot by id among the windows that fit the rules right now. */
-export function findSlot(b: Booking, now: number, id: string): Slot | null {
+export function findSlot(
+  b: Booking,
+  now: number,
+  id: string,
+  job?: JobLength,
+): Slot | null {
   if (!SLOT_ID.test(id)) return null;
-  return candidateSlots(b, now).find((s) => s.id === id) ?? null;
+  return candidateSlots(b, now, job).find((s) => s.id === id) ?? null;
+}
+
+/**
+ * Dates a repeat plan comes back on: every `everyWeeks` weeks after
+ * `firstDate`, from `from` to `to` inclusive. The first visit itself is
+ * not included (it is booked like any other).
+ */
+export function repeatDates(
+  firstDate: string,
+  everyWeeks: number,
+  from: string,
+  to: string,
+): string[] {
+  const out: string[] = [];
+  const step = everyWeeks * 7;
+  const first = new Date(`${firstDate}T00:00:00Z`).getTime();
+  const fromT = new Date(`${from}T00:00:00Z`).getTime();
+  // Skip ahead to the first repeat on or after `from`.
+  let k = Math.max(1, Math.ceil((fromT - first) / (step * 24 * HOUR)));
+  for (let d = addDays(firstDate, k * step); d <= to && out.length < 400; ) {
+    out.push(d);
+    k += 1;
+    d = addDays(firstDate, k * step);
+  }
+  return out;
 }
 
 /** Local dates from `from` to `to`, inclusive. */

@@ -12,6 +12,8 @@ export type AnalyticsEvent =
     }
   | { name: "Estimate Requested"; props: { stories: number; addOns: number } }
   | { name: "Quote Visit Booked"; props: { services: number } }
+  | { name: "Job Booked"; props: { offer: string; plan: string } }
+  | { name: "Text Click"; props: { location: string } }
   | { name: "Quote Visit Cancelled"; props: Record<string, never> };
 
 /**

@@ -4,23 +4,30 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { business } from "@config/business";
 import { trackEvent } from "@/lib/analytics";
+import { dollars } from "@/lib/jobPrice";
+
+type Loaded = {
+  /** "none": the first visit is over and only a repeat plan is left. */
+  state: "booked" | "past" | "none";
+  day: string;
+  window: string;
+  services: string[];
+  job?: { name: string; total: number };
+  plan?: { label: string; name: string };
+};
 
 type View =
   | { state: "loading" }
-  | {
-      state: "booked" | "past";
-      day: string;
-      window: string;
-      services: string[];
-    }
-  | { state: "cancelled" }
+  | Loaded
+  | { state: "cancelled"; planStopped: boolean; job: boolean }
   | { state: "error"; message: string };
 
 const verb = business.phone.texts ? "call or text" : "call";
 
 /**
  * Reads the cancel token from the address after "#" (never sent to the
- * server in the URL), then shows the quote visit and a cancel button.
+ * server in the URL), then shows the booking and a cancel button. For a
+ * repeat plan the same button stops the plan.
  */
 export function ManageBooking({ demo = false }: { demo?: boolean }) {
   const [view, setView] = useState<View>({ state: "loading" });
@@ -38,7 +45,12 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
         state: "booked",
         day: "Thursday, December 10",
         window: "8 to 10 am",
-        services: ["Gutter Cleaning (preview sample)"],
+        services: ["Gutter cleaning (preview sample)"],
+        job: { name: "Gutter cleaning (preview sample)", total: 260 },
+        plan: {
+          label: "Twice a year, spring and fall",
+          name: "Gutter cleaning",
+        },
       });
       return;
     }
@@ -46,7 +58,7 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
       setView({
         state: "error",
         message:
-          "This link is missing its visit code. Please use the full link from your confirmation.",
+          "This link is missing its booking code. Please use the full link from your confirmation.",
       });
       return;
     }
@@ -57,11 +69,11 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
     if (view.state !== "loading") headingRef.current?.focus();
   }, [view.state]);
 
-  async function cancel() {
+  async function cancel(job: boolean, plan: boolean) {
     setBusy(true);
-    const next = demo
-      ? ({ state: "cancelled" } as const)
-      : await post(tokenRef.current, "cancel");
+    const next: View = demo
+      ? { state: "cancelled", planStopped: plan, job }
+      : await post(tokenRef.current, "cancel", job);
     if (next.state === "cancelled" && !demo)
       trackEvent({ name: "Quote Visit Cancelled", props: {} });
     setBusy(false);
@@ -75,98 +87,150 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
     </a>
   );
 
+  if (view.state === "loading")
+    return (
+      <div className="rounded-card bg-white p-6 ring-1 ring-line sm:p-8">
+        <p>Loading your booking…</p>
+      </div>
+    );
+
+  if (view.state === "error")
+    return (
+      <div className="rounded-card bg-white p-6 ring-1 ring-line sm:p-8">
+        <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
+          We could not open this booking
+        </h2>
+        <p className="mt-3">
+          {view.message} You can also {verb} {call}.
+        </p>
+      </div>
+    );
+
+  if (view.state === "cancelled")
+    return (
+      <div
+        className="rounded-card bg-white p-6 ring-1 ring-line sm:p-8"
+        aria-live="polite"
+      >
+        <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
+          {view.planStopped
+            ? "Your plan is stopped"
+            : "Your booking is cancelled"}
+        </h2>
+        <p className="mt-3">
+          {demo ? "Preview only: nothing was cancelled. " : ""}
+          Want a new time?{" "}
+          <Link
+            href={view.job ? "/book" : "/quote"}
+            className="font-semibold underline"
+          >
+            Book again
+          </Link>{" "}
+          or {verb} {call}.
+        </p>
+      </div>
+    );
+
+  const isJob = Boolean(view.job);
+  const what = view.job ? view.job.name : "Free quote visit";
+  const canCancel = view.state === "booked";
+  const action = canCancel
+    ? view.plan
+      ? "Cancel this visit and stop my plan"
+      : `Cancel this ${isJob ? "booking" : "visit"}`
+    : view.plan
+      ? "Stop my plan"
+      : "";
+
   return (
     <div
       className="rounded-card bg-white p-6 ring-1 ring-line sm:p-8"
       aria-live="polite"
     >
-      {view.state === "loading" ? (
-        <p>Loading your visit…</p>
-      ) : view.state === "error" ? (
-        <>
-          <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
-            We could not open this visit
-          </h2>
-          <p className="mt-3">
-            {view.message} You can also {verb} {call}.
-          </p>
-        </>
-      ) : view.state === "cancelled" ? (
-        <>
-          <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
-            Your quote visit is cancelled
-          </h2>
-          <p className="mt-3">
-            {demo ? "Preview only: nothing was cancelled. " : ""}
-            Want a new time?{" "}
-            <Link href="/quote" className="font-semibold underline">
-              Book again
-            </Link>{" "}
-            or {verb} {call}.
-          </p>
-        </>
-      ) : (
-        <>
-          <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
-            Your free quote visit
-          </h2>
-          <dl className="mt-4 grid gap-2 text-lg sm:grid-cols-[auto_1fr] sm:gap-x-6">
-            <dt className="font-semibold">For</dt>
-            <dd>{view.services.join(", ")}</dd>
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
+        {view.state === "none" ? "Your repeat plan" : `Your booking: ${what}`}
+      </h2>
+      <dl className="mt-4 grid gap-2 text-lg sm:grid-cols-[auto_1fr] sm:gap-x-6">
+        {view.state !== "none" ? (
+          <>
+            {isJob ? null : (
+              <>
+                <dt className="font-semibold">For</dt>
+                <dd>{view.services.join(", ")}</dd>
+              </>
+            )}
             <dt className="font-semibold">When</dt>
             <dd>
               {view.day}, arrival window {view.window}
             </dd>
-          </dl>
-          {view.state === "past" ? (
-            <p className="mt-5">
-              This visit has started or is over, so it can no longer be
-              cancelled online. Please {verb} {call}.
-            </p>
-          ) : confirming ? (
-            <div className="mt-6 rounded-lg border-2 border-red-700 bg-red-50 p-4">
-              <p className="font-semibold text-red-900">
-                Cancel this visit? This cannot be undone online.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={cancel}
-                  disabled={busy}
-                  className="inline-flex min-h-12 items-center rounded-lg bg-red-800 px-5 font-semibold text-white hover:bg-red-900 disabled:opacity-70"
-                >
-                  {busy ? "Cancelling…" : "Yes, cancel it"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirming(false)}
-                  className="inline-flex min-h-12 items-center rounded-lg border-2 border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
-                >
-                  No, keep it
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={() => setConfirming(true)}
-                className="inline-flex min-h-12 items-center rounded-lg border-2 border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
-              >
-                Cancel this visit
-              </button>
-              <p className="mt-4">
-                To move it to another time, {verb} {call}.
-              </p>
-            </div>
-          )}
-        </>
+            {view.job ? (
+              <>
+                <dt className="font-semibold">Price</dt>
+                <dd>{dollars(view.job.total)}</dd>
+              </>
+            ) : null}
+          </>
+        ) : null}
+        {view.plan ? (
+          <>
+            <dt className="font-semibold">Plan</dt>
+            <dd>
+              {view.plan.name}, {view.plan.label.toLowerCase()}
+            </dd>
+          </>
+        ) : null}
+      </dl>
+      {!action ? (
+        <p className="mt-5">
+          This visit has started or is over, so it can no longer be cancelled
+          online. Please {verb} {call}.
+        </p>
+      ) : confirming ? (
+        <div className="mt-6 rounded-lg border-2 border-red-700 bg-red-50 p-4">
+          <p className="font-semibold text-red-900">
+            {action}? This cannot be undone online.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => cancel(isJob, Boolean(view.plan))}
+              disabled={busy}
+              className="inline-flex min-h-12 items-center rounded-lg bg-red-800 px-5 font-semibold text-white hover:bg-red-900 disabled:opacity-70"
+            >
+              {busy ? "Working…" : "Yes, go ahead"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              className="inline-flex min-h-12 items-center rounded-lg border-2 border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
+            >
+              No, keep it
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="inline-flex min-h-12 items-center rounded-lg border-2 border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
+          >
+            {action}
+          </button>
+          <p className="mt-4">
+            To move it to another time, {verb} {call}.
+          </p>
+        </div>
       )}
     </div>
   );
 }
 
-async function post(token: string, action: "view" | "cancel"): Promise<View> {
+async function post(
+  token: string,
+  action: "view" | "cancel",
+  job = false,
+): Promise<View> {
   try {
     const res = await fetch("/api/booking/manage", {
       method: "POST",
@@ -176,31 +240,36 @@ async function post(token: string, action: "view" | "cancel"): Promise<View> {
       },
       body: JSON.stringify({ token, action }),
     });
-    const body = (await res.json().catch(() => ({}))) as {
+    const body = (await res.json().catch(() => ({}))) as Partial<Loaded> & {
       ok?: boolean;
       error?: string;
-      status?: "booked" | "past";
-      day?: string;
-      window?: string;
-      services?: string[];
+      status?: Loaded["state"];
+      planStopped?: boolean;
     };
     if (res.ok && body.ok) {
-      if (action === "cancel") return { state: "cancelled" };
+      if (action === "cancel")
+        return {
+          state: "cancelled",
+          planStopped: Boolean(body.planStopped),
+          job,
+        };
       return {
-        state: body.status === "past" ? "past" : "booked",
+        state: body.status ?? "booked",
         day: body.day ?? "",
         window: body.window ?? "",
         services: body.services ?? [],
+        ...(body.job ? { job: body.job } : {}),
+        ...(body.plan ? { plan: body.plan } : {}),
       };
     }
     const message =
       body.error === "too_late"
         ? "This visit has already started, so it can no longer be cancelled online."
         : body.error === "not_found" || body.error === "bad_token"
-          ? "This visit is not on our calendar. It may have been cancelled or moved."
+          ? "This booking is not on our calendar. It may have been cancelled or moved."
           : res.status === 429
             ? "Too many tries in a short time. Please wait a few minutes."
-            : "Your visit could not be loaded right now.";
+            : "Your booking could not be loaded right now.";
     return { state: "error", message };
   } catch {
     return {

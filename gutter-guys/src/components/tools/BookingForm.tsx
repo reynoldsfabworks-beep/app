@@ -33,9 +33,9 @@ type SlotState =
   | { status: "ready"; list: PublicSlot[] }
   | { status: "error"; list: PublicSlot[]; message: string };
 
-const inputClass =
+export const inputClass =
   "mt-2 block min-h-12 w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-base text-navy aria-invalid:border-red-700";
-const cardClass = "rounded-card bg-white p-5 ring-1 ring-line sm:p-7";
+export const cardClass = "rounded-card bg-white p-5 ring-1 ring-line sm:p-7";
 const verb = business.phone.texts ? "call or text" : "call";
 
 /** Sample times for the preview: every window the rules allow, from now. */
@@ -240,7 +240,9 @@ export function BookingForm({ demo = false }: { demo?: boolean }) {
           ? "Too many tries in a short time. Please wait a few minutes."
           : res.status === 503 && body.error === "busy"
             ? "Lots of people are booking right now. Please try again."
-            : "Your visit could not be booked right now.",
+            : body.error === "outside_visit_zone"
+              ? "Quote visits are only for homes near our base. For your ZIP code, book the job online at a set price, or send photos for a price."
+              : "Your visit could not be booked right now.",
       );
       setStatus("failed");
     } catch {
@@ -736,7 +738,7 @@ function BookedPanel({
   );
 }
 
-function TextField({
+export function TextField({
   id,
   name,
   label,
@@ -792,7 +794,7 @@ function TextField({
   );
 }
 
-function FieldError({ id, message }: { id: string; message?: string }) {
+export function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
     <p id={id} className="mt-1 font-semibold text-red-800">

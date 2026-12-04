@@ -12,6 +12,7 @@ import { randomBytes } from "node:crypto";
  *   gg:lock:<name>  short lock so two bookings cannot take the same time
  *   gg:rl:<key>     rate limit counters
  *   gg:reviews      hash of customer reviews the owner added (never expire)
+ *   gg:plans        hash of active repeat plans (deleted when a plan stops)
  */
 
 /** One busy stretch on a day: a booked visit or time the owner blocked. */
@@ -23,8 +24,60 @@ export type DayEntry = {
   note?: string;
 };
 
+/** A job booked online with its price, instead of a quote visit. */
+export type JobDetails = {
+  /** Offer id from config/offers.ts. */
+  offer: string;
+  name: string;
+  /** What the customer chose: "2,000 sq ft, 2 stories". */
+  size: string;
+  /** Chosen extras, for the owner: "Downspout flushing (4 downspouts)". */
+  lines: { label: string; amount: number }[];
+  tripFee: number;
+  zone: number;
+  /** Price of this visit, after any neighbor deal. */
+  total: number;
+  /** Work minutes at the home. */
+  minutes: number;
+  plan?: { id: string; label: string; everyWeeks: number };
+  /** Dollars off from the neighbor deal, once a neighbor booked the same day. */
+  neighborOff?: number;
+};
+
+/** A repeat plan: the first visit is booked normally, the rest repeat from it. */
+export type PlanRecord = {
+  /** "p_" plus the first visit's id hex. */
+  id: string;
+  visitId: string;
+  offer: string;
+  name: string;
+  size: string;
+  label: string;
+  everyWeeks: number;
+  /** Local date and window start of the first visit. */
+  firstDate: string;
+  time: string;
+  /** Minutes held in the calendar each visit (work plus travel). */
+  heldMinutes: number;
+  /** Price of each repeat visit, trip fee included. */
+  perVisit: number;
+  customer: {
+    name: string;
+    phone: string;
+    email: string;
+    street: string;
+    city: string;
+    zip: string;
+  };
+  notes: string;
+  createdAt: number;
+};
+
 export type VisitRecord = {
   id: string;
+  /** "job" when booked online with a price; quote visits leave it out. */
+  kind?: "visit" | "job";
+  job?: JobDetails;
   /** "2026-12-10T08:00" */
   slot: string;
   date: string;
@@ -84,6 +137,12 @@ export interface Store {
   putReview(r: StoredReview): Promise<void>;
   /** True when the review was there. */
   removeReview(id: string): Promise<boolean>;
+  /** Every active repeat plan. */
+  listPlans(): Promise<PlanRecord[]>;
+  getPlan(id: string): Promise<PlanRecord | null>;
+  putPlan(p: PlanRecord): Promise<void>;
+  /** True when the plan was there. */
+  removePlan(id: string): Promise<boolean>;
 }
 
 export class StoreError extends Error {
@@ -182,6 +241,16 @@ const isReview = (r: unknown): r is StoredReview =>
   typeof (r as StoredReview).body === "string" &&
   typeof (r as StoredReview).date === "string" &&
   typeof (r as StoredReview).rating === "number";
+
+const isPlan = (p: unknown): p is PlanRecord =>
+  typeof p === "object" &&
+  p !== null &&
+  typeof (p as PlanRecord).id === "string" &&
+  typeof (p as PlanRecord).firstDate === "string" &&
+  typeof (p as PlanRecord).time === "string" &&
+  typeof (p as PlanRecord).everyWeeks === "number" &&
+  (p as PlanRecord).everyWeeks > 0 &&
+  typeof (p as PlanRecord).heldMinutes === "number";
 
 const secs = (ms: number) => Math.ceil(ms / 1000);
 
@@ -291,6 +360,26 @@ export function redisStore(cfg: StoreConfig): Store {
     async removeReview(id) {
       return Number(await run(cfg, ["HDEL", "gg:reviews", id])) > 0;
     },
+    async listPlans() {
+      const flat = await run(cfg, ["HGETALL", "gg:plans"]);
+      const list = Array.isArray(flat) ? flat : [];
+      const out: PlanRecord[] = [];
+      for (let j = 1; j < list.length; j += 2) {
+        const p = parse<PlanRecord>(list[j]);
+        if (isPlan(p)) out.push(p);
+      }
+      return out;
+    },
+    async getPlan(id) {
+      const p = parse<PlanRecord>(await run(cfg, ["HGET", "gg:plans", id]));
+      return isPlan(p) ? p : null;
+    },
+    async putPlan(p) {
+      await run(cfg, ["HSET", "gg:plans", p.id, JSON.stringify(p)]);
+    },
+    async removePlan(id) {
+      return Number(await run(cfg, ["HDEL", "gg:plans", id])) > 0;
+    },
   };
 }
 
@@ -306,6 +395,7 @@ export function memoryStore(): Store & {
   const locks = new Set<string>();
   const hits = new Map<string, number>();
   const reviews = new Map<string, StoredReview>();
+  const plans = new Map<string, PlanRecord>();
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
   return {
     dump: () => ({ days, visits }),
@@ -360,6 +450,19 @@ export function memoryStore(): Store & {
     },
     async removeReview(id) {
       return reviews.delete(id);
+    },
+    async listPlans() {
+      return [...plans.values()].map(clone);
+    },
+    async getPlan(id) {
+      const p = plans.get(id);
+      return p ? clone(p) : null;
+    },
+    async putPlan(p) {
+      plans.set(p.id, clone(p));
+    },
+    async removePlan(id) {
+      return plans.delete(id);
     },
   };
 }

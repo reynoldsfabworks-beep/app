@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { business, type Booking } from "@config/business";
+import { homeZones } from "@config/offers";
 import {
   addDays,
   buildIcs,
@@ -11,9 +12,12 @@ import {
   formatWindow,
   localParts,
   openSlots,
+  repeatDates,
   timeRange,
   wholeDay,
+  zonedTimeToUtc,
   type Interval,
+  type JobLength,
   type Slot,
 } from "./booking";
 import {
@@ -21,8 +25,10 @@ import {
   type BlockInput,
   type VisitData,
 } from "./bookingSchema";
-import type { DayEntry, Store, VisitRecord } from "./store";
+import { dollars, formatMinutes } from "./jobPrice";
+import type { DayEntry, PlanRecord, Store, VisitRecord } from "./store";
 import { absoluteUrl } from "./site";
+import { zipZone } from "./zipZones";
 
 /**
  * Free quote visits on the site's own calendar. The database and email come
@@ -54,7 +60,7 @@ export type Deps = {
 export const newId = (prefix: "v" | "b") =>
   `${prefix}_${randomBytes(10).toString("hex")}`;
 
-const settings = (): Booking => {
+export const settings = (): Booking => {
   if (!business.booking) throw new Error("Booking is not configured");
   return business.booking;
 };
@@ -66,7 +72,7 @@ export type PublicSlot = {
   window: string;
 };
 
-const toPublic = (s: Slot, tz: string): PublicSlot => ({
+export const toPublic = (s: Slot, tz: string): PublicSlot => ({
   id: s.id,
   date: s.date,
   day: formatDay(s.date),
@@ -77,9 +83,9 @@ export const serviceLabels = (values: string[]) =>
   values.map((v) => visitServiceOptions.find((o) => o.value === v)?.label ?? v);
 
 /** When a day's entries and a visit's details are deleted. */
-const dayExpiry = (b: Booking, date: string) =>
+export const dayExpiry = (b: Booking, date: string) =>
   wholeDay(date, b.timeZone).end + b.keepDays * DAY;
-const visitExpiry = (b: Booking, v: { arrivalEnd: number }) =>
+export const visitExpiry = (b: Booking, v: { arrivalEnd: number }) =>
   v.arrivalEnd + b.keepDays * DAY;
 
 async function busyOn(store: Store, from: string, to: string) {
@@ -91,13 +97,53 @@ const intervals = (
   days: Record<string, Record<string, DayEntry>>,
 ): Interval[] => Object.values(days).flatMap((d) => Object.values(d));
 
-/** Open arrival windows, soonest first. */
-export async function listOpenSlots(deps: Deps): Promise<PublicSlot[]> {
+/** One repeat visit of a plan on a date. */
+export type Repeat = {
+  plan: PlanRecord;
+  date: string;
+  start: number;
+  end: number;
+};
+
+/** Repeat visits of every active plan from `from` to `to`. */
+export function planRepeats(
+  plans: PlanRecord[],
+  from: string,
+  to: string,
+  timeZone: string,
+): Repeat[] {
+  return plans.flatMap((plan) =>
+    repeatDates(plan.firstDate, plan.everyWeeks, from, to).map((date) => {
+      const start = zonedTimeToUtc(date, plan.time, timeZone);
+      return { plan, date, start, end: start + plan.heldMinutes * 60_000 };
+    }),
+  );
+}
+
+/** Everything busy from `from` to `to`: visits, jobs, time off and plan repeats. */
+export async function busyIntervals(
+  store: Store,
+  from: string,
+  to: string,
+): Promise<Interval[]> {
   const b = settings();
-  const all = candidateSlots(b, deps.now());
+  const [days, plans] = await Promise.all([
+    busyOn(store, from, to),
+    store.listPlans(),
+  ]);
+  return [...intervals(days), ...planRepeats(plans, from, to, b.timeZone)];
+}
+
+/** Open arrival windows, soonest first. With `job`, windows that fit that job. */
+export async function listOpenSlots(
+  deps: Deps,
+  job?: JobLength,
+): Promise<PublicSlot[]> {
+  const b = settings();
+  const all = candidateSlots(b, deps.now(), job);
   if (all.length === 0) return [];
-  const days = await busyOn(deps.store, all[0].date, all.at(-1)!.date);
-  return openSlots(all, intervals(days)).map((s) => toPublic(s, b.timeZone));
+  const busy = await busyIntervals(deps.store, all[0].date, all.at(-1)!.date);
+  return openSlots(all, busy).map((s) => toPublic(s, b.timeZone));
 }
 
 /* ------------------------------------------------------------------ */
@@ -138,12 +184,15 @@ export type BookResult =
       emailed: boolean;
       ics: { uid: string; start: number; end: number };
     }
-  | { ok: false; error: "slot_gone" | "slot_taken" | "busy" };
+  | {
+      ok: false;
+      error: "slot_gone" | "slot_taken" | "busy" | "outside_visit_zone";
+    };
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Waits briefly for a day's lock, so two bookings never check the same day at once. */
-async function lockDay(store: Store, date: string) {
+export async function lockDay(store: Store, date: string) {
   for (let i = 0; i < 6; i++) {
     const release = await store.lock(`day:${date}`, 8000);
     if (release) return release;
@@ -152,10 +201,10 @@ async function lockDay(store: Store, date: string) {
   return null;
 }
 
-const addressOf = (v: { street: string; city: string; zip: string }) =>
+export const addressOf = (v: { street: string; city: string; zip: string }) =>
   `${v.street}, ${v.city}, ${business.state} ${v.zip}`;
 
-function visitIcs(
+export function visitIcs(
   v: VisitRecord,
   forOwner: boolean,
   now: number,
@@ -168,19 +217,31 @@ function visitIcs(
     end: v.arrivalEnd,
     method,
     now,
-    summary: forOwner
-      ? `Quote visit: ${v.name}, ${v.city}`
-      : `Free quote visit with ${business.name}`,
+    summary: v.job
+      ? forOwner
+        ? `${v.job.name}: ${v.name}, ${v.city}, ${dollars(v.job.total)}`
+        : `${v.job.name} with ${business.name}`
+      : forOwner
+        ? `Quote visit: ${v.name}, ${v.city}`
+        : `Free quote visit with ${business.name}`,
     location: addressOf(v),
-    description: forOwner
-      ? `Arrival window. ${services}. Phone ${v.phone}.${v.notes ? ` Notes: ${v.notes}` : ""}`
-      : `${business.name} arrives in this window to look at the job and give you a price. For: ${services}. Questions: ${business.phone.display}.`,
+    description: v.job
+      ? forOwner
+        ? `Arrival window. ${v.job.size}. ${v.job.lines.map((l) => l.label).join("; ")}. About ${formatMinutes(v.job.minutes)}. Total ${dollars(v.job.total)}. Phone ${v.phone}.${v.notes ? ` Notes: ${v.notes}` : ""}`
+        : `${business.name} arrives in this window. ${v.job.name}, ${dollars(v.job.total)}. Questions: ${business.phone.display}.`
+      : forOwner
+        ? `Arrival window. ${services}. Phone ${v.phone}.${v.notes ? ` Notes: ${v.notes}` : ""}`
+        : `${business.name} arrives in this window to look at the job and give you a price. For: ${services}. Questions: ${business.phone.display}.`,
   });
 }
 
 /** Books a free quote visit: checks the time is still open, saves it, sends emails. */
 export async function bookVisit(deps: Deps, d: VisitData): Promise<BookResult> {
   const b = settings();
+  // Free quote visits are for homes near base; farther out, photos or a booked job.
+  const zone = zipZone(d.zip);
+  if (zone === null || !homeZones.includes(zone))
+    return { ok: false, error: "outside_visit_zone" };
   const slot = findSlot(b, deps.now(), d.slot);
   if (!slot) return { ok: false, error: "slot_gone" };
 
@@ -188,8 +249,8 @@ export async function bookVisit(deps: Deps, d: VisitData): Promise<BookResult> {
   if (!release) return { ok: false, error: "busy" };
   let visit: VisitRecord;
   try {
-    const day = (await deps.store.days([slot.date]))[slot.date] ?? {};
-    if (openSlots([slot], Object.values(day)).length === 0)
+    const busy = await dayBusy(deps.store, slot.date);
+    if (openSlots([slot], busy).length === 0)
       return { ok: false, error: "slot_taken" };
     visit = {
       id: deps.newId("v"),
@@ -294,6 +355,16 @@ export async function bookVisit(deps: Deps, d: VisitData): Promise<BookResult> {
   };
 }
 
+/** Busy times on one day, plan repeats included. */
+export async function dayBusy(store: Store, date: string): Promise<Interval[]> {
+  const b = settings();
+  const [day, plans] = await Promise.all([
+    store.days([date]).then((d) => d[date] ?? {}),
+    store.listPlans(),
+  ]);
+  return [...Object.values(day), ...planRepeats(plans, date, date, b.timeZone)];
+}
+
 /* ------------------------------------------------------------------ */
 /* Customer's cancel link                                              */
 /* ------------------------------------------------------------------ */
@@ -301,19 +372,29 @@ export async function bookVisit(deps: Deps, d: VisitData): Promise<BookResult> {
 export type ViewResult =
   | {
       ok: true;
-      status: "booked" | "past";
+      /** "none": the first visit has passed and only a repeat plan is left. */
+      status: "booked" | "past" | "none";
       day: string;
       window: string;
       services: string[];
+      job?: { name: string; total: number };
+      /** The repeat plan, while it is active. */
+      plan?: { label: string; name: string };
     }
   | { ok: false; error: "bad_token" | "not_found" };
+
+/** "p_<hex>": the plan that started with this visit. */
+export const planIdFor = (visitId: string) => `p_${visitId.slice(2)}`;
 
 async function loadByToken(deps: Deps, token: string) {
   const id = readVisitToken(deps.linkSecret, token);
   if (!id) return { error: "bad_token" as const };
-  const visit = await deps.store.getVisit(id);
-  if (!visit) return { error: "not_found" as const };
-  return { visit };
+  const [visit, plan] = await Promise.all([
+    deps.store.getVisit(id),
+    deps.store.getPlan(planIdFor(id)),
+  ]);
+  if (!visit && !plan) return { error: "not_found" as const };
+  return { visit, plan };
 }
 
 /** What the cancel page shows. No names, phone numbers or addresses. */
@@ -324,15 +405,35 @@ export async function viewVisit(
   const r = await loadByToken(deps, token);
   if (r.error !== undefined) return { ok: false, error: r.error };
   const b = settings();
-  const slot = { start: r.visit.start, arrivalEnd: r.visit.arrivalEnd };
+  const plan = r.plan
+    ? { plan: { label: r.plan.label, name: r.plan.name } }
+    : {};
+  if (!r.visit)
+    return {
+      ok: true,
+      status: "none",
+      day: "",
+      window: "",
+      services: [],
+      ...plan,
+    };
+  const v = r.visit;
   return {
     ok: true,
-    status: r.visit.start <= deps.now() ? "past" : "booked",
-    day: formatDay(r.visit.date),
-    window: formatWindow(slot, b.timeZone),
-    services: serviceLabels(r.visit.services),
+    status: v.start <= deps.now() ? "past" : "booked",
+    day: formatDay(v.date),
+    window: formatWindow(
+      { start: v.start, arrivalEnd: v.arrivalEnd },
+      b.timeZone,
+    ),
+    services: v.job ? [v.job.name] : serviceLabels(v.services),
+    ...(v.job ? { job: { name: v.job.name, total: v.job.total } } : {}),
+    ...plan,
   };
 }
+
+const kindWord = (v: VisitRecord) =>
+  v.kind === "job" ? "booking" : "quote visit";
 
 /** Removes a visit from the calendar and tells the other side. */
 async function removeVisit(
@@ -344,13 +445,15 @@ async function removeVisit(
   await deps.store.removeEntry(visit.date, visit.id);
   await deps.store.deleteVisit(visit.id);
   const when = `${formatDay(visit.date)}, ${formatWindow(visit, b.timeZone)}`;
+  const what = visit.job ? visit.job.name : "Free quote visit";
   if (by === "customer") {
     await deps.notify({
       to: "owner",
-      subject: `Quote visit cancelled: ${when}, ${visit.city}`,
+      subject: `Cancelled: ${what}, ${when}, ${visit.city}`,
       text: [
-        "The customer cancelled this free quote visit online. The time is open again on your calendar.",
+        `The customer cancelled this ${kindWord(visit)} online. The time is open again on your calendar.`,
         "",
+        `What:   ${what}${visit.job ? `, ${dollars(visit.job.total)}` : ""}`,
         `When:   ${when}`,
         `Name:   ${visit.name}`,
         `Phone:  ${visit.phone}`,
@@ -359,7 +462,7 @@ async function removeVisit(
         "Open the attached file to take it off your phone's calendar.",
       ].join("\n"),
       ics: {
-        filename: "cancelled-visit.ics",
+        filename: "cancelled.ics",
         content: visitIcs(visit, true, deps.now(), "CANCEL"),
       },
     });
@@ -369,34 +472,62 @@ async function removeVisit(
   const verb = business.phone.texts ? "call or text" : "call";
   return deps.notify({
     to: visit.email,
-    subject: `Your ${business.name} quote visit on ${formatDay(visit.date)} is cancelled`,
+    subject: `Your ${business.name} ${kindWord(visit)} on ${formatDay(visit.date)} is cancelled`,
     text: [
       `Hi ${visit.name},`,
       "",
-      `We had to cancel your free quote visit on ${when}. Sorry about that.`,
-      `Please ${verb} ${business.phone.display}, or book a new time at ${absoluteUrl("/quote")}.`,
+      `We had to cancel your ${visit.job ? visit.job.name.toLowerCase() : "free quote visit"} on ${when}. Sorry about that.`,
+      `Please ${verb} ${business.phone.display}, or book a new time at ${absoluteUrl(visit.job ? "/book" : "/quote")}.`,
       "",
       business.name,
     ].join("\n"),
     ics: {
-      filename: "cancelled-visit.ics",
+      filename: "cancelled.ics",
       content: visitIcs(visit, false, deps.now(), "CANCEL"),
     },
   });
 }
 
-/** Cancels from the customer's link, any time before the arrival window starts. */
+/** Stops a repeat plan. The customer's details in it are deleted. */
+async function stopPlan(
+  deps: Deps,
+  plan: PlanRecord,
+  by: "customer" | "owner",
+): Promise<void> {
+  await deps.store.removePlan(plan.id);
+  if (by !== "customer") return;
+  await deps.notify({
+    to: "owner",
+    subject: `Plan stopped: ${plan.name}, ${plan.customer.city}`,
+    text: [
+      "The customer stopped this repeat plan online. Its repeat visits are off your calendar.",
+      "",
+      `Plan:   ${plan.name}, ${plan.label.toLowerCase()}`,
+      `Name:   ${plan.customer.name}`,
+      `Phone:  ${plan.customer.phone}`,
+      `Where:  ${addressOf(plan.customer)}`,
+    ].join("\n"),
+  });
+}
+
+/**
+ * Cancels from the customer's link: the booked visit, any time before its
+ * arrival window starts, and the repeat plan it started, if any.
+ */
 export async function cancelByToken(
   deps: Deps,
   token: string,
 ): Promise<
-  { ok: true } | { ok: false; error: "bad_token" | "not_found" | "too_late" }
+  | { ok: true; planStopped: boolean }
+  | { ok: false; error: "bad_token" | "not_found" | "too_late" }
 > {
   const r = await loadByToken(deps, token);
   if (r.error !== undefined) return { ok: false, error: r.error };
-  if (!(r.visit.start > deps.now())) return { ok: false, error: "too_late" };
-  await removeVisit(deps, r.visit, "customer");
-  return { ok: true };
+  const upcoming = r.visit && r.visit.start > deps.now();
+  if (!upcoming && !r.plan) return { ok: false, error: "too_late" };
+  if (upcoming && r.visit) await removeVisit(deps, r.visit, "customer");
+  if (r.plan) await stopPlan(deps, r.plan, "customer");
+  return { ok: true, planStopped: Boolean(r.plan) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -416,6 +547,44 @@ export type OwnerVisit = {
   services: string[];
   notes: string;
   bookedAt: number;
+  /** Jobs booked online with a price. */
+  job?: {
+    name: string;
+    size: string;
+    lines: string[];
+    total: number;
+    tripFee: number;
+    length: string;
+    plan?: string;
+    neighborOff?: number;
+  };
+};
+
+/** A repeat visit of a plan. Not stored on its own: it repeats from the first visit. */
+export type OwnerRepeat = {
+  kind: "repeat";
+  /** The plan id. */
+  id: string;
+  date: string;
+  start: number;
+  when: string;
+  name: string;
+  phone: string;
+  address: string;
+  plan: string;
+  total: number;
+};
+
+/** An active repeat plan, for the owner's list of plans. */
+export type OwnerPlan = {
+  id: string;
+  name: string;
+  label: string;
+  customer: string;
+  phone: string;
+  address: string;
+  perVisit: number;
+  since: string;
 };
 
 export type OwnerBlock = {
@@ -430,11 +599,13 @@ export type OwnerBlock = {
 export type OwnerDay = {
   date: string;
   day: string;
-  items: (OwnerVisit | OwnerBlock)[];
+  items: (OwnerVisit | OwnerBlock | OwnerRepeat)[];
 };
 
 /** How far ahead the owner page lists visits and time off. */
 const OWNER_DAYS_AHEAD = 400;
+/** How far ahead the owner page lists repeat visits of plans. */
+const OWNER_REPEAT_DAYS = 60;
 
 function blockLabel(e: DayEntry, date: string, tz: string): string {
   const day = wholeDay(date, tz);
@@ -444,19 +615,58 @@ function blockLabel(e: DayEntry, date: string, tz: string): string {
   return formatWindow({ start: e.start, arrivalEnd: e.end }, tz);
 }
 
-/** Everything from today on: visits with their details, and time off. */
-export async function ownerCalendar(deps: Deps): Promise<OwnerDay[]> {
+function ownerVisit(v: VisitRecord, tz: string): OwnerVisit {
+  return {
+    kind: "visit",
+    id: v.id,
+    date: v.date,
+    start: v.start,
+    when: formatWindow(v, tz),
+    name: v.name,
+    phone: v.phone,
+    email: v.email,
+    address: addressOf(v),
+    services: v.job ? [v.job.name] : serviceLabels(v.services),
+    notes: v.notes,
+    bookedAt: v.createdAt,
+    ...(v.job
+      ? {
+          job: {
+            name: v.job.name,
+            size: v.job.size,
+            lines: v.job.lines.map((l) => l.label),
+            total: v.job.total,
+            tripFee: v.job.tripFee,
+            length: formatMinutes(v.job.minutes),
+            ...(v.job.plan ? { plan: v.job.plan.label } : {}),
+            ...(v.job.neighborOff ? { neighborOff: v.job.neighborOff } : {}),
+          },
+        }
+      : {}),
+  };
+}
+
+export type OwnerCalendar = {
+  days: OwnerDay[];
+  /** Visits and jobs of the last few weeks, newest first, for review requests. */
+  recent: OwnerVisit[];
+  plans: OwnerPlan[];
+};
+
+/** Everything from today on (visits, jobs, plan repeats, time off), recent jobs and active plans. */
+export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
   const b = settings();
   const today = localParts(deps.now(), b.timeZone).date;
-  const days = await busyOn(
-    deps.store,
-    today,
-    addDays(today, OWNER_DAYS_AHEAD),
-  );
-  const visitIds = Object.values(days).flatMap((d) =>
-    Object.entries(d)
-      .filter(([, e]) => e.kind === "visit")
-      .map(([id]) => id),
+  const [days, past, plans] = await Promise.all([
+    busyOn(deps.store, today, addDays(today, OWNER_DAYS_AHEAD)),
+    busyOn(deps.store, addDays(today, -b.keepDays), addDays(today, -1)),
+    deps.store.listPlans(),
+  ]);
+  const visitIds = [...Object.values(days), ...Object.values(past)].flatMap(
+    (d) =>
+      Object.entries(d)
+        .filter(([, e]) => e.kind === "visit")
+        .map(([id]) => id),
   );
   const records = new Map(
     (await deps.store.getVisits(visitIds))
@@ -464,43 +674,94 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerDay[]> {
       .map((v) => [v.id, v]),
   );
 
-  return Object.entries(days)
-    .sort(([a], [z]) => a.localeCompare(z))
-    .map(([date, entries]) => ({
-      date,
-      day: formatDay(date),
-      items: Object.entries(entries)
-        .sort(([, x], [, y]) => x.start - y.start)
-        .map(([id, e]): OwnerVisit | OwnerBlock | null => {
-          if (e.kind === "block")
-            return {
-              kind: "block",
-              id,
-              date,
-              start: e.start,
-              when: blockLabel(e, date, b.timeZone),
-              note: e.note ?? "",
-            };
-          const v = records.get(id);
-          if (!v) return null;
-          return {
-            kind: "visit",
-            id,
-            date,
-            start: v.start,
-            when: formatWindow(v, b.timeZone),
-            name: v.name,
-            phone: v.phone,
-            email: v.email,
-            address: addressOf(v),
-            services: serviceLabels(v.services),
-            notes: v.notes,
-            bookedAt: v.createdAt,
-          };
-        })
-        .filter((x): x is OwnerVisit | OwnerBlock => x !== null),
-    }))
-    .filter((d) => d.items.length > 0);
+  const byDate = new Map<string, (OwnerVisit | OwnerBlock | OwnerRepeat)[]>();
+  const add = (date: string, item: OwnerVisit | OwnerBlock | OwnerRepeat) =>
+    byDate.set(date, [...(byDate.get(date) ?? []), item]);
+
+  for (const [date, entries] of Object.entries(days)) {
+    for (const [id, e] of Object.entries(entries)) {
+      if (e.kind === "block") {
+        add(date, {
+          kind: "block",
+          id,
+          date,
+          start: e.start,
+          when: blockLabel(e, date, b.timeZone),
+          note: e.note ?? "",
+        });
+        continue;
+      }
+      const v = records.get(id);
+      if (v) add(date, ownerVisit(v, b.timeZone));
+    }
+  }
+  for (const r of planRepeats(
+    plans,
+    today,
+    addDays(today, OWNER_REPEAT_DAYS),
+    b.timeZone,
+  )) {
+    add(r.date, {
+      kind: "repeat",
+      id: r.plan.id,
+      date: r.date,
+      start: r.start,
+      when: formatWindow(
+        {
+          start: r.start,
+          arrivalEnd: r.start + b.arrivalWindowMinutes * 60_000,
+        },
+        b.timeZone,
+      ),
+      name: r.plan.customer.name,
+      phone: r.plan.customer.phone,
+      address: addressOf(r.plan.customer),
+      plan: `${r.plan.name}, ${r.plan.label.toLowerCase()}`,
+      total: r.plan.perVisit,
+    });
+  }
+
+  const recent = Object.values(past)
+    .flatMap((entries) => Object.keys(entries))
+    .map((id) => records.get(id))
+    .filter((v): v is VisitRecord => v !== undefined)
+    .sort((x, y) => y.start - x.start)
+    .map((v) => ownerVisit(v, b.timeZone));
+
+  return {
+    days: [...byDate]
+      .sort(([a], [z]) => a.localeCompare(z))
+      .map(([date, items]) => ({
+        date,
+        day: formatDay(date),
+        items: items.sort((x, y) => x.start - y.start),
+      })),
+    recent,
+    plans: plans
+      .sort((x, y) => x.createdAt - y.createdAt)
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        label: p.label,
+        customer: p.customer.name,
+        phone: p.customer.phone,
+        address: addressOf(p.customer),
+        perVisit: p.perVisit,
+        since: formatDay(p.firstDate),
+      })),
+  };
+}
+
+/** Owner stops a repeat plan. */
+export async function ownerStopPlan(
+  deps: Deps,
+  id: string,
+): Promise<{ ok: boolean }> {
+  if (!/^p_[0-9a-f]{20}$/.test(id)) return { ok: false };
+  const plan = await deps.store.getPlan(id);
+  if (!plan) return { ok: false };
+  await stopPlan(deps, plan, "owner");
+  return { ok: true };
 }
 
 /** Owner cancels a visit. Returns whether the customer was emailed. */

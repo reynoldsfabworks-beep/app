@@ -256,7 +256,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
       {
         title: "Choose a guard",
-        body: "We walk through the options and their trade-offs, and confirm the exact price at the quote visit.",
+        body: "We walk through the options and their trade-offs, and confirm the exact price before any work starts.",
       },
       {
         title: "Clean, then install",
@@ -459,7 +459,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["dryer-vent-signs", "quote"],
-    guides: [],
+    guides: ["how-often-to-clean-dryer-vents"],
     cta: {
       heading: "Dryer taking forever?",
       body: "Book a dryer vent cleaning. Calling is the quickest way to get on the schedule.",
@@ -528,7 +528,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["soft-washing-plants", "quote"],
-    guides: [],
+    guides: ["soft-washing-vs-pressure-washing"],
     cta: {
       heading: "Time for a fresh look?",
       body: "Book a soft wash for your house or fence. Calling is the quickest way to get on the schedule.",
@@ -598,7 +598,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["solar-how-often", "quote"],
-    guides: [],
+    guides: ["how-often-to-clean-solar-panels-bay-area"],
     cta: {
       heading: "Ready for clean panels?",
       body: "Book a solar panel cleaning. Calling is the quickest way to get on the schedule.",
@@ -669,7 +669,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["driveway-how-often", "quote"],
-    guides: [],
+    guides: ["soft-washing-vs-pressure-washing"],
     cta: {
       heading: "Driveway looking tired?",
       body: "Book a driveway and concrete cleaning. Calling is the quickest way to get on the schedule.",

@@ -8,22 +8,8 @@ export const visitServiceOptions = serviceOptions;
 const phoneDigits = (v: string) => v.replace(/\D/g, "");
 const serviceValues = visitServiceOptions.map((o) => o.value);
 
-export const visitSchema = z.object({
-  services: z
-    .array(z.string())
-    .transform((list) => [
-      ...new Set(list.filter((v) => serviceValues.includes(v))),
-    ])
-    .refine(
-      (list) => list.length > 0,
-      "Please choose what you need a quote for.",
-    ),
-  slot: z
-    .string({ error: "Please pick a day and arrival window." })
-    .regex(
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/,
-      "Please pick a day and arrival window.",
-    ),
+/** Who and where: the same on a quote visit and a booked job. */
+const contactFields = {
   name: z
     .string()
     .trim()
@@ -72,7 +58,52 @@ export const visitSchema = z.object({
   }),
   /** Honeypot: people never see or fill this. */
   company: z.string().max(200).default(""),
+};
+
+const slotField = z
+  .string({ error: "Please pick a day and arrival window." })
+  .regex(
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/,
+    "Please pick a day and arrival window.",
+  );
+
+export const visitSchema = z.object({
+  services: z
+    .array(z.string())
+    .transform((list) => [
+      ...new Set(list.filter((v) => serviceValues.includes(v))),
+    ])
+    .refine(
+      (list) => list.length > 0,
+      "Please choose what you need a quote for.",
+    ),
+  slot: slotField,
+  ...contactFields,
 });
+
+const optionalNumber = z.coerce.number().optional();
+
+/** A job booked online at its listed price. The server prices it again. */
+export const jobSchema = z.object({
+  kind: z.literal("job"),
+  job: z.object({
+    offer: z.string().max(60),
+    stories: optionalNumber,
+    sqft: optionalNumber,
+    option: z.string().max(60).optional(),
+    qty: optionalNumber,
+    extras: z
+      .record(z.string().max(60), z.coerce.number().int().min(0).max(1000))
+      .default({}),
+    plan: z.string().max(60).default(""),
+  }),
+  slot: slotField,
+  /** A neighbor's share link token, for the neighbor deal. */
+  neighbor: z.string().max(80).default(""),
+  ...contactFields,
+});
+
+export type JobData = z.infer<typeof jobSchema>;
 
 export type VisitData = z.infer<typeof visitSchema>;
 

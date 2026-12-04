@@ -1,0 +1,539 @@
+import { business } from "./business";
+
+/**
+ * Jobs customers can price and book online, without a quote visit.
+ *
+ * Every price here shows on the site and is what the customer is charged,
+ * as long as the job matches what they entered. Change any number and
+ * redeploy. Gutter cleaning prices live in `pricing` in config/business.ts
+ * and are read from there.
+ *
+ * Prices set Dec 4, 2026 from Bay Area price research, a little under the
+ * usual local range. See docs/PRICING.md for the sources.
+ */
+
+export type Stories = 1 | 2 | 3;
+
+/** How the main part of a job is measured and priced. */
+export type Measure =
+  /** By the home's living area and stories, like gutter cleaning. */
+  | {
+      kind: "home";
+      perSqFt: Record<Stories, number>;
+      /** Work minutes per 1,000 sq ft on one story. */
+      minutesPer1000: number;
+      /** Multiplies the minutes for taller homes. */
+      storyFactor: Record<Stories, number>;
+    }
+  /** Pick one size, e.g. a one-car or two-car driveway. */
+  | {
+      kind: "choice";
+      label: string;
+      options: { id: string; label: string; price: number; minutes: number }[];
+    }
+  /** A number of things: panels, cans, dogs, feet of fence. */
+  | {
+      kind: "count";
+      label: string;
+      unit: string;
+      units: string;
+      /** Price for the first one. */
+      first: number;
+      /** Price for each one after the first. */
+      each: number;
+      min: number;
+      max: number;
+      default: number;
+      /** Work minutes for each one. */
+      minutesEach: number;
+    }
+  /** Hours of work at an hourly rate. */
+  | {
+      kind: "hours";
+      label: string;
+      rate: number;
+      min: number;
+      max: number;
+      default: number;
+    };
+
+/** Something added to the job. Yes/no, or a number of them when `per` is set. */
+export type Extra = {
+  id: string;
+  label: string;
+  /** Price, or price per one when `per` is set. */
+  price: number;
+  minutes: number;
+  per?: { unit: string; units: string; max: number; default?: number };
+  /** Price per unit of the main measure instead (e.g. per foot of fence). */
+  perMeasureUnit?: boolean;
+  hint?: string;
+};
+
+/**
+ * A repeat schedule. `factor` multiplies the price of each visit: 0.9 is
+ * 10% off. Repeat visits come back on the same weekday and time.
+ */
+export type Plan = {
+  id: string;
+  label: string;
+  everyWeeks: number;
+  factor: number;
+};
+
+export type Offer = {
+  id: string;
+  /** Shown on the booking page and in emails. */
+  name: string;
+  /** Service page slug in config/services.ts, if it has one. */
+  service?: string;
+  /** One line under the name on the booking page. */
+  blurb: string;
+  /** What the price covers, one short sentence. */
+  includes: string;
+  measure: Measure;
+  extras: Extra[];
+  /** Smallest total for one visit, before the trip fee. */
+  minimum: number;
+  /** Minutes to set up and pack up, on top of the work. */
+  baseMinutes: number;
+  /** Repeat schedules, besides a one-time visit. */
+  plans?: Plan[];
+  /** True when the job is only sold as a repeat plan. */
+  planOnly?: boolean;
+  /** A discount when all the listed extras are chosen. */
+  bundle?: { label: string; extras: string[]; factor: number };
+};
+
+const p = business.pricing;
+
+export const offers: Offer[] = [
+  {
+    id: "gutter-cleaning",
+    name: "Gutter cleaning",
+    service: "gutter-cleaning",
+    blurb: "Priced by the size of your home and how many stories it has.",
+    includes:
+      "Every gutter cleared by hand, downspouts checked, debris bagged and hauled away, and photos when we finish.",
+    measure: {
+      kind: "home",
+      perSqFt: p.perSqFt,
+      minutesPer1000: 35,
+      storyFactor: { 1: 1, 2: 1.3, 3: 1.6 },
+    },
+    extras: [
+      {
+        id: "downspout-flushing",
+        label: p.addOns["downspout-flushing"]?.label ?? "Downspout flushing",
+        price: p.addOns["downspout-flushing"]?.price ?? 15,
+        minutes: 5,
+        per: { unit: "downspout", units: "downspouts", max: 20, default: 4 },
+        hint: "Most homes have 4 to 6.",
+      },
+      {
+        id: "roof-edge-debris-removal",
+        label:
+          p.addOns["roof-edge-debris-removal"]?.label ??
+          "Roof-edge debris removal",
+        price: p.addOns["roof-edge-debris-removal"]?.price ?? 75,
+        minutes: 30,
+        hint: "Leaves and needles cleared from the roof edge and valleys.",
+      },
+      {
+        id: "dryer-vent-same-visit",
+        label: "Dryer vent cleaning, same visit",
+        price: 99,
+        minutes: 50,
+        hint: "$30 less than booking it on its own.",
+      },
+    ],
+    minimum: p.minimumJob,
+    baseMinutes: 45,
+    plans: [
+      {
+        id: "twice-a-year",
+        label: "Twice a year, spring and fall",
+        everyWeeks: 26,
+        factor: 0.9,
+      },
+    ],
+    bundle: {
+      label: "Rainy-season package",
+      extras: ["downspout-flushing", "roof-edge-debris-removal"],
+      factor: 0.9,
+    },
+  },
+  {
+    id: "dryer-vent-cleaning",
+    name: "Dryer vent cleaning",
+    service: "dryer-vent-cleaning",
+    blurb: "A flat price per dryer vent.",
+    includes:
+      "Lint cleared from the vent duct, from the back of the dryer to the outside wall, the outside hood cleaned, and the duct checked for crushed or loose sections.",
+    measure: {
+      kind: "count",
+      label: "Dryer vents",
+      unit: "vent",
+      units: "vents",
+      first: 129,
+      each: 79,
+      min: 1,
+      max: 3,
+      default: 1,
+      minutesEach: 45,
+    },
+    extras: [
+      {
+        id: "roof-exit",
+        label: "The vent comes out on the roof",
+        price: 60,
+        minutes: 30,
+      },
+    ],
+    minimum: 129,
+    baseMinutes: 15,
+    plans: [
+      { id: "yearly", label: "Once a year", everyWeeks: 52, factor: 0.9 },
+    ],
+  },
+  {
+    id: "house-soft-wash",
+    name: "House soft washing",
+    service: "soft-washing",
+    blurb: "Priced by the size of your home and how many stories it has.",
+    includes:
+      "All outside walls, eaves and trim washed with a low-pressure soft wash, and plants rinsed before and after.",
+    measure: {
+      kind: "home",
+      perSqFt: { 1: 0.22, 2: 0.26, 3: 0.32 },
+      minutesPer1000: 75,
+      storyFactor: { 1: 1, 2: 1.25, 3: 1.5 },
+    },
+    extras: [
+      {
+        id: "gutter-faces",
+        label: "Wash the outside of the gutters",
+        price: 69,
+        minutes: 30,
+      },
+    ],
+    minimum: 349,
+    baseMinutes: 60,
+  },
+  {
+    id: "fence-soft-wash",
+    name: "Fence soft washing",
+    service: "soft-washing",
+    blurb: "Priced by the length of the fence, for wood or vinyl up to 6 feet.",
+    includes:
+      "The gray, weathered surface and green growth washed off with low pressure, and plants rinsed before and after.",
+    measure: {
+      kind: "count",
+      label: "Length of fence",
+      unit: "foot",
+      units: "feet",
+      first: 1.1,
+      each: 1.1,
+      min: 20,
+      max: 600,
+      default: 100,
+      minutesEach: 0.6,
+    },
+    extras: [
+      {
+        id: "both-sides",
+        label: "Wash both sides",
+        price: 0.9,
+        minutes: 0.5,
+        perMeasureUnit: true,
+      },
+    ],
+    minimum: 175,
+    baseMinutes: 30,
+  },
+  {
+    id: "solar-panel-cleaning",
+    name: "Solar panel cleaning",
+    service: "solar-panel-cleaning",
+    blurb: "Priced per panel. Count them on your solar app or from the street.",
+    includes:
+      "Each panel washed with a soft brush and water, never a pressure washer, and photos when we finish.",
+    measure: {
+      kind: "count",
+      label: "Solar panels",
+      unit: "panel",
+      units: "panels",
+      first: 8,
+      each: 8,
+      min: 4,
+      max: 60,
+      default: 20,
+      minutesEach: 2.5,
+    },
+    extras: [
+      {
+        id: "second-story",
+        label: "The panels are on a two-story roof",
+        price: 50,
+        minutes: 30,
+      },
+    ],
+    minimum: 149,
+    baseMinutes: 30,
+    plans: [
+      {
+        id: "twice-a-year",
+        label: "Twice a year",
+        everyWeeks: 26,
+        factor: 0.9,
+      },
+    ],
+  },
+  {
+    id: "driveway-cleaning",
+    name: "Driveway and concrete cleaning",
+    service: "driveway-and-concrete-cleaning",
+    blurb:
+      "Priced by the size of the driveway, plus any walks, patios or stains.",
+    includes:
+      "The concrete pressure washed and rinsed, with grime washed out of cracks and joints, and wash water kept out of the storm drain.",
+    measure: {
+      kind: "choice",
+      label: "Driveway size",
+      options: [
+        {
+          id: "one-car",
+          label: "One car wide (about 300 sq ft)",
+          price: 149,
+          minutes: 60,
+        },
+        {
+          id: "two-car",
+          label: "Two cars wide (about 600 sq ft)",
+          price: 199,
+          minutes: 90,
+        },
+        {
+          id: "three-car",
+          label: "Three cars wide or extra long (about 900 sq ft)",
+          price: 269,
+          minutes: 120,
+        },
+      ],
+    },
+    extras: [
+      {
+        id: "walkway",
+        label: "Front walk and steps",
+        price: 49,
+        minutes: 20,
+      },
+      {
+        id: "patio",
+        label: "Patio or back slab, up to about 300 sq ft",
+        price: 99,
+        minutes: 45,
+      },
+      {
+        id: "oil-stains",
+        label: "Oil stain treatment",
+        price: 25,
+        minutes: 10,
+        per: { unit: "stain", units: "stains", max: 10, default: 1 },
+        hint: "Most stains fade a lot; very old ones may not lift all the way.",
+      },
+    ],
+    minimum: 149,
+    baseMinutes: 20,
+  },
+  {
+    id: "lawn-mowing",
+    name: "Lawn mowing",
+    service: "yard-care-and-landscaping",
+    blurb: "Priced by the size of the lawn. Save with a regular schedule.",
+    includes:
+      "Mowing, edging and trimming, with clippings blown off walks and the driveway.",
+    measure: {
+      kind: "choice",
+      label: "Lawn size",
+      options: [
+        {
+          id: "small",
+          label: "Small (up to about 2,500 sq ft)",
+          price: 55,
+          minutes: 45,
+        },
+        {
+          id: "medium",
+          label: "Medium (about 2,500 to 5,000 sq ft)",
+          price: 70,
+          minutes: 60,
+        },
+        {
+          id: "large",
+          label: "Large (about 5,000 to 8,000 sq ft)",
+          price: 90,
+          minutes: 90,
+        },
+      ],
+    },
+    extras: [],
+    minimum: 55,
+    baseMinutes: 0,
+    plans: [
+      { id: "weekly", label: "Every week", everyWeeks: 1, factor: 0.85 },
+      {
+        id: "every-2-weeks",
+        label: "Every 2 weeks",
+        everyWeeks: 2,
+        factor: 0.9,
+      },
+    ],
+  },
+  {
+    id: "yard-work",
+    name: "Yard work by the hour",
+    service: "yard-care-and-landscaping",
+    blurb: "Leaf cleanup, weeding, trimming and mulch. You pick the hours.",
+    includes:
+      "Whatever you want done in the time you book: leaves, weeds, trimming, blowing and tidying.",
+    measure: {
+      kind: "hours",
+      label: "Hours of work",
+      rate: 60,
+      min: 2,
+      max: 8,
+      default: 3,
+    },
+    extras: [
+      {
+        id: "mulch",
+        label: "Bark mulch, delivered and spread",
+        price: 95,
+        minutes: 30,
+        per: { unit: "cubic yard", units: "cubic yards", max: 10, default: 2 },
+        hint: "One cubic yard covers about 100 sq ft, 3 inches deep.",
+      },
+      {
+        id: "haul-away",
+        label: "Haul away yard waste",
+        price: 49,
+        minutes: 20,
+        per: { unit: "pickup load", units: "pickup loads", max: 3, default: 1 },
+        hint: "Free if it fits in your green bin.",
+      },
+    ],
+    minimum: 120,
+    baseMinutes: 0,
+  },
+  {
+    id: "trash-can-cleaning",
+    name: "Trash can cleaning",
+    blurb: "Washed and deodorized at the curb.",
+    includes:
+      "Each can washed inside and out, deodorized and turned upside down to dry.",
+    measure: {
+      kind: "count",
+      label: "Cans",
+      unit: "can",
+      units: "cans",
+      first: 35,
+      each: 15,
+      min: 1,
+      max: 6,
+      default: 2,
+      minutesEach: 10,
+    },
+    extras: [],
+    minimum: 35,
+    baseMinutes: 15,
+    plans: [
+      {
+        id: "every-4-weeks",
+        label: "Every 4 weeks",
+        everyWeeks: 4,
+        factor: 0.7,
+      },
+    ],
+  },
+  {
+    id: "dog-waste-cleanup",
+    name: "Dog waste cleanup, one time",
+    blurb: "The whole yard cleared once. Good before a party or a move.",
+    includes: "The yard walked and every pile bagged and taken away.",
+    measure: {
+      kind: "count",
+      label: "Dogs",
+      unit: "dog",
+      units: "dogs",
+      first: 65,
+      each: 15,
+      min: 1,
+      max: 5,
+      default: 1,
+      minutesEach: 20,
+    },
+    extras: [],
+    minimum: 65,
+    baseMinutes: 15,
+  },
+  {
+    id: "dog-waste-pickup",
+    name: "Dog waste pickup plan",
+    blurb: "We come every week or every 2 weeks, on the same day.",
+    includes:
+      "The yard walked and every pile bagged and taken away, each visit.",
+    measure: {
+      kind: "count",
+      label: "Dogs",
+      unit: "dog",
+      units: "dogs",
+      first: 20,
+      each: 5,
+      min: 1,
+      max: 5,
+      default: 1,
+      minutesEach: 5,
+    },
+    extras: [],
+    minimum: 20,
+    baseMinutes: 10,
+    planOnly: true,
+    plans: [
+      { id: "weekly", label: "Every week", everyWeeks: 1, factor: 1 },
+      {
+        id: "every-2-weeks",
+        label: "Every 2 weeks",
+        everyWeeks: 2,
+        factor: 1.4,
+      },
+    ],
+  },
+];
+
+/**
+ * Trip fee by travel zone, from config/zipZones (straight-line miles from
+ * Newark): zone 1 up to 35, zone 2 up to 60, zone 3 up to 90, zone 4 up to
+ * 125. Added once per visit.
+ */
+export const tripFees: Record<1 | 2 | 3 | 4, number> = {
+  1: 0,
+  2: 35,
+  3: 65,
+  4: 95,
+};
+
+/** Free quote visits and repeat plans (other than twice a year) are for homes in these zones. */
+export const homeZones: (1 | 2 | 3 | 4)[] = [1];
+
+/** Plans that repeat this often or less are open to every zone. */
+export const plansEverywhereAtLeastWeeks = 26;
+
+/**
+ * Off each home when a neighbor in the same ZIP code books the same day
+ * through the customer's neighbor link. 0 turns the deal off.
+ */
+export const neighborDiscount = 20;
+
+/** Online jobs must be done by this time ("HH:MM"), so work ends in daylight. */
+export const jobsDoneBy = "17:00";

@@ -28,9 +28,7 @@ export function HandymanSection() {
             you know whether we can take it on and what it would cost.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <QuoteButton href={`/quote?service=${handyman.slug}`}>
-              Describe your job
-            </QuoteButton>
+            <QuoteButton service={handyman.slug}>Describe your job</QuoteButton>
           </div>
         </div>
         <div className="surface-dark rounded-card bg-navy p-6 text-white">

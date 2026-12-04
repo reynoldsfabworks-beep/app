@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { business } from "@config/business";
 import { counties } from "@config/areas";
 import { homePageServices } from "@config/services";
+import { WaysToSave } from "@/components/content/WaysToSave";
 import { FaqList } from "@/components/content/FaqList";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { ReviewsSection } from "@/components/home/Reviews";
@@ -11,12 +13,15 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { QuickQuoteCard } from "@/components/tools/QuickQuote";
-import { CallButton, QuoteButton } from "@/components/ui/buttons";
+import { CallButton, QuoteButton, TextButton } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
 import { getFaqsById } from "@/content/faq";
 import { homeCopy, howItWorks, pages, whyChooseUs } from "@/content/pages";
+import { homeSeasonFor } from "@/content/seasonal";
 import { countyPath } from "@/lib/areas";
-import { quoteVisitsOnline } from "@/lib/bookingStatus";
+import { jobsOnline } from "@/lib/cta";
+import { fromPrice, getOffer, dollars } from "@/lib/jobPrice";
+import { bayAreaMonth } from "@/lib/season";
 import { showPlaceholders } from "@/lib/site";
 import { publicReviews } from "@/lib/publicReviews";
 import { faqSchema } from "@/lib/schema";
@@ -26,12 +31,26 @@ const copy = pages.home;
 
 export const metadata = pageMetadata(copy);
 
+/** Month is read inside a cached function, so the page stays static and refreshes daily. */
+async function currentMonth(): Promise<number> {
+  "use cache";
+  cacheLife("days");
+  return bayAreaMonth(new Date());
+}
+
 /**
  * The home page, kept short: who we are, what we do, what customers say,
  * how it works, price and area, a few questions, then call or book.
  */
 export default async function HomePage() {
   const reviews = await publicReviews();
+  const season = homeSeasonFor(await currentMonth());
+  const seasonOffer = getOffer(season.offer);
+  // Services in season first, then the rest in their usual order.
+  const services = [
+    ...season.featured.filter((s) => homePageServices.includes(s)),
+    ...homePageServices.filter((s) => !season.featured.includes(s)),
+  ];
   // Hours and insurance are already in the quick facts strip.
   const why = whyChooseUs()
     .filter(
@@ -39,7 +58,7 @@ export default async function HomePage() {
         w.title !== "Open 24 hours" && w.title !== business.insurance?.short,
     )
     .slice(0, 4);
-  const faqs = getFaqsById(["cost", "quote-visit", "how-often", "areas"]);
+  const faqs = getFaqsById(["cost", "book-online", "how-often", "areas"]);
   const coreCounties = counties.filter((c) => c.tier === "core");
 
   // Alternate white and off-white down the page, whatever is shown.
@@ -69,25 +88,29 @@ export default async function HomePage() {
               {homeCopy.heroLine}
             </h1>
             <p className="mt-5 max-w-xl font-display text-xl text-white sm:text-2xl">
-              {homeCopy.valueProp}
+              {season.valueProp}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <CallButton location="hero" className="text-lg" />
+              <TextButton
+                location="hero-text"
+                tone="dark"
+                className="text-lg"
+              />
             </div>
           </div>
           <QuickQuoteCard
             id="hero-quote"
             heading={
-              quoteVisitsOnline()
-                ? `Book a ${business.freeQuotes ? "free " : ""}quote visit`
-                : "Get a gutter cleaning price"
+              jobsOnline() ? season.cardHeading : "Get a gutter cleaning price"
             }
             intro={
-              quoteVisitsOnline()
-                ? "Enter your ZIP code, then pick a day and time."
+              jobsOnline() && seasonOffer
+                ? `${seasonOffer.name} from ${dollars(fromPrice(seasonOffer))}. Enter your ZIP code to see your price and open times.`
                 : "Enter your ZIP code to start. You get a price before any work starts."
             }
             service="gutter-cleaning"
+            offer={season.offer}
             className="mx-auto w-full max-w-md lg:justify-self-end"
           />
         </div>
@@ -100,7 +123,7 @@ export default async function HomePage() {
         heading={homeCopy.servicesHeading}
         tone={servicesTone}
       >
-        <ServicesGrid only={homePageServices} withHandyman wide />
+        <ServicesGrid only={services} withHandyman wide />
         <p className="mt-6">
           <Link href="/services" className="font-semibold underline">
             See all services
@@ -143,6 +166,7 @@ export default async function HomePage() {
           <div>
             <h3 className="text-2xl">{homeCopy.costHeading}</h3>
             <p className="mt-3 text-lg">{homeCopy.costBody}</p>
+            <WaysToSave className="mt-5" />
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
               <QuoteButton />
               <Link href="/pricing" className="font-semibold underline">

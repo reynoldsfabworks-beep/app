@@ -24,6 +24,7 @@ import { brandLine } from "@/content/pages";
 import { allCities, type CityWithCounty } from "./areas";
 import { guardEstimate } from "./estimate";
 import { formatMoney } from "./format";
+import { serviceFromPrice } from "./jobPrice";
 import { absoluteUrl, logoPath, siteUrl } from "./site";
 
 type JsonLd = Record<string, unknown>;
@@ -219,6 +220,16 @@ export function offerPrice(
         price: addOn.price,
         priceCurrency: "USD",
         unitText: `per ${addOn.unit}`,
+      },
+    ];
+  // Set prices from config/offers.ts: the lowest starting price.
+  const from = serviceFromPrice(slug);
+  if (from !== null)
+    return [
+      {
+        "@type": "PriceSpecification",
+        minPrice: from,
+        priceCurrency: "USD",
       },
     ];
   return null;

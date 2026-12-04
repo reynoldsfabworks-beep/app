@@ -1,31 +1,16 @@
+import Link from "next/link";
 import { business } from "@config/business";
 import { PageIntro } from "@/components/layout/PageIntro";
-import { BookingForm } from "@/components/tools/BookingForm";
 import { QuoteForm } from "@/components/tools/QuoteForm";
-import { CallButton } from "@/components/ui/buttons";
+import { CallButton, TextButton } from "@/components/ui/buttons";
 import { CameraIcon, CheckIcon, PhoneIcon } from "@/components/ui/icons";
 import { pages } from "@/content/pages";
-import { bookingMode } from "@/lib/bookingStatus";
+import { jobsOnline } from "@/lib/cta";
 import { pageMetadata } from "@/lib/seo";
 
 const copy = pages.quote;
-/** "live" or "demo": customers book a quote visit on the calendar. "off": the request form. */
-const mode = bookingMode();
 
 export const metadata = pageMetadata(copy);
-
-const windowHours = (business.booking?.arrivalWindowMinutes ?? 120) / 60;
-const visitPoints = [
-  `Pick a day and a ${windowHours}-hour arrival window`,
-  "Only open times are shown, so the time you pick is held for you",
-  `We look at the job and give you a price${business.freeQuotes ? ", free" : ""}`,
-  "Nothing to pay when you book, and no obligation",
-  ...(business.travelRadius
-    ? [
-        `We come to homes in the ${business.region} and cities within ${business.travelRadius}`,
-      ]
-    : []),
-];
 
 const tips = [
   "A city or ZIP code is enough for a price. We ask for the street address only when we book.",
@@ -34,41 +19,56 @@ const tips = [
   "For handyman jobs, describe what needs fixing and add a photo if you can.",
 ];
 
+/** The photo quote form. Jobs with a set price are booked on /book. */
 export default function QuotePage() {
-  const visits = mode !== "off";
-  const points = visits ? visitPoints : tips;
+  const online = jobsOnline();
   return (
     <>
       <PageIntro
         heading={copy.heading}
         answer={copy.answer}
-        trail={[
-          {
-            name: visits ? "Book a quote visit" : "Request a quote",
-            path: copy.path,
-          },
-        ]}
+        trail={[{ name: "Send photos for a price", path: copy.path }]}
       >
+        <TextButton location="quote-intro-text" tone="dark" />
         <CallButton location="quote-intro" />
       </PageIntro>
       <div className="bg-off-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.6fr_1fr]">
-          {visits ? <BookingForm demo={mode === "demo"} /> : <QuoteForm />}
+          <QuoteForm />
           <aside
             aria-labelledby="quote-tips"
             className="grid content-start gap-6"
           >
+            {online ? (
+              <div className="rounded-card bg-white p-6 ring-1 ring-line">
+                <h2 className="text-xl">Want a price right now?</h2>
+                <p className="mt-3">
+                  Gutter cleaning, dryer vents, soft washing, solar panels,
+                  driveways, yard care, trash cans and dog waste have set
+                  prices.{" "}
+                  <Link href="/book" className="font-semibold underline">
+                    See your price and book
+                  </Link>
+                  .
+                </p>
+                <p className="mt-3">
+                  Need someone to look first?{" "}
+                  <Link href="/quote/visit" className="font-semibold underline">
+                    Book a {business.freeQuotes ? "free " : ""}quote visit
+                  </Link>{" "}
+                  (homes near {business.baseCity}).
+                </p>
+              </div>
+            ) : null}
             <div className="rounded-card bg-white p-6 ring-1 ring-line">
               <h2 id="quote-tips" className="text-xl">
-                {visits
-                  ? "How a quote visit works"
-                  : "Tips for an accurate quote"}
+                Tips for an accurate quote
               </h2>
               <ul className="mt-4 grid gap-3">
-                {points.map((t, i) => (
+                {tips.map((t, i) => (
                   <li key={t} className="flex gap-3">
                     <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-sky">
-                      {i === 1 && !visits ? (
+                      {i === 1 ? (
                         <CameraIcon className="size-4" />
                       ) : (
                         <CheckIcon className="size-4" />
@@ -85,9 +85,7 @@ export default function QuotePage() {
               </p>
               <p className="mt-2 text-steel-light">
                 {business.phone.texts ? "Call or text" : "Call"} {business.name}{" "}
-                {visits
-                  ? "and we can find a time that works on the phone."
-                  : "and we can sort out a price on the phone."}
+                and we can sort out a price on the phone.
               </p>
               <div className="mt-4">
                 <CallButton location="quote-aside" />

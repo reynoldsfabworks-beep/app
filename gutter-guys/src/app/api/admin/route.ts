@@ -31,6 +31,7 @@ import {
   addTimeOff,
   ownerCalendar,
   ownerCancel,
+  ownerStopPlan,
   removeTimeOff,
 } from "@/lib/visits";
 
@@ -38,7 +39,9 @@ import {
  * POST /api/admin { action, ... }: the owner page's only endpoint.
  *   login   { password }          -> sets the session cookie
  *   logout                        -> clears it
- *   list                          -> upcoming visits and time off
+ *   list                          -> upcoming visits, jobs and time off,
+ *                                    recent jobs and repeat plans
+ *   stopPlan { id }               -> stops a repeat plan
  *   cancel  { id }                -> cancels a visit
  *   block   { from, to?, allDay, start?, end?, note? }
  *   unblock { date, id }
@@ -94,7 +97,11 @@ export async function POST(request: Request) {
 
     switch (body.action) {
       case "list":
-        return json({ ok: true, days: await ownerCalendar(deps) });
+        return json({ ok: true, ...(await ownerCalendar(deps)) });
+      case "stopPlan": {
+        const r = await ownerStopPlan(deps, String(body.id ?? ""));
+        return json(r, r.ok ? 200 : 404);
+      }
       case "cancel": {
         const r = await ownerCancel(deps, String(body.id ?? ""));
         return json(r, r.ok ? 200 : 404);

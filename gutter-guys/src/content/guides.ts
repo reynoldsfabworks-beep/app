@@ -29,6 +29,8 @@ export type Guide = {
 };
 
 const PUBLISHED = "2026-12-03";
+/** The dryer vent, soft washing and solar guides. */
+const GUIDES_2 = "2026-12-04";
 
 export const guides: Guide[] = [
   {
@@ -392,7 +394,7 @@ export const guides: Guide[] = [
     description:
       "What drives the cost of gutter cleaning in the Bay Area: home size, stories, debris, access and extras. Plus how to get an accurate price.",
     answer:
-      "The cost of gutter cleaning in the Bay Area depends mostly on how big and how tall your home is and how much debris has built up. Steep roofs, hard access and extras such as downspout flushing add to the price. The quickest way to a real number is a free quote.",
+      "The cost of gutter cleaning in the Bay Area depends mostly on how big and how tall your home is and how much debris has built up. Steep roofs, hard access and extras such as downspout flushing add to the price. The quickest way to a real number is to enter your home's size online.",
     datePublished: PUBLISHED,
     dateModified: "2026-12-04",
     sections: [
@@ -428,7 +430,7 @@ export const guides: Guide[] = [
             "Count the stories on the tallest side of your home",
             "Note any big trees that hang over the roof",
             "Take a few photos of the gutters from the ground",
-            "Get a free quote for an exact price",
+            "Enter those details online for an exact price, or send the photos for a free quote",
           ),
         ],
       },
@@ -444,6 +446,221 @@ export const guides: Guide[] = [
     priceTable: true,
     services: ["gutter-cleaning", "downspout-flushing"],
     related: ["how-often-to-clean-gutters-bay-area", "are-gutter-guards-worth-it"],
+  },
+  {
+    slug: "how-often-to-clean-dryer-vents",
+    title: "How often should you clean your dryer vent?",
+    metaTitle: "How Often to Clean a Dryer Vent",
+    description:
+      "How often to clean a dryer vent, the signs of a clogged vent, why built-up lint is a fire risk, and what a vent cleaning includes.",
+    answer:
+      "Most homes should have the dryer vent cleaned about once a year, and more often with a big household, a long vent run or a vent that exits on the roof. Lint that gets past the lint screen builds up in the duct, slowing drying and raising the risk of fire.",
+    datePublished: GUIDES_2,
+    dateModified: GUIDES_2,
+    sections: [
+      {
+        heading: "What are the signs of a clogged dryer vent?",
+        blocks: [
+          ul(
+            "Towels and jeans need a second cycle to dry",
+            "The top of the dryer feels very hot to the touch",
+            "Clothes smell musty or hot when they come out",
+            "The outside vent flap barely moves while the dryer runs",
+            "A burning smell while the dryer runs: stop using it until the vent is checked",
+          ),
+        ],
+      },
+      {
+        heading: "Why is a clogged dryer vent a fire risk?",
+        blocks: [
+          p(
+            "Lint burns easily. When the vent is blocked, hot, damp air cannot get out, so the dryer runs hotter and longer while lint gathers near the heat. The U.S. Fire Administration names failure to clean as the leading factor in home clothes dryer fires.",
+          ),
+          p(
+            "A clogged vent also wastes energy and wears out the dryer sooner, because every load takes longer than it should.",
+          ),
+        ],
+      },
+      {
+        heading: "How often should a dryer vent be cleaned?",
+        blocks: [
+          table(
+            "Suggested dryer vent cleaning schedule",
+            ["Your home", "How often"],
+            [
+              ["Short vent straight through an outside wall", "Once a year"],
+              ["Large household, or laundry most days", "Every 6 to 12 months"],
+              ["Long vent run with several bends", "Every 6 to 12 months"],
+              ["Vent that exits on the roof", "Once a year, with the roof cap checked"],
+              ["Pets that shed a lot", "Once a year, and clear the lint screen every load"],
+            ],
+          ),
+        ],
+      },
+      {
+        heading: "What happens during a dryer vent cleaning?",
+        blocks: [
+          ol(
+            "The dryer is pulled out and the hose behind it is disconnected",
+            "Rotary brushes and a strong vacuum clear the duct from end to end",
+            "The outside hood or roof cap is cleared so its flap swings freely",
+            "The hose is checked for kinks or crushed spots and reconnected",
+            "The dryer is run to confirm strong airflow at the outside vent",
+          ),
+        ],
+      },
+      {
+        heading: "What can you do between cleanings?",
+        blocks: [
+          ul(
+            "Empty the lint screen every time you run the dryer",
+            "Wash the lint screen with soap and water now and then if dryer sheets leave a film on it",
+            "Replace a plastic or foil accordion hose with a metal duct",
+            "Keep boxes and laundry piles away from the back of the dryer",
+            "Avoid running the dryer when nobody is home or while you sleep",
+          ),
+        ],
+      },
+    ],
+    services: ["dryer-vent-cleaning"],
+    related: ["soft-washing-vs-pressure-washing", "how-often-to-clean-solar-panels-bay-area"],
+  },
+
+  {
+    slug: "soft-washing-vs-pressure-washing",
+    title: "What is the difference between soft washing and pressure washing?",
+    metaTitle: "Soft Washing vs Pressure Washing",
+    description:
+      "Soft washing vs pressure washing: how each one works, which surfaces need which, and why siding, stucco and fences get a gentle wash.",
+    answer:
+      "Pressure washing cleans with a strong jet of water, which suits hard surfaces such as concrete driveways and walkways. Soft washing uses low pressure and a cleaning solution that loosens dirt, mildew and algae, then rinses it away gently. Siding, stucco, painted wood and fences usually get a soft wash so they are not damaged.",
+    datePublished: GUIDES_2,
+    dateModified: GUIDES_2,
+    sections: [
+      {
+        heading: "How does pressure washing work?",
+        blocks: [
+          p(
+            "A pressure washer forces water through a narrow nozzle at high pressure. The force knocks dirt, grime and many stains off hard surfaces. Concrete driveways, walkways, patios and steps can take that force without harm.",
+          ),
+        ],
+      },
+      {
+        heading: "How does soft washing work?",
+        blocks: [
+          p(
+            "Soft washing puts a cleaning solution on the surface at low pressure, gives it a few minutes to break down dirt and growth, and then rinses it off with a gentle stream. The solution does the work, so the surface never takes a hard blast of water.",
+          ),
+        ],
+      },
+      {
+        heading: "Which surfaces need which method?",
+        blocks: [
+          table(
+            "Which cleaning method suits each surface",
+            ["Surface", "Usual method"],
+            [
+              ["Vinyl, wood and fiber cement siding", "Soft wash"],
+              ["Stucco", "Soft wash"],
+              ["Painted trim, eaves and fences", "Soft wash"],
+              ["Concrete driveways, walkways and patios", "Pressure wash"],
+              ["Brick and stone", "Low pressure, depending on the mortar's condition"],
+              ["Solar panels", "Neither: a soft brush and plain water"],
+            ],
+          ),
+        ],
+      },
+      {
+        heading: "How can high pressure damage a house?",
+        blocks: [
+          ul(
+            "It can drive water behind siding and into the walls",
+            "It can tear the surface of wood, leaving it fuzzy and rough",
+            "It can chip paint and break down old caulk around windows",
+            "It can gouge stucco and wear away its texture",
+          ),
+        ],
+      },
+      {
+        heading: "Is soft washing safe for plants and pets?",
+        blocks: [
+          p(
+            "Plants along the walls are usually soaked with water before washing and rinsed again afterward, which keeps the solution diluted. Keep pets indoors until the job is finished and the walls and ground have been rinsed.",
+          ),
+        ],
+      },
+    ],
+    services: ["soft-washing", "driveway-and-concrete-cleaning"],
+    related: ["how-often-to-clean-solar-panels-bay-area", "how-often-to-clean-dryer-vents"],
+  },
+
+  {
+    slug: "how-often-to-clean-solar-panels-bay-area",
+    title: "How often should you clean solar panels in the Bay Area?",
+    metaTitle: "How Often to Clean Solar Panels in the Bay Area",
+    description:
+      "How often to clean solar panels in the Bay Area, why the dry season leaves dust and pollen behind, and how to clean panels safely.",
+    answer:
+      "Most Bay Area solar panels do well with a cleaning once or twice a year, often in late spring and again near the end of the dry season. Winter rain rinses off some dirt, but little rain falls from May through October, so dust, pollen and bird droppings pile up when the sun is strongest.",
+    datePublished: GUIDES_2,
+    dateModified: GUIDES_2,
+    sections: [
+      {
+        heading: "Why do solar panels get dirty here?",
+        blocks: [
+          p(
+            "Most of the Bay Area's rain falls between November and March. Through the long dry months, dust, pollen, leaves, bird droppings and sometimes ash from wildfire smoke settle on the panels, with no rain to wash them off.",
+          ),
+          p(
+            "Homes near busy roads, farm fields, construction sites or big trees collect grime faster, and panels with a shallow tilt hold onto dirt longer than steep ones.",
+          ),
+        ],
+      },
+      {
+        heading: "How can you tell your panels need cleaning?",
+        blocks: [
+          ul(
+            "Output in your solar app is down compared with the same sunny month a year ago",
+            "A gray film of dust is visible from an upstairs window",
+            "Dirt lines up along the bottom edge of each panel",
+            "Droppings or leaves have sat on the glass for weeks",
+          ),
+        ],
+      },
+      {
+        heading: "How are solar panels cleaned without damage?",
+        blocks: [
+          ul(
+            "With a soft brush or sponge, never a scraper or scouring pad",
+            "With plain water, ideally filtered so it dries without spots",
+            "Without a pressure washer, which can force water past the seals",
+            "In the morning or late in the day, so cold water does not hit hot glass",
+            "Without stepping on the panels",
+          ),
+          p(
+            "Before cleaning, read your panel maker's care instructions. Some list the methods and cleaners they allow.",
+          ),
+        ],
+      },
+      {
+        heading: "Should you clean solar panels yourself?",
+        blocks: [
+          p(
+            "Panels on the ground or on a low, flat roof can often be rinsed from the ground with a soft brush on a pole and a hose. Most rooftop panels mean working on a pitched roof, so many homeowners hire help instead of climbing.",
+          ),
+        ],
+      },
+      {
+        heading: "How much difference does cleaning make?",
+        blocks: [
+          p(
+            "It depends on how dirty the panels are. After a long dry summer, or near a dusty road, the gain can be easy to see in your app. Right after a rainy winter, it may be small. Comparing your output before and after a cleaning is the best way to judge it for your own system.",
+          ),
+        ],
+      },
+    ],
+    services: ["solar-panel-cleaning"],
+    related: ["soft-washing-vs-pressure-washing", "how-often-to-clean-dryer-vents"],
   },
 ];
 

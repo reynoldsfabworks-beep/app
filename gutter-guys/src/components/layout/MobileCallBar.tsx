@@ -1,31 +1,42 @@
 import Link from "next/link";
-import { quoteLabel } from "@/lib/format";
 import { business } from "@config/business";
 import { CallLink } from "@/components/ui/CallLink";
-import { PhoneIcon } from "@/components/ui/icons";
+import { TextLink } from "@/components/ui/TextLink";
+import { MessageIcon, PhoneIcon } from "@/components/ui/icons";
+import { jobsOnline } from "@/lib/cta";
 
-/** Sticky call and quote bar on small screens. Plain links, so it works without JavaScript. */
+/** Sticky call, text and book bar on small screens. Plain links, so it works without JavaScript. */
 export function MobileCallBar() {
   return (
     <nav
-      aria-label="Call or get a quote"
+      aria-label="Call, text or book"
       className="surface-dark fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden"
     >
-      <div className="grid grid-cols-[1.4fr_1fr] gap-2">
+      <div
+        className={`grid gap-2 ${business.phone.texts ? "grid-cols-3" : "grid-cols-2"}`}
+      >
         <CallLink
           location="mobile-bar"
-          className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-sky px-3 font-semibold text-navy no-underline"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-sky px-2 font-semibold text-navy no-underline"
         >
           <PhoneIcon className="size-5" />
-          <span>
-            Call <span className="font-display">{business.phone.display}</span>
-          </span>
+          <span>Call</span>
         </CallLink>
+        {business.phone.texts ? (
+          <TextLink
+            location="mobile-bar"
+            body={`Hi ${business.name}, I would like a price. Here are photos of the job:`}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-white px-2 font-semibold text-white no-underline"
+          >
+            <MessageIcon className="size-5" />
+            <span>Text</span>
+          </TextLink>
+        ) : null}
         <Link
-          href="/quote"
-          className="flex min-h-12 items-center justify-center rounded-lg border-2 border-white px-3 font-semibold text-white no-underline"
+          href={jobsOnline() ? "/book" : "/quote"}
+          className="flex min-h-12 items-center justify-center rounded-lg border-2 border-white px-2 text-center leading-tight font-semibold text-white no-underline"
         >
-          {quoteLabel}
+          {jobsOnline() ? "Book online" : "Get a quote"}
         </Link>
       </div>
     </nav>

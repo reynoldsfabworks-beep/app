@@ -16,6 +16,8 @@ import {
 } from "@/lib/format";
 import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { formatHours } from "@/lib/hours";
+import { zoneMiles } from "@/lib/zipZones";
+import { neighborDiscount, tripFees } from "@config/offers";
 
 export type FaqItem = {
   id: string;
@@ -84,10 +86,11 @@ export function getFaqs(): FaqItem[] {
     },
     visits
       ? {
-          id: "quote-visit",
-          question: `Can I book a quote visit with ${business.name} online?`,
+          id: "book-online",
+          question: `Can I book ${business.name} online?`,
           answer: [
-            `Yes. On the quote page, pick what you need quoted, then a day and a ${windowWords} arrival window. The calendar shows only times that are still open. We come to your home, look at the job and give you a price${business.freeQuotes ? ", free" : ""}. You pay nothing to book, and you can cancel with the link on your confirmation.`,
+            `Yes. Pick the job on the booking page, enter a few details, and you see the price right away. Then choose a day and a ${windowWords} arrival window from the open times. Nothing is due when you book, and you can cancel with the link on your confirmation.`,
+            `For a job that needs a look in person, homes within about ${zoneMiles[0]} miles of ${business.baseCity} can book a ${business.freeQuotes ? "free " : ""}quote visit instead.`,
           ],
         }
       : null,
@@ -96,7 +99,7 @@ export function getFaqs(): FaqItem[] {
       question: "How do I get a quote?",
       answer: [
         visits
-          ? `${business.freeQuotes ? "Quotes are free. " : ""}Book a quote visit online and we will come out, look at the job and give you a price. You can also ${verb.toLowerCase()} ${business.phone.display}.`
+          ? `For jobs with a set price, such as gutter cleaning, the booking page shows your price right away. For anything else, ${business.phone.texts ? `text photos to ${business.phone.display} or ` : ""}send them on the quote form, and we reply with a price.${business.freeQuotes ? " Quotes are free." : ""}`
           : `${business.freeQuotes ? "Quotes are free. " : ""}${verb} ${business.phone.display}, or fill out the quote form with your name, a phone number or email, your city and the service you need. Photos of your gutters help us give an accurate price.`,
       ],
     },
@@ -107,7 +110,7 @@ export function getFaqs(): FaqItem[] {
           question: "Can I send photos of my gutters?",
           answer: [
             visits
-              ? `Yes. Text them to ${business.phone.display} after you book. Pictures taken from the ground showing the gutters, any sagging or leaks, and the trees over the roof help us understand the job before we arrive.`
+              ? `Yes. Text them to ${business.phone.display}, or add up to three on the quote form. Pictures taken from the ground showing the gutters, any sagging or leaks, and the trees over the roof help us understand the job before we arrive.`
               : "Yes. The quote form takes up to three photos. Pictures taken from the ground showing the gutters, any sagging or leaks, and the trees over the roof help us understand the job before we arrive.",
           ],
         },
@@ -128,6 +131,24 @@ export function getFaqs(): FaqItem[] {
         }
       : null,
     guardCostFaq(),
+    pricesVisible()
+      ? {
+          id: "trip-fee",
+          question: "Is there a trip fee?",
+          answer: [
+            `Not within ${zoneMiles[0]} miles of ${business.baseCity}, measured in a straight line to your ZIP code. Farther out, the fee is ${([2, 3, 4] as const).map((z) => `${formatMoney(tripFees[z])} up to ${zoneMiles[z - 1]} miles`).join(", ")}, charged once per visit. ${visits ? "The booking page adds it to your price for you." : "We include it in your quote."}`,
+          ],
+        }
+      : null,
+    visits && pricesVisible()
+      ? {
+          id: "save",
+          question: "Are there plans or discounts?",
+          answer: [
+            `Yes. Repeat plans cost less per visit, such as gutter cleaning twice a year or trash cans every 4 weeks, and you can stop a plan any time with the link on your confirmation. Plans that come more often than twice a year are for homes within ${zoneMiles[0]} miles of ${business.baseCity}. The rainy-season package bundles a gutter cleaning with downspout flushing and roof-edge debris removal for less.${neighborDiscount > 0 ? ` When a neighbor in your ZIP code books the same day with your link, you each get ${formatMoney(neighborDiscount)} off.` : ""}`,
+          ],
+        }
+      : null,
     enabled("downspout-flushing")
       ? {
           id: "downspout-flushing",
@@ -230,21 +251,22 @@ function guardCostFaq(): FaqItem | null {
     id: "guard-cost",
     question: "How much do gutter guards cost?",
     answer: [
-      `Gutter guards with ${business.name} start at ${formatMoney(from)}, with the gutters cleaned before they go on. Like a cleaning, they are priced by the size of your home: ${rateLine(guards.perSqFt)}. ${visits ? "We confirm the guard type and exact price at the quote visit." : "We confirm the guard type and exact price before any work starts."}`,
+      `Gutter guards with ${business.name} start at ${formatMoney(from)}, with the gutters cleaned before they go on. Like a cleaning, they are priced by the size of your home: ${rateLine(guards.perSqFt)}. We confirm the guard type and exact price before any work starts.`,
     ],
   };
 }
 
 function costFaq(): FaqItem {
-  const base =
-    "We price gutter cleaning by the size of your home in square feet and how many stories it has. Heavy debris and hard-to-reach gutters can add to that.";
+  const base = visits
+    ? "We price gutter cleaning by the size of your home in square feet and how many stories it has, plus any extras you pick, such as downspout flushing."
+    : "We price gutter cleaning by the size of your home in square feet and how many stories it has. Heavy debris and hard-to-reach gutters can add to that.";
   if (pricesVisible()) {
     const from = startingPrice();
     return {
       id: "cost",
       question: "How much does gutter cleaning cost?",
       answer: [
-        `${base} Gutter cleaning starts at ${formatMoney(from)}. ${visits ? `Book a ${business.freeQuotes ? "free " : ""}quote visit for the exact price for your home.` : "Request a quote for the exact price for your home."}`,
+        `${base} Gutter cleaning starts at ${formatMoney(from)}. ${visits ? "The booking page shows the exact price for your home before you book." : "Request a quote for the exact price for your home."}`,
       ],
     };
   }
@@ -252,7 +274,7 @@ function costFaq(): FaqItem {
     id: "cost",
     question: "How much does gutter cleaning cost?",
     answer: [
-      `${base} ${visits ? `Book a ${business.freeQuotes ? "free " : ""}quote visit or call ${business.phone.display}, and we will give you a price before any work starts.` : `Call ${business.phone.display} or request a quote, and we will give you a price before any work starts.`}`,
+      `${base} ${visits ? `See your price on the booking page or call ${business.phone.display}, and you know the price before any work starts.` : `Call ${business.phone.display} or request a quote, and we will give you a price before any work starts.`}`,
     ],
   };
 }
