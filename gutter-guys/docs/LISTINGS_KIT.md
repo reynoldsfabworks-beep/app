@@ -18,6 +18,7 @@ button may have moved, but what you enter stays the same.
 | Main category  | Gutter cleaning (or the closest one the site has)                            |
 | Other services | Window cleaning, pressure washing, dryer vent cleaning, solar panel cleaning |
 | Area           | Service area only. Newark, CA, with the Bay Area cities you serve            |
+| Payments       | Every option the site offers: cash, checks, cards, mobile payments           |
 | Hours          | The same as on Google                                                        |
 
 **Never show your home address.** You work at customers' homes, so on

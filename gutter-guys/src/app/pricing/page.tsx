@@ -39,7 +39,14 @@ export default function PricingPage() {
   );
   const guardsFrom = guardStartingPrice();
   const guards = guardsFrom === null ? undefined : pricing.guards;
-  const faqs = getFaqsById(["cost", "trip-fee", "save", "guard-cost", "quote"]);
+  const faqs = getFaqsById([
+    "cost",
+    "trip-fee",
+    "save",
+    "pay",
+    "guard-cost",
+    "quote",
+  ]);
   // Alternate white and off-white down the page.
   const tones = ["white", "off-white"] as const;
   let n = 0;

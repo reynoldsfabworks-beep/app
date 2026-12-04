@@ -142,6 +142,8 @@ export function businessSchema(b: Business = business): JsonLd {
   if (links.length > 0) node.sameAs = links;
   if (b.pricing.published)
     node.priceRange = `From ${formatMoney(b.pricing.minimumJob)}`;
+  if (b.paymentMethods.length > 0)
+    node.paymentAccepted = b.paymentMethods.join(", ");
   if (b.hours && b.hours.length > 0) {
     node.openingHoursSpecification = b.hours.map((h) => ({
       "@type": "OpeningHoursSpecification",

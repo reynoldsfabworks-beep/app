@@ -65,6 +65,7 @@ what is between quotes or after a colon, and keep the commas.
 | How long until a job is due again (the optional reminder box on the booking form) | `gutter-guys/config/offers.ts` | `remindMonths` on each job; leave it out for no box |
 | Friend referral percentages, or turn referrals off | `gutter-guys/config/offers.ts` | `referral` (`null` turns it off) |
 | How customers pay you, in the "Job done" text | `gutter-guys/config/business.ts` | `paymentNote` |
+| Ways to pay in the "How can I pay?" answer and for search engines | `gutter-guys/config/business.ts` | `paymentMethods` |
 | Latest time an online job must finish | `gutter-guys/config/offers.ts` | `jobsDoneBy` (now `"18:00"`, 6 pm) |
 | Booking hours and notice | `gutter-guys/config/business.ts` | `booking` |
 | Google, Yelp, Facebook links | `gutter-guys/config/business.ts` | `profiles`, `googleReviewUrl` |

@@ -23,6 +23,10 @@ describe("business structured data", () => {
     });
   });
 
+  it("lists the ways to pay that the owner set", () => {
+    expect(node.paymentAccepted).toBe(business.paymentMethods.join(", "));
+  });
+
   it("pairs the brand with its area and service", () => {
     expect(node.name).toBe("Gutter Guys");
     expect(node.alternateName).toBeUndefined();
@@ -72,6 +76,7 @@ describe("business structured data", () => {
         angi: "",
       },
       pricing: { ...business.pricing, published: false },
+      paymentMethods: [],
     };
     const n = businessSchema(empty);
     for (const key of [
@@ -83,6 +88,7 @@ describe("business structured data", () => {
       "review",
       "sameAs",
       "priceRange",
+      "paymentAccepted",
     ]) {
       expect(n[key], key).toBeUndefined();
     }

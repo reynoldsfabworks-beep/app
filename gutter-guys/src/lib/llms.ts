@@ -37,6 +37,9 @@ export function buildLlmsTxt(): string {
       ? [`- License: ${business.license.label} #${business.license.number}`]
       : []),
     ...(business.insurance ? [`- Insurance: ${business.insurance.short}`] : []),
+    ...(business.paymentMethods.length
+      ? [`- Payment: ${business.paymentMethods.join(", ")}`]
+      : []),
     ...(business.pricing.published
       ? [
           `- Gutter cleaning starts at ${formatMoney(business.pricing.minimumJob)}`,

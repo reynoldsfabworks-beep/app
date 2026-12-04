@@ -139,7 +139,7 @@ export const audiences: Audience[] = [
       "window-cleaning",
       "trash-can-cleaning",
     ),
-    faqIds: ["be-home", "how-often", "dryer-vent-signs", "save"],
+    faqIds: ["be-home", "how-often", "dryer-vent-signs", "save", "pay"],
     cta: {
       heading: "Keep your rentals ready for the rain",
       body: online
@@ -190,7 +190,7 @@ export const audiences: Audience[] = [
         : []),
     ],
     offers: [],
-    faqIds: ["quote", "areas"],
+    faqIds: ["quote", "areas", "pay"],
     cta: {
       heading: "Get a price for your storefront",
       body: `Send photos of your storefront, or ${callOrText} ${phone}, and we will reply with a price.`,

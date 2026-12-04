@@ -95,6 +95,15 @@ export function getFaqs(): FaqItem[] {
           ],
         }
       : null,
+    business.paymentMethods.length > 0
+      ? {
+          id: "pay",
+          question: "How can I pay?",
+          answer: [
+            `${business.name} takes ${formatList(business.paymentMethods)}, or any other way that is easiest for you.${visits ? " Nothing is charged when you book online." : ""}`,
+          ],
+        }
+      : null,
     {
       id: "be-home",
       question: "Do I need to be home?",

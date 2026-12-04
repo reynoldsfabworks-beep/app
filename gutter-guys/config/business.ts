@@ -106,6 +106,12 @@ export type Business = {
    * "Zelle or Venmo to (510) 371-4872, or cash". Empty leaves it out.
    */
   paymentNote: string;
+  /**
+   * Ways customers can pay, for the "How can I pay?" question and search
+   * engines, written as they read mid-sentence ("cash", "Zelle"). Empty
+   * hides both.
+   */
+  paymentMethods: string[];
   /** True when you are NOT licensed by the CSLB, so the site states it (Cal. Bus. & Prof. Code 7027.2). */
   notLicensedDisclosure: boolean;
   reviews: Review[];
@@ -389,9 +395,20 @@ export const business: Business = {
   // (in the profile, choose "Ask for reviews" and copy the link).
   googleReviewUrl: "",
 
-  // TODO(owner): how customers pay you, for the "Job done" text on /admin,
-  // e.g. "Zelle or Venmo to (510) 371-4872, or cash".
-  paymentNote: "",
+  // Jacob (Dec 4, 2026): "I take any and all payment methods." The "Job
+  // done" text on /admin says "You can pay by <this>."
+  paymentNote:
+    "cash, check, card, Zelle, Venmo, Cash App, PayPal or any other way that's easiest for you",
+  paymentMethods: [
+    "cash",
+    "checks",
+    "credit and debit cards",
+    "Zelle",
+    "Venmo",
+    "Cash App",
+    "PayPal",
+    "Apple Pay",
+  ],
 
   // Set to true to show "Gutter Guys is not licensed by the California
   // Contractors State License Board." Off by Jacob's choice (Dec 2026); see

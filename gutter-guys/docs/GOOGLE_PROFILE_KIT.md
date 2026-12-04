@@ -51,6 +51,8 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   you take calls and texts any time. If you would rather not get calls at
   night, change both: tell Claude "change my hours to ...".
 - **Opening date:** 2024 (the website says "Since 2024").
+- **Payments:** tick every option Google lists (cash, checks, credit and
+  debit cards, mobile payments). You take them all.
 - **Booking link** (under _Bookings_ or _Appointment links_):
   `https://thegutter-guys.com/book`
 - **Description** (paste this; it is under Google's 750-character limit):
