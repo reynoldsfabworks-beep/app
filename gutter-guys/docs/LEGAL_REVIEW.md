@@ -333,9 +333,13 @@ fine as small jobs. These ones have their own rules:
   don't.
 - **Stump grinding.** Call 811 (DigAlert) before grinding, so buried gas,
   water and power lines get marked.
-- **"LiftMaster certified."** LiftMaster is a trademark. Saying you are
-  certified is fine if it's true. Use the exact name of the program or
-  certificate you hold, and don't use their logo without permission.
+- **"Trained by Econ."** The gate service now says this instead of
+  "LiftMaster certified". Saying you were trained is fine if it's true. Use
+  the trainer's or program's exact name and spelling, keep proof of the
+  training (a certificate or a receipt), and don't use their logo without
+  permission. If Econ is a brand name, it may be a trademark: naming it to
+  describe your training is fine, but don't suggest you are part of them or
+  endorsed by them.
 - **Your insurance.** General liability policies cover listed kinds of
   work. Ask your agent to confirm in writing that yours covers every
   service on the site. Welding, auto repair, tree and stump work, solar
@@ -352,41 +356,53 @@ The About page lists your promises:
 - a free re-clean if something is missed
 
 The re-clean is a guarantee in all but name. Under FTC guidance, say any
-limits up front, such as "tell us within 7 days". Add your time limit to
-that line in `commitments`.
+limits up front. Done: it now says "tell us within 3 days of the cleaning".
+Honor it every time someone asks within those 3 days.
 
-## 16. Online booking
+## 16. Free quote visits booked online
 
-Customers can now book and get a fixed price online. The booking terms are
-in `src/content/legal.ts` (the "What if I book online?" section of the terms)
-and the privacy policy covers booking data. Points to know:
+Customers book a free quote visit on the site's own calendar; there are no
+online prices or payments. The terms are in `src/content/legal.ts` (the
+"What if I book a quote visit online?" section of the terms) and the
+privacy policy covers the booking data. Points to know:
 
-- **The price is based on what the customer types.** People will sometimes
-  guess low. The terms let you give a new price before you start, and the
-  customer can cancel at no charge. Do that every time, and never charge
-  more without asking first. A habit of raising booked prices on the day
-  could look like bait-and-switch under California's consumer protection
-  laws.
+- **"Free" means free.** The quote visit must cost nothing, with no
+  trip charge, even for far-away cities. If you ever want a travel fee
+  for distant jobs, add it to the price of the work, say so in the quote,
+  and keep the visit itself free, or change the wording on the site first.
 - **No fee to cancel.** The terms say customers can cancel free at any time
   before the arrival window. If you ever want a late-cancellation fee, it
-  has to be in the terms and shown before they book, and only for bookings
-  made after the change.
-- **"If something will make us late, we will contact you."** This is in the
-  terms. Keep it, or ask to change it.
-- **Rain and safety.** The terms say you may move a booking for weather or
-  safety and will contact the customer. You can't decline someone for a
-  reason that discriminates (Unruh Civil Rights Act).
-- **Customer details live in your Google Calendar.** Keep that calendar
-  private. Anyone you share it with sees names, phone numbers and
-  addresses. Google is listed in the privacy policy as a service provider.
+  has to be in the terms and shown before they book.
+- **"We arrive within it" and "If something will make us late, we will
+  contact you."** Both are in the terms. Keep them, or ask to change them.
+- **Rain and safety.** The terms say you may move a visit for weather or
+  safety, or decline it if the home is outside your area or the job is not
+  one you do. You can't decline someone for a reason that discriminates
+  (Unruh Civil Rights Act).
+- **Customer details.** They are kept in the booking database (Upstash,
+  listed in the privacy policy) and deleted automatically 30 days after the
+  visit, or right away on cancel. Your booking emails stay in your inbox:
+  delete them on the same schedule as quote requests (section 4). Keep
+  `ADMIN_PASSWORD` private; anyone with it sees names, phone numbers and
+  addresses.
+- **The owner sign-in cookie.** `/admin` sets one sign-in cookie, only for
+  you. The cookie policy says so. Visitors still get no cookies.
 - **Texts.** The booking checkbox covers calls, texts and emails about that
-  booking only. Marketing texts (offers, reminders to book again) need a
+  visit only. Marketing texts (offers, reminders to book again) need a
   separate opt-in under the TCPA.
-- **Taking payment online later** (deposits, card on file) would cost card
-  fees and needs a refund policy. Ask before turning it on.
 - **Your hosting plan.** Vercel's free Hobby plan is for non-commercial use.
   A business site with bookings should be on Pro (see
   `docs/LAUNCH_CHECKLIST.md`). That costs money, so it is your call.
+
+## 17. Your LLC
+
+The site names "Gutter Guys LLC" in the footer, the contact page and the
+terms. Check the exact name on your Articles of Organization. An LLC owes
+California's annual franchise tax and files a Statement of Information every
+two years; missing these can suspend the LLC, which weakens the liability
+protection. Sign contracts and quotes in the LLC's name ("Gutter Guys LLC,
+by Jacob Reynolds, Manager or Member"), and keep business money in an LLC
+bank account, so the LLC, not you personally, is the party to each job.
 
 ---
 
@@ -406,6 +422,8 @@ and the privacy policy covers booking data. Points to know:
 - [x] Car repair removed from the site (section 14)
 - [ ] Get written confirmation from your insurance agent that every listed service is covered (section 14)
 - [ ] Check city hauling rules before advertising junk removal (section 14)
-- [ ] Add a time limit to the re-clean promise (section 15)
-- [ ] Read and confirm the online booking terms: free cancellation, the late-arrival promise, weather moves (section 16)
-- [ ] Keep your Google Calendar private (section 16)
+- [x] Add a time limit to the re-clean promise (section 15): 3 days
+- [x] Read and confirm the booking terms: free cancellation, the late-arrival promise, weather moves (section 16)
+- [ ] Keep `ADMIN_PASSWORD` private, and delete old booking emails on the quote schedule (section 16)
+- [ ] Confirm the exact LLC name, and keep its yearly filings current (section 17)
+- [ ] Keep proof of your Econ training, and confirm the name and spelling (section 14)

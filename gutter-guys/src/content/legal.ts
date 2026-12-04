@@ -8,13 +8,13 @@
  * docs/LEGAL_REVIEW.md.
  */
 import { business } from "@config/business";
+import { legalNameLine } from "@/lib/format";
 import { MAX_PHOTOS } from "@/lib/quoteSchema";
 import { p, table, ul, type ContentSection } from "./types";
 
 const name = business.name;
-const who = business.legalName
-  ? `${business.legalName}, doing business as ${name}`
-  : name;
+const windowHours = (business.booking?.arrivalWindowMinutes ?? 120) / 60;
+const who = legalNameLine();
 const contactLine = business.email
   ? `call ${business.phone.display} or email ${business.email}`
   : `call ${business.phone.display}`;
@@ -49,19 +49,18 @@ export const privacyPolicy: LegalDoc = {
           `Up to ${MAX_PHOTOS} photos, if you choose to add them`,
           "That you agreed to be contacted about your request, with the date and time",
         ),
-        p("From an online booking:"),
+        p("When you book a quote visit online:"),
         ul(
-          "Your name, phone number and email address",
+          "Your name and phone number, and your email address if you give it",
           "The street address of the home",
-          "Your home's size, number of stories and any extras you add",
-          "The day and arrival window you pick, and any notes you write",
-          "That you agreed to the booking terms, with the date and time",
+          "What you want a quote for, the day and arrival window you pick, and any notes you write",
+          "That you agreed to the quote visit terms, with the date and time",
         ),
         p(
           "If you call, text or email us, we get your number or address and whatever you tell us. If you become a customer, we also keep the job details, the address of the work and billing records.",
         ),
         p(
-          "Like every website, our hosting provider, Vercel, receives technical details such as your IP address, browser type and the pages you open, so it can deliver the site and protect it from attacks. To stop form spam, the site keeps your IP address in memory for up to 10 minutes to count how many requests come from it.",
+          "Like every website, our hosting provider, Vercel, receives technical details such as your IP address, browser type and the pages you open, so it can deliver the site and protect it from attacks. To stop form spam, the site keeps your IP address in memory for up to 10 minutes to count how many requests come from it. For bookings, it also keeps a scrambled, one-way code made from your IP address in our booking database for up to 15 minutes, for the same reason.",
         ),
       ],
     },
@@ -98,8 +97,8 @@ export const privacyPolicy: LegalDoc = {
         ),
         ul(
           "Vercel, which hosts this website and, if you allow it, runs our page-view analytics",
-          "Resend, which delivers quote requests and booking emails",
-          "Google, whose calendar holds our schedule, including online bookings",
+          "Resend, which delivers quote requests and quote visit emails",
+          "Upstash, whose database holds our quote visit calendar",
           "The email and phone services we use to talk with you",
         ),
         p(
@@ -122,7 +121,7 @@ export const privacyPolicy: LegalDoc = {
       heading: "How long do we keep it?",
       blocks: [
         p(
-          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. When you cancel an online booking, it is removed from our calendar.`,
+          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Quote visits booked online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the visit is cancelled. The email we get about each booking is kept and deleted like a quote request.`,
         ),
       ],
     },
@@ -148,7 +147,7 @@ export const privacyPolicy: LegalDoc = {
           "The site only works over a secure (HTTPS) connection, the quote form is checked for spam, and only the people who run the business can see your requests. No system is perfectly secure, so please do not send anything through the form that you would not want to share, such as payment card numbers.",
         ),
         p(
-          "The cancel link in a booking confirmation shows only the service, day, time and price, never your name or address. Anyone with the link can cancel the booking, so keep it to yourself.",
+          "The cancel link on a quote visit confirmation shows only what you asked us to quote, the day and the arrival window, never your name or address. Anyone with the link can cancel the visit, so keep it to yourself. Our own calendar page is protected by a password.",
         ),
       ],
     },
@@ -183,32 +182,32 @@ export const termsOfUse: LegalDoc = {
       ],
     },
     {
-      heading: "Are the prices and estimates on this site final?",
+      heading: "Are the prices on this site final?",
       blocks: [
         p(
-          "Mostly no. Prices, price ranges and the online estimator are guides to help you plan. They are not offers. The one exception is the price shown when you book online (see below). Otherwise, your price is set only when we confirm it for your specific home and job, after we have seen photos or the home itself. Steep roofs, heavy debris, hard access or damage we find on the day can change the work needed; if so, we will tell you before doing extra work.",
+          "No. Prices and price ranges on this site are guides to help you plan. They are not offers. Your price is set only when we confirm it for your specific home and job, after we have seen the home or photos of it. Steep roofs, heavy debris, hard access or damage we find on the day can change the work needed; if so, we will tell you before doing extra work.",
         ),
       ],
     },
     {
-      heading: "Does sending a quote request commit me to anything?",
+      heading: "Does a quote request or quote visit commit me to anything?",
       blocks: [
         p(
-          "No, and it does not commit us either. We may decline a job, for example if it is outside our service area or something we do not do. Booked dates can move because of weather or safety; we will let you know as soon as we can.",
+          "No, and it does not commit us either. After a quote, you decide whether to book the work. We may decline a job, for example if it is outside our service area or something we do not do. Booked dates can move because of weather or safety; we will let you know as soon as we can.",
         ),
       ],
     },
     {
       id: "booking",
-      heading: "What if I book online?",
+      heading: "What if I book a quote visit online?",
       blocks: [
         ul(
-          "The price shown when you book is fixed for the home size, number of stories and extras you enter. If the home turns out to be much bigger or different, we will tell you the new price before we start, and you can cancel at no charge.",
+          `On a quote visit, we come to your home, look at the job and give you a price.${business.freeQuotes ? " The visit is free." : ""} You decide afterwards whether to book the work.`,
           "Nothing is charged when you book.",
-          "You pick a two-hour arrival window, and we arrive within it. If something will make us late, we will contact you.",
-          "You can cancel at any time before your arrival window starts, with the link in your confirmation or by calling or texting us. There is no fee to cancel.",
-          "We may need to move a booking because of rain, wind or other safety reasons, or decline it if the job is not one we do. If so, we will contact you to find another time.",
-          "Please make sure we can reach the gutters on the day, for example by leaving a gate unlocked or adding a gate code to your notes.",
+          `You pick a ${windowHours}-hour arrival window, and we arrive within it. If something will make us late, we will contact you.`,
+          `You can cancel at any time before your arrival window starts, with the link on your confirmation or by ${business.phone.texts ? "calling or texting" : "calling"} us. There is no fee to cancel.`,
+          "We may need to move a visit because of rain, wind or other safety reasons, or decline it if the home is outside our service area or the job is not one we do. If so, we will contact you to find another time.",
+          "Please make sure we can see the gutters or the job on the day, for example by leaving a gate unlocked or adding a gate code to your notes.",
         ),
       ],
     },
@@ -291,13 +290,16 @@ export const termsOfUse: LegalDoc = {
 };
 
 export const cookiePolicy: LegalDoc = {
-  updated: "2026-12-03",
+  updated: "2026-12-04",
   sections: [
     {
       heading: "Does this site use cookies?",
       blocks: [
         p(
-          `No. ${name} does not set cookies on this website. There are no advertising, social media or tracking cookies, and no embedded videos, maps or chat widgets that could set their own.`,
+          `Not for visitors. ${name} does not set cookies for people using this website. There are no advertising, social media or tracking cookies, and no embedded videos, maps or chat widgets that could set their own.`,
+        ),
+        p(
+          `The one cookie on the site is "gg_owner", a sign-in cookie for the owner's calendar page. Only the business owner gets it, when they sign in with the owner password. It is needed for that page to work, is sent only to the calendar's own server address, and lasts 30 days or until the owner signs out.`,
         ),
       ],
     },

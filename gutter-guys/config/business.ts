@@ -52,8 +52,13 @@ export type Business = {
   tagline: string;
   /** `texts`: customers can also text this number. */
   phone: { display: string; e164: string; texts?: boolean };
-  /** True if you will travel beyond the listed counties for a job. */
-  travelsFurther?: boolean;
+  /**
+   * How far you travel, finishing the sentence "We work in cities within
+   * ...". Shown on the service area pages, in the FAQ and in the footer.
+   */
+  travelRadius?: string;
+  /** Places inside that radius that have no page of their own, named as examples. */
+  alsoServes?: string[];
   booking?: Booking;
   /** True when quotes cost nothing. Adds "free" to quote buttons and copy. */
   freeQuotes?: boolean;
@@ -107,21 +112,23 @@ export type Business = {
 };
 
 /**
- * Price ranges for the estimator, /pricing and structured data.
+ * Price ranges for /pricing and structured data. Quotes happen at a visit,
+ * so prices stay off the site unless you choose to publish them.
  *
  * `published: false` keeps every number off the live (production) site.
  * Local and preview builds show them with a "placeholder prices" label so you
  * can check the tools. Replace the numbers, then set `published: true`.
  */
-/** Online booking. Bookings land in a Google Calendar; see docs/BOOKING_SETUP.md. */
+/**
+ * Free quote visits booked online. Bookings are kept in the site's own
+ * calendar (a small database) and emailed to you; see docs/BOOKING_SETUP.md.
+ */
 export type Booking = {
   /**
-   * Turn online booking on. It only goes live when this is true, prices are
-   * published, and the Google Calendar settings are in Vercel.
+   * Turn online booking on. It only goes live once the booking database,
+   * the owner password and email are set up in Vercel.
    */
   enabled: boolean;
-  /** Service slugs people can book online at the square-foot price. */
-  services: string[];
   /** IANA time zone for all booking times. */
   timeZone: string;
   /** Days people can book. */
@@ -130,27 +137,27 @@ export type Booking = {
   startTimes: string[];
   /** Length of each arrival window in minutes (8:00 + 120 = "8 to 10 am"). */
   arrivalWindowMinutes: number;
-  /** Time each job needs: a base, plus per 1,000 sq ft, plus per story over one. Rounded up to 30 minutes. */
-  jobMinutes: { base: number; per1000SqFt: number; perExtraStory: number };
-  /** Travel and cleanup time kept free after each job. */
+  /** How long a quote visit takes at the home. */
+  visitMinutes: number;
+  /** Travel time kept free after each visit, before the next can start. */
   bufferMinutes: number;
-  /** Jobs must be done by this local time "HH:MM" (counting from the window start). */
-  latestFinish: string;
   /** Earliest booking, in hours from now. */
   minNoticeHours: number;
   /** How many days ahead people can book. */
   maxDaysAhead: number;
+  /** Days a booking's details are kept after the visit, then deleted automatically. */
+  keepDays: number;
 };
 
 export type Pricing = {
   published: boolean;
   /** Smallest total for any job. */
   minimumJob: number;
-  /** Gutter cleaning price per square foot of the home's living area, by number of stories. One exact rate each, so online booking can show a fixed price. */
+  /** Gutter cleaning price per square foot of the home's living area, by number of stories. */
   perSqFt: Record<1 | 2 | 3, number>;
   /** Home size brackets in square feet, for people who don't know their exact size. */
   homeSizes: { id: string; label: string; sqft: PriceRange }[];
-  /** Add-ons the estimator can include, keyed by service slug. */
+  /** Extras priced on top of a cleaning, keyed by service slug. */
   addOns: Record<
     string,
     {
@@ -168,8 +175,9 @@ export type Pricing = {
 export const business: Business = {
   name: "Gutter Guys",
 
-  // TODO(owner): your registered business name, e.g. "Gutter Guys LLC".
-  legalName: undefined,
+  // Jacob: the business is an LLC (Dec 2026). TODO(owner): confirm this is
+  // the exact name on the Secretary of State filing.
+  legalName: "Gutter Guys LLC",
 
   // TODO(owner): confirm the city you are based in. Used in titles, H1s and
   // structured data as "Gutter Guys, <city> gutter cleaning".
@@ -184,17 +192,27 @@ export const business: Business = {
     texts: true,
   },
 
-  // Jacob: based in Newark, but will drive as far as the job needs.
-  travelsFurther: true,
+  // Jacob: all cities within a 2.5-hour drive of Newark (Dec 2026).
+  travelRadius: "about a 2½-hour drive of Newark",
+  // Examples inside that drive that have no page of their own yet.
+  alsoServes: [
+    "Merced",
+    "Roseville",
+    "Auburn",
+    "El Dorado Hills",
+    "Placerville",
+    "Jackson",
+    "Sonora",
+    "Yuba City",
+  ],
   // Jacob confirmed quotes are free (Dec 4, 2026).
   freeQuotes: true,
 
-  // Jacob wants customers to book themselves (Dec 4, 2026). The times below
-  // are starting points: change them to suit you. Anything already in your
-  // Google Calendar blocks those times automatically.
+  // Jacob (Dec 2026): customers book a day and time for a free quote visit
+  // on the site's own calendar, and he gets an email for each one. Block
+  // time off on the owner page (/admin). Hours confirmed by Jacob.
   booking: {
     enabled: true,
-    services: ["gutter-cleaning"],
     timeZone: "America/Los_Angeles",
     days: [
       "Monday",
@@ -207,11 +225,11 @@ export const business: Business = {
     ],
     startTimes: ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00"],
     arrivalWindowMinutes: 120,
-    jobMinutes: { base: 60, per1000SqFt: 30, perExtraStory: 30 },
-    bufferMinutes: 30,
-    latestFinish: "18:00",
+    visitMinutes: 30,
+    bufferMinutes: 60,
     minNoticeHours: 24,
     maxDaysAhead: 45,
+    keepDays: 30,
   },
 
   email: "thegutterguys@gmail.com",
@@ -285,7 +303,7 @@ export const business: Business = {
     },
     {
       title: "Missed something? We come back",
-      body: "If we miss something, tell us and we will come back and re-clean it at no extra charge.",
+      body: "If we miss something, tell us within 3 days of the cleaning and we will come back and re-clean it at no extra charge.",
     },
   ],
 

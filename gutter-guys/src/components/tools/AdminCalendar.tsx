@@ -1,0 +1,667 @@
+"use client";
+
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { business } from "@config/business";
+import { addDays, formatDay, localParts } from "@/lib/booking";
+import type { OwnerBlock, OwnerDay, OwnerVisit } from "@/lib/visits";
+
+const inputClass =
+  "mt-2 block min-h-12 w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-base text-navy aria-invalid:border-red-700";
+const cardClass = "rounded-card bg-white p-5 ring-1 ring-line sm:p-7";
+const navyButton =
+  "inline-flex min-h-12 items-center justify-center rounded-lg bg-navy px-5 py-2 font-semibold text-white hover:bg-navy-soft disabled:opacity-70";
+const outlineButton =
+  "inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-navy px-5 py-2 font-semibold text-navy hover:bg-navy hover:text-white disabled:opacity-70";
+
+/** Times for blocking part of a day, every half hour from 6 am to 9 pm. */
+const TIMES = Array.from({ length: 31 }, (_, i) => {
+  const m = 6 * 60 + i * 30;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+});
+const timeLabel = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 === 0 ? 12 : h % 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+};
+
+type Phase = "checking" | "signed-out" | "ready" | "not-set-up";
+
+const tz = () => business.booking?.timeZone ?? "America/Los_Angeles";
+const todayLocal = () => localParts(Date.now(), tz()).date;
+
+/** Made-up visits for the preview, a few days from now. */
+function sampleDays(): OwnerDay[] {
+  const today = todayLocal();
+  const d = (n: number) => addDays(today, n);
+  const visit = (
+    n: number,
+    when: string,
+    extra: Partial<OwnerVisit>,
+  ): OwnerVisit => ({
+    kind: "visit",
+    id: `sample-${n}-${when}`,
+    date: d(n),
+    start: 0,
+    when,
+    name: "Sample Customer",
+    phone: "(510) 555-0100",
+    email: "",
+    address: "123 Sample St, Fremont, CA 94536",
+    services: ["Gutter Cleaning"],
+    notes: "",
+    bookedAt: 0,
+    ...extra,
+  });
+  const block = (n: number, when: string, note: string): OwnerBlock => ({
+    kind: "block",
+    id: `sample-block-${n}`,
+    date: d(n),
+    start: 0,
+    when,
+    note,
+  });
+  return [
+    {
+      date: d(1),
+      day: formatDay(d(1)),
+      items: [
+        visit(1, "9 to 11 am", {
+          services: ["Gutter Cleaning", "Downspout Flushing"],
+          notes: "Side gate code 1234. Dog in the back yard.",
+        }),
+        visit(1, "1 to 3 pm", {
+          name: "Another Sample",
+          address: "45 Example Ave, Newark, CA 94560",
+          services: ["Handyman Work"],
+          notes: "Gate opener stopped working.",
+        }),
+      ],
+    },
+    {
+      date: d(2),
+      day: formatDay(d(2)),
+      items: [block(2, "All day", "Day off")],
+    },
+    {
+      date: d(4),
+      day: formatDay(d(4)),
+      items: [
+        block(4, "8 am to 12 pm", "Job booked by phone"),
+        visit(4, "2 to 4 pm", { services: ["Gutter Repair"] }),
+      ],
+    },
+  ];
+}
+
+async function ownerApi<T>(
+  action: string,
+  payload: Record<string, unknown> = {},
+): Promise<{
+  status: number;
+  body: T & { ok?: boolean; error?: string; message?: string };
+}> {
+  try {
+    const res = await fetch("/api/admin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      credentials: "same-origin",
+      body: JSON.stringify({ action, ...payload }),
+    });
+    return { status: res.status, body: await res.json().catch(() => ({})) };
+  } catch {
+    return { status: 0, body: {} as T & { ok?: boolean } };
+  }
+}
+
+/**
+ * The owner's calendar: sign in with the owner password, then see every
+ * booked quote visit, cancel one, and block time off. In `demo` mode it shows
+ * sample visits and changes nothing.
+ */
+export function AdminCalendar({ demo = false }: { demo?: boolean }) {
+  const uid = useId();
+  const id = (name: string) => `${uid}-${name}`;
+  const [phase, setPhase] = useState<Phase>("checking");
+  const [days, setDays] = useState<OwnerDay[]>([]);
+  const [message, setMessage] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const load = useCallback(async () => {
+    if (demo) {
+      setDays(sampleDays());
+      setPhase("ready");
+      return;
+    }
+    const r = await ownerApi<{ days?: OwnerDay[] }>("list");
+    if (r.status === 401) return setPhase("signed-out");
+    if (r.status === 503) return setPhase("not-set-up");
+    if (!r.body.ok || !r.body.days) {
+      setMessage(
+        "Your calendar could not be loaded. Check your connection and try Refresh.",
+      );
+      setPhase((p) => (p === "checking" ? "signed-out" : p));
+      return;
+    }
+    setDays(r.body.days);
+    setPhase("ready");
+  }, [demo]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads data once on mount
+    void load();
+  }, [load]);
+
+  // After signing in, move focus to the calendar (not on a plain page load).
+  const justSignedIn = useRef(false);
+  useEffect(() => {
+    if (phase === "ready" && justSignedIn.current) {
+      justSignedIn.current = false;
+      headingRef.current?.focus();
+    }
+  }, [phase]);
+
+  async function signIn(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const password = String(
+      new FormData(e.currentTarget).get("password") ?? "",
+    );
+    if (!password) return setLoginError("Please enter your password.");
+    setBusy(true);
+    const r = await ownerApi("login", { password });
+    setBusy(false);
+    if (r.body.ok) {
+      justSignedIn.current = true;
+      setLoginError("");
+      setMessage("");
+      return void load();
+    }
+    setLoginError(
+      r.status === 401
+        ? "That password is not right."
+        : r.status === 429
+          ? "Too many tries. Please wait 15 minutes and try again."
+          : "Could not sign in right now. Check your connection.",
+    );
+  }
+
+  async function signOut() {
+    if (!demo) await ownerApi("logout");
+    setDays([]);
+    setPhase(demo ? "ready" : "signed-out");
+  }
+
+  async function cancelVisit(v: OwnerVisit) {
+    if (demo) {
+      setDays((all) => removeItem(all, v.id));
+      setMessage(
+        `Preview only: the visit with ${v.name} was not really cancelled.`,
+      );
+      return;
+    }
+    const r = await ownerApi<{ emailed?: boolean }>("cancel", { id: v.id });
+    if (r.status === 401) return setPhase("signed-out");
+    setMessage(
+      r.body.ok
+        ? `Cancelled the visit with ${v.name}. ${
+            r.body.emailed
+              ? "We emailed them."
+              : `Please call or text them at ${v.phone} to let them know.`
+          } The time is open again.`
+        : "That visit could not be cancelled. Try Refresh.",
+    );
+    await load();
+  }
+
+  async function unblock(b: OwnerBlock) {
+    if (demo) {
+      setDays((all) => removeItem(all, b.id));
+      setMessage("Preview only: nothing was changed.");
+      return;
+    }
+    const r = await ownerApi("unblock", { date: b.date, id: b.id });
+    if (r.status === 401) return setPhase("signed-out");
+    setMessage(
+      r.body.ok
+        ? "Time off removed. Customers can book that time again."
+        : "That could not be removed. Try Refresh.",
+    );
+    await load();
+  }
+
+  if (phase === "checking")
+    return (
+      <p className={cardClass} role="status">
+        Loading your calendar…
+      </p>
+    );
+
+  if (phase === "not-set-up")
+    return (
+      <div className={cardClass}>
+        <h2 className="text-2xl">Your calendar is not set up yet</h2>
+        <p className="mt-3">
+          Connect the booking database and set your owner password in Vercel.
+          The steps are in docs/BOOKING_SETUP.md.
+        </p>
+      </div>
+    );
+
+  if (phase === "signed-out")
+    return (
+      <form onSubmit={signIn} noValidate className={`${cardClass} max-w-md`}>
+        <h2 className="text-2xl">Sign in</h2>
+        {message ? <p className="mt-3 text-red-800">{message}</p> : null}
+        <label htmlFor={id("password")} className="mt-5 block font-semibold">
+          Owner password
+        </label>
+        <input
+          id={id("password")}
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          aria-invalid={loginError ? true : undefined}
+          aria-describedby={loginError ? id("password-error") : undefined}
+          className={inputClass}
+        />
+        {loginError ? (
+          <p
+            id={id("password-error")}
+            className="mt-1 font-semibold text-red-800"
+            role="alert"
+          >
+            {loginError}
+          </p>
+        ) : null}
+        <button type="submit" disabled={busy} className={`${navyButton} mt-5`}>
+          {busy ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+    );
+
+  const visitCount = days.reduce(
+    (n, d) => n + d.items.filter((i) => i.kind === "visit").length,
+    0,
+  );
+
+  return (
+    <div className="grid gap-6">
+      {demo ? (
+        <p className="rounded-lg border-2 border-dashed border-steel bg-white p-4">
+          <strong>Preview only.</strong> These are sample visits. On the live
+          site you sign in with your owner password and see real bookings.
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
+          {visitCount === 0
+            ? "No quote visits booked yet"
+            : `${visitCount} quote ${visitCount === 1 ? "visit" : "visits"} coming up`}
+        </h2>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => void load()}
+            className={outlineButton}
+          >
+            Refresh
+          </button>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className={outlineButton}
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <p className="min-h-6 font-semibold" role="status">
+        {message}
+      </p>
+
+      <TimeOffForm
+        demo={demo}
+        onDone={(text) => {
+          setMessage(text);
+          void load();
+        }}
+        onSignedOut={() => setPhase("signed-out")}
+      />
+
+      <section aria-labelledby={id("upcoming")} className="grid gap-5">
+        <h2 id={id("upcoming")} className="text-2xl">
+          Upcoming
+        </h2>
+        {days.length === 0 ? (
+          <p className={cardClass}>
+            Nothing booked and no time off from today on.
+          </p>
+        ) : (
+          days.map((d) => (
+            <div key={d.date} className={cardClass}>
+              <h3 className="font-display text-xl">{d.day}</h3>
+              <ul className="mt-4 grid gap-4">
+                {d.items.map((item) =>
+                  item.kind === "visit" ? (
+                    <VisitItem key={item.id} v={item} onCancel={cancelVisit} />
+                  ) : (
+                    <BlockItem key={item.id} b={item} onRemove={unblock} />
+                  ),
+                )}
+              </ul>
+            </div>
+          ))
+        )}
+      </section>
+    </div>
+  );
+}
+
+function removeItem(days: OwnerDay[], itemId: string): OwnerDay[] {
+  return days
+    .map((d) => ({ ...d, items: d.items.filter((i) => i.id !== itemId) }))
+    .filter((d) => d.items.length > 0);
+}
+
+function VisitItem({
+  v,
+  onCancel,
+}: {
+  v: OwnerVisit;
+  onCancel: (v: OwnerVisit) => Promise<void>;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const digits = v.phone.replace(/\D/g, "");
+  const tel = digits.length === 10 ? `+1${digits}` : `+${digits}`;
+  return (
+    <li className="rounded-lg border-2 border-navy p-4">
+      <p className="font-display text-lg">
+        {v.when}{" "}
+        <span className="font-sans text-base font-semibold">· Quote visit</span>
+      </p>
+      <p className="mt-1 text-lg font-semibold">{v.name}</p>
+      <p className="mt-1">{v.services.join(", ")}</p>
+      <p className="mt-1">{v.address}</p>
+      {v.notes ? <p className="mt-1 text-muted">Notes: {v.notes}</p> : null}
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+        <a href={`tel:${tel}`} className="font-semibold underline">
+          Call {v.phone}
+        </a>
+        <a href={`sms:${tel}`} className="font-semibold underline">
+          Text
+        </a>
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}`}
+          className="font-semibold underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Map<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        {v.email ? (
+          <a href={`mailto:${v.email}`} className="font-semibold underline">
+            Email
+          </a>
+        ) : null}
+      </p>
+      {confirming ? (
+        <div className="mt-4 rounded-lg border-2 border-red-700 bg-red-50 p-3">
+          <p className="font-semibold text-red-900">
+            Cancel the visit with {v.name}?
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                await onCancel(v);
+                setBusy(false);
+                setConfirming(false);
+              }}
+              className="inline-flex min-h-12 items-center rounded-lg bg-red-800 px-5 font-semibold text-white hover:bg-red-900 disabled:opacity-70"
+            >
+              {busy ? "Cancelling…" : "Yes, cancel it"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              className={outlineButton}
+            >
+              No, keep it
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className={`${outlineButton} mt-4`}
+        >
+          Cancel visit
+        </button>
+      )}
+    </li>
+  );
+}
+
+function BlockItem({
+  b,
+  onRemove,
+}: {
+  b: OwnerBlock;
+  onRemove: (b: OwnerBlock) => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-off-white p-4">
+      <p>
+        <span className="font-display text-lg">{b.when}</span>{" "}
+        <span className="font-semibold">· Time off</span>
+        {b.note ? <span className="block text-muted">{b.note}</span> : null}
+      </p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          await onRemove(b);
+          setBusy(false);
+        }}
+        className={outlineButton}
+      >
+        Remove<span className="sr-only"> time off, {b.when}</span>
+      </button>
+    </li>
+  );
+}
+
+function TimeOffForm({
+  demo,
+  onDone,
+  onSignedOut,
+}: {
+  demo: boolean;
+  onDone: (message: string) => void;
+  onSignedOut: () => void;
+}) {
+  const uid = useId();
+  const id = (name: string) => `${uid}-${name}`;
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [allDay, setAllDay] = useState(true);
+  const [start, setStart] = useState("08:00");
+  const [end, setEnd] = useState("12:00");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- today's date, read once in the browser
+    setFrom(todayLocal());
+  }, []);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!from) return setError("Please pick a date.");
+    if (to && to < from)
+      return setError("The end date is before the start date.");
+    if (!allDay && end <= start)
+      return setError("Pick a start time before the end time.");
+    setError("");
+    if (demo) return onDone("Preview only: no time was blocked.");
+    setBusy(true);
+    const r = await ownerApi<{ days?: number; overlapsVisits?: number }>(
+      "block",
+      {
+        from,
+        ...(to ? { to } : {}),
+        allDay,
+        ...(allDay ? {} : { start, end }),
+        note,
+      },
+    );
+    setBusy(false);
+    if (r.status === 401) return onSignedOut();
+    if (!r.body.ok) {
+      setError(
+        r.body.error === "too_long"
+          ? "Block at most 120 days at a time."
+          : (r.body.message ?? "That time could not be blocked. Try again."),
+      );
+      return;
+    }
+    setTo("");
+    setNote("");
+    const n = r.body.days ?? 1;
+    const clash = r.body.overlapsVisits ?? 0;
+    onDone(
+      `Blocked ${n === 1 ? "1 day" : `${n} days`}. Customers can no longer book that time.${
+        clash > 0
+          ? ` ${clash === 1 ? "1 visit is" : `${clash} visits are`} already booked in that time and still on: cancel below if needed.`
+          : ""
+      }`,
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      noValidate
+      className={cardClass}
+      aria-labelledby={id("heading")}
+    >
+      <h2 id={id("heading")} className="text-2xl">
+        Block time off
+      </h2>
+      <p className="mt-2 text-muted">
+        Days off, appointments or jobs booked by phone. Customers will not be
+        able to book a quote visit in that time.
+      </p>
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor={id("from")} className="font-semibold">
+            Date
+          </label>
+          <input
+            id={id("from")}
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor={id("to")} className="font-semibold">
+            Through{" "}
+            <span className="font-normal text-steel">
+              (optional, for several days)
+            </span>
+          </label>
+          <input
+            id={id("to")}
+            type="date"
+            value={to}
+            min={from || undefined}
+            onChange={(e) => setTo(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+      </div>
+      <label className="mt-5 flex min-h-12 items-center gap-3 font-semibold">
+        <input
+          type="checkbox"
+          checked={allDay}
+          onChange={(e) => setAllDay(e.target.checked)}
+          className="size-6 accent-navy"
+        />
+        The whole day
+      </label>
+      {allDay ? null : (
+        <div className="mt-3 grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor={id("start")} className="font-semibold">
+              From
+            </label>
+            <select
+              id={id("start")}
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+              className={inputClass}
+            >
+              {TIMES.map((t) => (
+                <option key={t} value={t}>
+                  {timeLabel(t)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={id("end")} className="font-semibold">
+              Until
+            </label>
+            <select
+              id={id("end")}
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+              className={inputClass}
+            >
+              {TIMES.map((t) => (
+                <option key={t} value={t}>
+                  {timeLabel(t)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+      <div className="mt-5">
+        <label htmlFor={id("note")} className="font-semibold">
+          Note for yourself{" "}
+          <span className="font-normal text-steel">(optional)</span>
+        </label>
+        <input
+          id={id("note")}
+          value={note}
+          maxLength={60}
+          onChange={(e) => setNote(e.target.value)}
+          className={inputClass}
+        />
+      </div>
+      {error ? (
+        <p className="mt-3 font-semibold text-red-800" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <button type="submit" disabled={busy} className={`${navyButton} mt-5`}>
+        {busy ? "Blocking…" : "Block this time"}
+      </button>
+    </form>
+  );
+}

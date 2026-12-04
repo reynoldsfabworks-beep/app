@@ -17,7 +17,6 @@ export function formatQuoteEmail(
     `Location: ${d.location}`,
     `Service:  ${service}`,
     `Photos:   ${photoCount > 0 ? `${photoCount} attached` : "none"}`,
-    ...(d.estimate ? [`Estimate: ${d.estimate}`] : []),
     `Consent:  agreed to be contacted about this request (${receivedAt.toISOString()})`,
     "",
     "Message:",
@@ -99,7 +98,14 @@ function safeFilename(photo: File, i: number): string {
 /** Sends one plain-text email through Resend. Throws on failure, with the status only. */
 export async function sendEmail(
   c: Required<EmailConfig>,
-  m: { to: string[]; subject: string; text: string; replyTo?: string },
+  m: {
+    to: string[];
+    subject: string;
+    text: string;
+    replyTo?: string;
+    /** Text attachments, such as a calendar file. */
+    attachments?: { filename: string; content: string }[];
+  },
 ): Promise<void> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -113,6 +119,14 @@ export async function sendEmail(
       subject: m.subject.slice(0, 150),
       text: m.text,
       ...(m.replyTo ? { reply_to: m.replyTo } : {}),
+      ...(m.attachments?.length
+        ? {
+            attachments: m.attachments.map((a) => ({
+              filename: a.filename,
+              content: Buffer.from(a.content, "utf8").toString("base64"),
+            })),
+          }
+        : {}),
     }),
     signal: AbortSignal.timeout(15_000),
   });

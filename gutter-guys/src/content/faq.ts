@@ -12,7 +12,7 @@ import {
   pricesVisible,
   startingPrice,
 } from "@/lib/format";
-import { canBookOnline } from "@/lib/bookingStatus";
+import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { formatHours } from "@/lib/hours";
 
 export type FaqItem = {
@@ -20,6 +20,15 @@ export type FaqItem = {
   question: string;
   answer: string[];
 };
+
+const verb = business.phone.texts ? "Call or text" : "Call";
+/** Customers book quote visits on the calendar (or try it in a preview). */
+const visits = quoteVisitsOnline();
+/** "two-hour" from the booking rules. */
+const windowWords = (() => {
+  const hours = (business.booking?.arrivalWindowMinutes ?? 120) / 60;
+  return `${["", "one", "two", "three", "four"][hours] ?? hours}-hour`;
+})();
 
 export function getFaqs(): FaqItem[] {
   const items: (FaqItem | null)[] = [
@@ -41,8 +50,14 @@ export function getFaqs(): FaqItem[] {
         `We also serve nearby ${formatList(
           counties.filter((c) => c.tier === "nearby").map((c) => c.name),
         )}. Call ${business.phone.display} to check your street.`,
-        ...(business.travelsFurther
-          ? ["Farther away? Call anyway. We travel as far as the job needs."]
+        ...(business.travelRadius
+          ? [
+              `In all, we work in cities within ${business.travelRadius}${
+                business.alsoServes?.length
+                  ? `, including ${formatList(business.alsoServes)}`
+                  : ""
+              }.`,
+            ]
           : []),
       ],
     },
@@ -65,12 +80,12 @@ export function getFaqs(): FaqItem[] {
         "Late fall, after most of the leaves have dropped and before the biggest storms of December through February. Fall is when most people want their gutters cleaned, so booking early gives you more choice of dates. If the trees near you hold their leaves late, schedule after most have fallen.",
       ],
     },
-    canBookOnline("gutter-cleaning")
+    visits
       ? {
-          id: "book-online",
-          question: `Can I book a gutter cleaning with ${business.name} online?`,
+          id: "quote-visit",
+          question: `Can I book a quote visit with ${business.name} online?`,
           answer: [
-            "Yes. On the booking page, enter your home's size in square feet and how many stories it has to see a fixed price. Then pick a day and a two-hour arrival window from our live calendar, and add your details. Nothing is charged when you book, and you can cancel online with the link in your confirmation.",
+            `Yes. On the quote page, pick what you need quoted, then a day and a ${windowWords} arrival window. The calendar shows only times that are still open. We come to your home, look at the job and give you a price${business.freeQuotes ? ", free" : ""}. You pay nothing to book, and you can cancel with the link on your confirmation.`,
           ],
         }
       : null,
@@ -78,16 +93,22 @@ export function getFaqs(): FaqItem[] {
       id: "quote",
       question: "How do I get a quote?",
       answer: [
-        `${business.freeQuotes ? "Quotes are free. " : ""}${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display}, or fill out the quote form with your name, a phone number or email, your city and the service you need. Photos of your gutters help us give an accurate price.`,
+        visits
+          ? `${business.freeQuotes ? "Quotes are free. " : ""}Book a quote visit online and we will come out, look at the job and give you a price. You can also ${verb.toLowerCase()} ${business.phone.display}.`
+          : `${business.freeQuotes ? "Quotes are free. " : ""}${verb} ${business.phone.display}, or fill out the quote form with your name, a phone number or email, your city and the service you need. Photos of your gutters help us give an accurate price.`,
       ],
     },
-    {
-      id: "photos",
-      question: "Can I send photos of my gutters?",
-      answer: [
-        "Yes. The quote form takes up to three photos. Pictures taken from the ground showing the gutters, any sagging or leaks, and the trees over the roof help us understand the job before we arrive.",
-      ],
-    },
+    visits && !business.phone.texts
+      ? null
+      : {
+          id: "photos",
+          question: "Can I send photos of my gutters?",
+          answer: [
+            visits
+              ? `Yes. Text them to ${business.phone.display} after you book. Pictures taken from the ground showing the gutters, any sagging or leaks, and the trees over the roof help us understand the job before we arrive.`
+              : "Yes. The quote form takes up to three photos. Pictures taken from the ground showing the gutters, any sagging or leaks, and the trees over the roof help us understand the job before we arrive.",
+          ],
+        },
     {
       id: "signs",
       question: "How do I know if my gutters are clogged?",
@@ -161,7 +182,7 @@ function costFaq(): FaqItem {
       id: "cost",
       question: "How much does gutter cleaning cost?",
       answer: [
-        `${base} Gutter cleaning starts at ${formatMoney(from)}. Try the instant estimate for a range for your home, or request a quote for an exact price.`,
+        `${base} Gutter cleaning starts at ${formatMoney(from)}. ${visits ? `Book a ${business.freeQuotes ? "free " : ""}quote visit for the exact price for your home.` : "Request a quote for the exact price for your home."}`,
       ],
     };
   }
@@ -169,7 +190,7 @@ function costFaq(): FaqItem {
     id: "cost",
     question: "How much does gutter cleaning cost?",
     answer: [
-      `${base} Call ${business.phone.display} or request a quote, and we will give you a price before any work starts.`,
+      `${base} ${visits ? `Book a ${business.freeQuotes ? "free " : ""}quote visit or call ${business.phone.display}, and we will give you a price before any work starts.` : `Call ${business.phone.display} or request a quote, and we will give you a price before any work starts.`}`,
     ],
   };
 }

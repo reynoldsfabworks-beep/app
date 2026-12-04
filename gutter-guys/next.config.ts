@@ -47,18 +47,26 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    if (!canonicalHost) return [];
+    // Online booking moved from /book to the quote page.
+    const moved = [
+      { source: "/book", destination: "/quote", permanent: true },
+      { source: "/book/manage", destination: "/quote/manage", permanent: true },
+    ];
+    if (!canonicalHost) return moved;
     const hosts = [
       // www -> apex (also set this redirect in Vercel's Domains screen).
       ...(canonicalHost.startsWith("www.") ? [] : [`www.${canonicalHost}`]),
       ...oldDomains.filter((d) => d !== canonicalHost),
     ];
-    return hosts.map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host" as const, value: host }],
-      destination: `${siteUrl}/:path*`,
-      statusCode: 301 as const,
-    }));
+    return [
+      ...hosts.map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: `${siteUrl}/:path*`,
+        statusCode: 301 as const,
+      })),
+      ...moved,
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

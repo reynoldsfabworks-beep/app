@@ -5,7 +5,7 @@ import { guides } from "@/content/guides";
 import { pages } from "@/content/pages";
 import { serviceContent } from "@/content/services";
 import { allCities, cityPath, countyPath } from "./areas";
-import { bookingLive } from "./bookingStatus";
+import { quoteVisitsOnline } from "./bookingStatus";
 
 export type IndexableRoute = {
   path: string;
@@ -72,18 +72,9 @@ export function indexableRoutes(): IndexableRoute[] {
     },
     {
       path: pages.quote.path,
-      label: "Request a quote",
+      label: quoteVisitsOnline() ? "Book a quote visit" : "Request a quote",
       lastModified: contentDates.quote,
     },
-    ...(bookingLive()
-      ? [
-          {
-            path: pages.book.path,
-            label: "Book online",
-            lastModified: contentDates.book,
-          },
-        ]
-      : []),
     {
       path: pages.privacy.path,
       label: "Privacy policy",

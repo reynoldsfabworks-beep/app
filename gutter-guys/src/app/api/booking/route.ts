@@ -1,15 +1,24 @@
 import { connection } from "next/server";
-import { bookingDeps, calendarFailure, clientIp, json } from "@/lib/bookingApi";
-import { createBooking } from "@/lib/bookingServer";
-import { bookingSchema } from "@/lib/bookingSchema";
+import {
+  bookingDeps,
+  clientIp,
+  ipKey,
+  json,
+  sameOrigin,
+  storeFailure,
+} from "@/lib/bookingApi";
+import { visitSchema } from "@/lib/bookingSchema";
 import { createRateLimiter } from "@/lib/rateLimit";
+import { bookVisit } from "@/lib/visits";
 
 const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
 
-/** POST /api/booking (JSON): books an arrival window. */
+/** POST /api/booking (JSON): books a free quote visit. */
 export async function POST(request: Request) {
   await connection();
-  const rate = limiter(clientIp(request));
+  if (!sameOrigin(request)) return json({ ok: false, error: "forbidden" }, 403);
+  const ip = clientIp(request);
+  const rate = limiter(ip);
   if (!rate.ok)
     return json({ ok: false, error: "rate_limited" }, 429, {
       "Retry-After": String(rate.retryAfterSeconds),
@@ -24,7 +33,7 @@ export async function POST(request: Request) {
   } catch {
     return json({ ok: false, error: "invalid" }, 400);
   }
-  const parsed = bookingSchema.safeParse(raw);
+  const parsed = visitSchema.safeParse(raw);
   if (!parsed.success) {
     return json(
       {
@@ -39,15 +48,19 @@ export async function POST(request: Request) {
     );
   }
 
-  // Honeypot filled: answer like a failure that reveals nothing, book nothing.
+  // Honeypot filled: answer like a taken time, which reveals nothing, and save nothing.
   if (parsed.data.company) return json({ ok: false, error: "slot_taken" }, 409);
 
   try {
-    const result = await createBooking(deps, parsed.data);
-    if (!result.ok)
-      return json(result, result.error === "bad_price" ? 400 : 409);
+    // Across all servers: at most 10 bookings per visitor in 10 minutes.
+    if ((await deps.store.hit(`book:${ipKey(deps.linkSecret, ip)}`, 600)) > 10)
+      return json({ ok: false, error: "rate_limited" }, 429, {
+        "Retry-After": "600",
+      });
+    const result = await bookVisit(deps, parsed.data);
+    if (!result.ok) return json(result, result.error === "busy" ? 503 : 409);
     return json(result);
   } catch (err) {
-    return calendarFailure("Booking", err);
+    return storeFailure("Booking", err);
   }
 }

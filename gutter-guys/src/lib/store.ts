@@ -1,0 +1,308 @@
+import { randomBytes } from "node:crypto";
+
+/**
+ * Where quote visits and time off are kept: a small Redis database (Upstash,
+ * connected through the Vercel Marketplace), reached over its REST API with
+ * plain fetch. Tests use the in-memory store below with the same interface.
+ *
+ * Keys:
+ *   gg:day:<date>   hash of the day's busy times: visits and time off
+ *   gg:dates        sorted set of dates that have entries (score: day number)
+ *   gg:visit:<id>   one visit's details (expires keepDays after the visit)
+ *   gg:lock:<name>  short lock so two bookings cannot take the same time
+ *   gg:rl:<key>     rate limit counters
+ */
+
+/** One busy stretch on a day: a booked visit or time the owner blocked. */
+export type DayEntry = {
+  kind: "visit" | "block";
+  start: number;
+  end: number;
+  /** Owner's own label for time off, e.g. "Dentist". */
+  note?: string;
+};
+
+export type VisitRecord = {
+  id: string;
+  /** "2026-12-10T08:00" */
+  slot: string;
+  date: string;
+  start: number;
+  arrivalEnd: number;
+  blockEnd: number;
+  services: string[];
+  name: string;
+  phone: string;
+  email: string;
+  street: string;
+  city: string;
+  zip: string;
+  notes: string;
+  createdAt: number;
+};
+
+export interface Store {
+  /** Dates from `from` to `to` (inclusive) that have, or had, entries. */
+  activeDates(from: string, to: string): Promise<string[]>;
+  /** Busy entries for each date, keyed by entry id. */
+  days(dates: string[]): Promise<Record<string, Record<string, DayEntry>>>;
+  putEntry(
+    date: string,
+    id: string,
+    entry: DayEntry,
+    expireAt: number,
+  ): Promise<void>;
+  /** True when the entry was there. */
+  removeEntry(date: string, id: string): Promise<boolean>;
+  getVisit(id: string): Promise<VisitRecord | null>;
+  getVisits(ids: string[]): Promise<(VisitRecord | null)[]>;
+  putVisit(v: VisitRecord, expireAt: number): Promise<void>;
+  deleteVisit(id: string): Promise<void>;
+  /** A short lock. Returns a release function, or null if it is taken. */
+  lock(name: string, ms: number): Promise<(() => Promise<void>) | null>;
+  /** Counts one hit in a fixed window and returns the count so far. */
+  hit(key: string, windowSeconds: number): Promise<number>;
+}
+
+export class StoreError extends Error {
+  constructor(
+    message: string,
+    readonly status = 0,
+  ) {
+    super(message);
+    this.name = "StoreError";
+  }
+}
+
+export type StoreConfig = { url: string; token: string };
+
+/** Reads the database settings that the Vercel Marketplace integration adds. */
+export function storeConfig(
+  env: Record<string, string | undefined> = process.env,
+): StoreConfig | null {
+  const url = (env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL || "").trim();
+  const token = (
+    env.KV_REST_API_TOKEN ||
+    env.UPSTASH_REDIS_REST_TOKEN ||
+    ""
+  ).trim();
+  if (!url.startsWith("https://") || !token) return null;
+  return { url: url.replace(/\/+$/, ""), token };
+}
+
+type Cmd = (string | number)[];
+type Reply = { result?: unknown; error?: string };
+
+async function post(
+  cfg: StoreConfig,
+  path: string,
+  body: unknown,
+): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.url}${path}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000),
+      cache: "no-store",
+    });
+  } catch {
+    throw new StoreError("Database could not be reached");
+  }
+  // Only the status: a body could echo stored data.
+  if (!res.ok)
+    throw new StoreError(`Database responded ${res.status}`, res.status);
+  return res.json();
+}
+
+/** The REST API takes every argument as a string. */
+const args = (cmd: Cmd) => cmd.map(String);
+
+async function run(cfg: StoreConfig, cmd: Cmd): Promise<unknown> {
+  const reply = (await post(cfg, "", args(cmd))) as Reply;
+  if (reply.error) throw new StoreError("Database command failed");
+  return reply.result;
+}
+
+async function pipeline(cfg: StoreConfig, cmds: Cmd[]): Promise<unknown[]> {
+  if (cmds.length === 0) return [];
+  const replies = (await post(cfg, "/pipeline", cmds.map(args))) as Reply[];
+  if (!Array.isArray(replies) || replies.some((r) => r.error))
+    throw new StoreError("Database command failed");
+  return replies.map((r) => r.result);
+}
+
+const parse = <T>(raw: unknown): T | null => {
+  if (typeof raw !== "string") return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+};
+
+const isEntry = (e: unknown): e is DayEntry =>
+  typeof e === "object" &&
+  e !== null &&
+  ((e as DayEntry).kind === "visit" || (e as DayEntry).kind === "block") &&
+  typeof (e as DayEntry).start === "number" &&
+  typeof (e as DayEntry).end === "number";
+
+const secs = (ms: number) => Math.ceil(ms / 1000);
+
+/** "2026-12-10" as a whole day number, for the date index. */
+export const dayNumber = (date: string) =>
+  Math.round(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
+
+const RELEASE =
+  "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+
+export function redisStore(cfg: StoreConfig): Store {
+  return {
+    async activeDates(from, to) {
+      const raw = await run(cfg, [
+        "ZRANGE",
+        "gg:dates",
+        dayNumber(from),
+        dayNumber(to),
+        "BYSCORE",
+      ]);
+      return (Array.isArray(raw) ? raw : []).filter(
+        (d): d is string => typeof d === "string",
+      );
+    },
+    async days(dates) {
+      if (dates.length === 0) return {};
+      const results = await pipeline(
+        cfg,
+        dates.map((d) => ["HGETALL", `gg:day:${d}`]),
+      );
+      const out: Record<string, Record<string, DayEntry>> = {};
+      dates.forEach((date, i) => {
+        const flat = Array.isArray(results[i]) ? (results[i] as unknown[]) : [];
+        const day: Record<string, DayEntry> = {};
+        for (let j = 0; j + 1 < flat.length; j += 2) {
+          const entry = parse<DayEntry>(flat[j + 1]);
+          if (typeof flat[j] === "string" && isEntry(entry))
+            day[flat[j] as string] = entry;
+        }
+        out[date] = day;
+      });
+      return out;
+    },
+    async putEntry(date, id, entry, expireAt) {
+      await pipeline(cfg, [
+        ["HSET", `gg:day:${date}`, id, JSON.stringify(entry)],
+        ["EXPIREAT", `gg:day:${date}`, secs(expireAt)],
+        ["ZADD", "gg:dates", dayNumber(date), date],
+        // Forget dates whose details have expired.
+        ["ZREMRANGEBYSCORE", "gg:dates", "-inf", `(${dayNumber(date) - 400}`],
+      ]);
+    },
+    async removeEntry(date, id) {
+      return Number(await run(cfg, ["HDEL", `gg:day:${date}`, id])) > 0;
+    },
+    async getVisit(id) {
+      return parse<VisitRecord>(await run(cfg, ["GET", `gg:visit:${id}`]));
+    },
+    async getVisits(ids) {
+      if (ids.length === 0) return [];
+      const raw = await run(cfg, [
+        "MGET",
+        ...ids.map((id) => `gg:visit:${id}`),
+      ]);
+      return (Array.isArray(raw) ? raw : []).map((r) => parse<VisitRecord>(r));
+    },
+    async putVisit(v, expireAt) {
+      await run(cfg, [
+        "SET",
+        `gg:visit:${v.id}`,
+        JSON.stringify(v),
+        "EXAT",
+        secs(expireAt),
+      ]);
+    },
+    async deleteVisit(id) {
+      await run(cfg, ["DEL", `gg:visit:${id}`]);
+    },
+    async lock(name, ms) {
+      const key = `gg:lock:${name}`;
+      const token = randomBytes(12).toString("hex");
+      const ok = await run(cfg, ["SET", key, token, "NX", "PX", ms]);
+      if (ok !== "OK") return null;
+      return async () => {
+        await run(cfg, ["EVAL", RELEASE, 1, key, token]).catch(() => undefined);
+      };
+    },
+    async hit(key, windowSeconds) {
+      const count = Number(await run(cfg, ["INCR", `gg:rl:${key}`]));
+      if (count === 1)
+        await run(cfg, ["EXPIRE", `gg:rl:${key}`, windowSeconds]);
+      return count;
+    },
+  };
+}
+
+/** Same behaviour in memory: for tests and the preview. Expiry is ignored. */
+export function memoryStore(): Store & {
+  dump: () => {
+    days: Map<string, Map<string, DayEntry>>;
+    visits: Map<string, VisitRecord>;
+  };
+} {
+  const days = new Map<string, Map<string, DayEntry>>();
+  const visits = new Map<string, VisitRecord>();
+  const locks = new Set<string>();
+  const hits = new Map<string, number>();
+  const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+  return {
+    dump: () => ({ days, visits }),
+    async activeDates(from, to) {
+      return [...days.keys()].filter((d) => d >= from && d <= to).sort();
+    },
+    async days(dates) {
+      return Object.fromEntries(
+        dates.map((d) => [
+          d,
+          clone(Object.fromEntries(days.get(d) ?? new Map())),
+        ]),
+      );
+    },
+    async putEntry(date, id, entry) {
+      if (!days.has(date)) days.set(date, new Map());
+      days.get(date)!.set(id, clone(entry));
+    },
+    async removeEntry(date, id) {
+      return days.get(date)?.delete(id) ?? false;
+    },
+    async getVisit(id) {
+      const v = visits.get(id);
+      return v ? clone(v) : null;
+    },
+    async getVisits(ids) {
+      return ids.map((id) => (visits.has(id) ? clone(visits.get(id)!) : null));
+    },
+    async putVisit(v) {
+      visits.set(v.id, clone(v));
+    },
+    async deleteVisit(id) {
+      visits.delete(id);
+    },
+    async lock(name) {
+      if (locks.has(name)) return null;
+      locks.add(name);
+      return async () => {
+        locks.delete(name);
+      };
+    },
+    async hit(key) {
+      const n = (hits.get(key) ?? 0) + 1;
+      hits.set(key, n);
+      return n;
+    },
+  };
+}

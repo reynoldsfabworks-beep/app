@@ -22,9 +22,10 @@ money is marked; decide on those yourself.
       load on your phone.
 - [ ] The phone number dials when tapped (header, sticky bottom bar, footer).
 - [ ] Send a test quote request with a photo; it arrives in `QUOTE_TO_EMAIL`.
-- [ ] Online booking (once prices are set and the calendar is connected, see
-      `docs/BOOKING_SETUP.md`): book a test time on `/book`, see it in
-      Google Calendar, get the email, then cancel it with the link.
+- [ ] Quote visit calendar (once the database, `ADMIN_PASSWORD` and email
+      are set, see `docs/BOOKING_SETUP.md`): book a test visit on `/quote`,
+      get the email with the calendar file, find it on `/admin`, block and
+      unblock an hour, then cancel the visit.
 - [ ] `/robots.txt`, `/sitemap.xml` and `/llms.txt` show your real domain,
       not `localhost` or `vercel.app`.
 - [ ] No placeholder prices, photo slots or Google link boxes on the live

@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { business } from "@config/business";
 import { trackEvent } from "@/lib/analytics";
-import { inputFromParams, summarizeInput } from "@/lib/estimateParams";
 import {
   MAX_PHOTO_BYTES,
   MAX_PHOTOS,
@@ -87,16 +86,13 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [failMessage, setFailMessage] = useState("");
   const [service, setService] = useState("");
-  const [estimateSummary, setEstimateSummary] = useState("");
 
-  // Carry over answers from the instant estimate (?service=...&stories=...).
+  // Carry over the service (?service=) from links on other pages.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const s = params.get("service");
-    const input = inputFromParams(business.pricing, params);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration
     if (s && serviceOptions.some((o) => o.value === s)) setService(s);
-    if (input) setEstimateSummary(summarizeInput(business.pricing, input));
     // From the ZIP code box on other pages. The field is uncontrolled.
     const place = params.get("location")?.trim().slice(0, 120);
     const field = formRef.current?.elements.namedItem("location");
@@ -383,13 +379,6 @@ export function QuoteForm({ source = "quote-page" }: { source?: string }) {
           />
         </div>
 
-        {estimateSummary ? (
-          <p className="rounded-lg bg-off-white px-4 py-3 sm:col-span-2">
-            <span className="font-semibold">From your estimate:</span>{" "}
-            {estimateSummary}
-          </p>
-        ) : null}
-        <input type="hidden" name="estimate" value={estimateSummary} />
         <input type="hidden" name="source" value={source} />
 
         <div className="sm:col-span-2">

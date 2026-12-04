@@ -6,7 +6,7 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { EstimatorTool, PriceTable } from "@/components/tools/EstimatorSection";
+import { PriceTable } from "@/components/tools/PriceTable";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { getFaqsById } from "@/content/faq";
 import { getGuide } from "@/content/guides";
@@ -76,16 +76,12 @@ export default function PricingPage() {
         </Section>
       ) : null}
 
-      <Section
-        id="estimate"
-        heading="What would my home cost?"
-        tone="off-white"
-      >
-        <EstimatorTool />
-      </Section>
-
       {factors ? (
-        <Section id="factors" heading="What affects the price?">
+        <Section
+          id="factors"
+          heading="What affects the price?"
+          tone={showPrices ? "off-white" : "white"}
+        >
           <div className="prose-gg max-w-3xl">
             {factors.blocks.map((b, i) => (
               <BlockView key={i} block={b} />
@@ -94,7 +90,11 @@ export default function PricingPage() {
         </Section>
       ) : null}
 
-      <Section id="faq" heading="Pricing questions" tone="off-white">
+      <Section
+        id="faq"
+        heading="Pricing questions"
+        tone={showPrices && factors ? "white" : "off-white"}
+      >
         <FaqList items={faqs} />
       </Section>
 

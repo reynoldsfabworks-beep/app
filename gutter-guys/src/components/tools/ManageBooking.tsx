@@ -11,8 +11,7 @@ type View =
       state: "booked" | "past";
       day: string;
       window: string;
-      price: string;
-      service: string;
+      services: string[];
     }
   | { state: "cancelled" }
   | { state: "error"; message: string };
@@ -21,7 +20,7 @@ const verb = business.phone.texts ? "call or text" : "call";
 
 /**
  * Reads the cancel token from the address after "#" (never sent to the
- * server in the URL), then shows the booking and a cancel button.
+ * server in the URL), then shows the quote visit and a cancel button.
  */
 export function ManageBooking({ demo = false }: { demo?: boolean }) {
   const [view, setView] = useState<View>({ state: "loading" });
@@ -39,8 +38,7 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
         state: "booked",
         day: "Thursday, December 10",
         window: "8 to 10 am",
-        price: "$200",
-        service: "Gutter cleaning (preview sample)",
+        services: ["Gutter Cleaning (preview sample)"],
       });
       return;
     }
@@ -48,7 +46,7 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
       setView({
         state: "error",
         message:
-          "This link is missing its booking code. Please use the full link from your confirmation.",
+          "This link is missing its visit code. Please use the full link from your confirmation.",
       });
       return;
     }
@@ -65,7 +63,7 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
       ? ({ state: "cancelled" } as const)
       : await post(tokenRef.current, "cancel");
     if (next.state === "cancelled" && !demo)
-      trackEvent({ name: "Booking Cancelled", props: {} });
+      trackEvent({ name: "Quote Visit Cancelled", props: {} });
     setBusy(false);
     setConfirming(false);
     setView(next);
@@ -83,11 +81,11 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
       aria-live="polite"
     >
       {view.state === "loading" ? (
-        <p>Loading your booking…</p>
+        <p>Loading your visit…</p>
       ) : view.state === "error" ? (
         <>
           <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
-            We could not open this booking
+            We could not open this visit
           </h2>
           <p className="mt-3">
             {view.message} You can also {verb} {call}.
@@ -96,12 +94,12 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
       ) : view.state === "cancelled" ? (
         <>
           <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
-            Your booking is cancelled
+            Your quote visit is cancelled
           </h2>
           <p className="mt-3">
             {demo ? "Preview only: nothing was cancelled. " : ""}
-            There is nothing to pay. Want a new time?{" "}
-            <Link href="/book" className="font-semibold underline">
+            Want a new time?{" "}
+            <Link href="/quote" className="font-semibold underline">
               Book again
             </Link>{" "}
             or {verb} {call}.
@@ -110,29 +108,25 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
       ) : (
         <>
           <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
-            {view.service}
+            Your free quote visit
           </h2>
           <dl className="mt-4 grid gap-2 text-lg sm:grid-cols-[auto_1fr] sm:gap-x-6">
+            <dt className="font-semibold">For</dt>
+            <dd>{view.services.join(", ")}</dd>
             <dt className="font-semibold">When</dt>
             <dd>
               {view.day}, arrival window {view.window}
             </dd>
-            {view.price ? (
-              <>
-                <dt className="font-semibold">Price</dt>
-                <dd>{view.price}</dd>
-              </>
-            ) : null}
           </dl>
           {view.state === "past" ? (
             <p className="mt-5">
-              This booking has started or is over, so it can no longer be
+              This visit has started or is over, so it can no longer be
               cancelled online. Please {verb} {call}.
             </p>
           ) : confirming ? (
             <div className="mt-6 rounded-lg border-2 border-red-700 bg-red-50 p-4">
               <p className="font-semibold text-red-900">
-                Cancel this booking? This cannot be undone online.
+                Cancel this visit? This cannot be undone online.
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
                 <button
@@ -159,7 +153,7 @@ export function ManageBooking({ demo = false }: { demo?: boolean }) {
                 onClick={() => setConfirming(true)}
                 className="inline-flex min-h-12 items-center rounded-lg border-2 border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
               >
-                Cancel this booking
+                Cancel this visit
               </button>
               <p className="mt-4">
                 To move it to another time, {verb} {call}.
@@ -188,8 +182,7 @@ async function post(token: string, action: "view" | "cancel"): Promise<View> {
       status?: "booked" | "past";
       day?: string;
       window?: string;
-      price?: string;
-      service?: string;
+      services?: string[];
     };
     if (res.ok && body.ok) {
       if (action === "cancel") return { state: "cancelled" };
@@ -197,19 +190,17 @@ async function post(token: string, action: "view" | "cancel"): Promise<View> {
         state: body.status === "past" ? "past" : "booked",
         day: body.day ?? "",
         window: body.window ?? "",
-        price: body.price ?? "",
-        service: body.service ?? "Gutter cleaning",
+        services: body.services ?? [],
       };
     }
-    if (body.error === "cancelled") return { state: "cancelled" };
     const message =
       body.error === "too_late"
-        ? "This booking has already started, so it can no longer be cancelled online."
+        ? "This visit has already started, so it can no longer be cancelled online."
         : body.error === "not_found" || body.error === "bad_token"
-          ? "This booking could not be found. It may have been cancelled or moved."
+          ? "This visit is not on our calendar. It may have been cancelled or moved."
           : res.status === 429
             ? "Too many tries in a short time. Please wait a few minutes."
-            : "Your booking could not be loaded right now.";
+            : "Your visit could not be loaded right now.";
     return { state: "error", message };
   } catch {
     return {

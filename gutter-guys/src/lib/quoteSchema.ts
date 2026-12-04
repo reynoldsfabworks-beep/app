@@ -66,8 +66,6 @@ export const quoteSchema = z
     }),
     /** Honeypot: hidden from people, filled in by bots. */
     company: z.string().max(200),
-    /** Optional summary carried over from the instant estimate. */
-    estimate: z.string().trim().max(300),
     /** Where the form was sent from, for analytics. */
     source: z.string().trim().max(60),
   })
@@ -98,7 +96,6 @@ export function fieldsFromFormData(
     service: text(form.get("service")),
     message: text(form.get("message")),
     company: text(form.get("company")),
-    estimate: text(form.get("estimate")),
     source: text(form.get("source")),
   };
 }

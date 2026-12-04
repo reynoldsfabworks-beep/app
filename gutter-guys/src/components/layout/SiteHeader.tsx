@@ -4,14 +4,11 @@ import { CallLink } from "@/components/ui/CallLink";
 import { PhoneIcon } from "@/components/ui/icons";
 import { business } from "@config/business";
 import { isAlwaysOpen } from "@/lib/hours";
-import { canBookOnline } from "@/lib/bookingStatus";
 import { mainNav } from "@/lib/nav";
 import { MobileNav } from "./MobileNav";
 
 export function SiteHeader() {
-  const nav = canBookOnline("gutter-cleaning")
-    ? [...mainNav, { href: "/book", label: "Book online" }]
-    : mainNav;
+  const nav = mainNav;
   return (
     <header className="surface-dark relative z-30 bg-navy text-white">
       <InfoBar />

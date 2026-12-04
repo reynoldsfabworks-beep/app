@@ -2,7 +2,7 @@
  * The services you offer. One file, one list.
  *
  * Set `enabled: false` (or delete the entry) for anything you do not offer.
- * Disabled services disappear everywhere: pages, menus, the estimator, the
+ * Disabled services disappear everywhere: pages, menus, the price table, the
  * quote form, structured data, the sitemap and llms.txt.
  *
  * Page copy for each service lives in src/content/services.ts.
@@ -102,8 +102,7 @@ export const handyman = {
         },
         {
           name: "Gate repair and maintenance",
-          description:
-            "Gates and gate openers of all kinds. LiftMaster certified.",
+          description: "Gates and gate openers of all kinds. Trained by Econ.",
         },
         {
           name: "Garage door repair and maintenance",
@@ -183,7 +182,7 @@ export const handyman = {
         {
           name: "Other small mechanical repairs",
           description:
-            "Equipment and small machines around the house. Describe it and ask. We do not repair cars.",
+            "Equipment and small machines around the house. Describe it and ask.",
         },
       ],
     },

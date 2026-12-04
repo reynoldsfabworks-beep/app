@@ -6,9 +6,8 @@ import { enabledServices } from "@config/services";
 import { Sections } from "@/components/content/Blocks";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
-import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { EstimatorTool, PriceTable } from "@/components/tools/EstimatorSection";
+import { PriceTable } from "@/components/tools/PriceTable";
 import { RainReadyChecklist } from "@/components/tools/RainReadyChecklist";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { getGuide, guides } from "@/content/guides";
@@ -128,11 +127,6 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
             <RainReadyChecklist />
           </div>
         </section>
-      ) : null}
-      {guide.tool === "estimator" ? (
-        <Section id="estimate" heading="What would your home cost?" tone="off-white">
-          <EstimatorTool />
-        </Section>
       ) : null}
 
       <CtaBand location={`guide-${guide.slug}-cta`} />

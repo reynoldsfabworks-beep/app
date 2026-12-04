@@ -1,0 +1,119 @@
+import { connection } from "next/server";
+import {
+  SESSION_COOKIE,
+  newSession,
+  passwordMatches,
+  readCookie,
+  sessionCookie,
+  sessionKey,
+  validSession,
+} from "@/lib/adminAuth";
+import {
+  clientIp,
+  ipKey,
+  json,
+  ownerDeps,
+  sameOrigin,
+  storeFailure,
+} from "@/lib/bookingApi";
+import { blockSchema } from "@/lib/bookingSchema";
+import { ownerPassword } from "@/lib/bookingStatus";
+import { storeConfig } from "@/lib/store";
+import {
+  addTimeOff,
+  ownerCalendar,
+  ownerCancel,
+  removeTimeOff,
+} from "@/lib/visits";
+
+/**
+ * POST /api/admin { action, ... }: the owner page's only endpoint.
+ *   login   { password }          -> sets the session cookie
+ *   logout                        -> clears it
+ *   list                          -> upcoming visits and time off
+ *   cancel  { id }                -> cancels a visit
+ *   block   { from, to?, allDay, start?, end?, note? }
+ *   unblock { date, id }
+ */
+export async function POST(request: Request) {
+  await connection();
+  // The cookie is SameSite=Strict; this also refuses posts from other sites.
+  if (!sameOrigin(request)) return json({ ok: false, error: "forbidden" }, 403);
+
+  const deps = ownerDeps();
+  if (deps instanceof Response) return deps;
+  const password = ownerPassword()!;
+  const key = sessionKey(password, storeConfig()!.token);
+  const secure = new URL(request.url).protocol === "https:";
+
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: "invalid" }, 400);
+  }
+
+  try {
+    if (body.action === "login") {
+      const ip = ipKey(deps.linkSecret, clientIp(request));
+      // Slow down guessing: 8 tries per visitor and 40 overall per 15 minutes.
+      const mine = await deps.store.hit(`login:${ip}`, 900);
+      const all = await deps.store.hit("login:all", 900);
+      if (mine > 8 || all > 40)
+        return json({ ok: false, error: "rate_limited" }, 429, {
+          "Retry-After": "900",
+        });
+      const input =
+        typeof body.password === "string" ? body.password.slice(0, 200) : "";
+      if (!passwordMatches(input, password))
+        return json({ ok: false, error: "wrong_password" }, 401);
+      return json({ ok: true }, 200, {
+        "Set-Cookie": sessionCookie(newSession(key, deps.now()), secure),
+      });
+    }
+
+    if (body.action === "logout")
+      return json({ ok: true }, 200, {
+        "Set-Cookie": sessionCookie("", secure),
+      });
+
+    const session = readCookie(request.headers.get("cookie"), SESSION_COOKIE);
+    if (!validSession(key, session, deps.now()))
+      return json({ ok: false, error: "signed_out" }, 401);
+
+    switch (body.action) {
+      case "list":
+        return json({ ok: true, days: await ownerCalendar(deps) });
+      case "cancel": {
+        const r = await ownerCancel(deps, String(body.id ?? ""));
+        return json(r, r.ok ? 200 : 404);
+      }
+      case "block": {
+        const parsed = blockSchema.safeParse(body);
+        if (!parsed.success)
+          return json(
+            {
+              ok: false,
+              error: "invalid",
+              message: parsed.error.issues[0]?.message,
+            },
+            400,
+          );
+        const r = await addTimeOff(deps, parsed.data);
+        return json(r, r.ok ? 200 : 400);
+      }
+      case "unblock": {
+        const r = await removeTimeOff(
+          deps,
+          String(body.date ?? ""),
+          String(body.id ?? ""),
+        );
+        return json(r, r.ok ? 200 : 404);
+      }
+      default:
+        return json({ ok: false, error: "invalid" }, 400);
+    }
+  } catch (err) {
+    return storeFailure("Owner page", err);
+  }
+}

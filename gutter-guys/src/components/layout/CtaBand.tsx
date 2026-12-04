@@ -1,7 +1,7 @@
 import { QuickQuoteCard } from "@/components/tools/QuickQuote";
 import { CallButton } from "@/components/ui/buttons";
 import { homeCopy } from "@/content/pages";
-import { canBookOnline } from "@/lib/bookingStatus";
+import { quoteVisitsOnline } from "@/lib/bookingStatus";
 
 /** Closing call to action on every page: call, or start a quote with a ZIP code. */
 export function CtaBand({
@@ -33,7 +33,7 @@ export function CtaBand({
         <QuickQuoteCard
           id={`${id}-quote`}
           heading={
-            canBookOnline(service) ? "Or book online" : "Or start a quote"
+            quoteVisitsOnline() ? "Or book a quote visit" : "Or start a quote"
           }
           headingLevel="p"
           service={service}

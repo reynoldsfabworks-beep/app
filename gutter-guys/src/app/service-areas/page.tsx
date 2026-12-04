@@ -1,9 +1,11 @@
+import { business } from "@config/business";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { Section } from "@/components/layout/Section";
 import { WhereWeWork } from "@/components/tools/AreaLinks";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { pages } from "@/content/pages";
+import { formatList } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
 const copy = pages.serviceAreas;
@@ -27,8 +29,13 @@ export default function ServiceAreasPage() {
       </Section>
       <Section id="not-listed" heading="Don't see your city?">
         <p className="max-w-2xl text-lg">
-          The cities above are the ones we have written local pages for, not the only places we work. If you are anywhere in these
-          counties, give us a call and we will let you know.
+          The cities above are the ones we have written local pages for, not the only places we work.
+          {business.travelRadius
+            ? ` We work in cities within ${business.travelRadius}${
+                business.alsoServes?.length ? `, including ${formatList(business.alsoServes)}` : ""
+              }.`
+            : ""}{" "}
+          Not sure if you are in range? Give us a call and we will let you know.
         </p>
       </Section>
       <CtaBand location="areas-cta" />

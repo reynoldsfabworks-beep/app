@@ -9,6 +9,7 @@ import { LicenseNotice } from "@/components/business/LicenseNotice";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { ClockIcon, MapIcon, PhoneIcon } from "@/components/ui/icons";
 import { brandLine, pages } from "@/content/pages";
+import { legalNameLine } from "@/lib/format";
 import { formatHours } from "@/lib/hours";
 import { pageMetadata } from "@/lib/seo";
 
@@ -35,7 +36,7 @@ export default function ContactPage() {
             {business.legalName ? (
               <p>
                 <span className="block font-semibold">Business name</span>
-                {business.legalName}, doing business as {business.name}
+                {legalNameLine()}
               </p>
             ) : null}
             <p className="flex items-start gap-3">
@@ -89,8 +90,8 @@ export default function ContactPage() {
                 <Link href="/service-areas" className="underline">
                   nearby counties
                 </Link>
-                {business.travelsFurther
-                  ? ", and farther when the job needs it"
+                {business.travelRadius
+                  ? `, in cities within ${business.travelRadius}`
                   : ""}
                 . There is no office or shop to visit.
               </span>

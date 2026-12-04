@@ -17,7 +17,7 @@ export function buildLlmsTxt(): string {
     ...(business.legalName ? [`- Legal name: ${business.legalName}`] : []),
     ...(business.founder ? [`- Founder: ${business.founder.name}`] : []),
     ...(business.foundedYear ? [`- Founded: ${business.foundedYear}`] : []),
-    `- Based in: ${business.baseCity}, ${business.state} (service-area business; no storefront)${business.travelsFurther ? "; travels beyond the listed counties when the job needs it" : ""}`,
+    `- Based in: ${business.baseCity}, ${business.state} (service-area business; no storefront)${business.travelRadius ? `; works in cities within ${business.travelRadius}` : ""}`,
     `- Phone: ${business.phone.display}${business.phone.texts ? " (call or text)" : ""}`,
     ...(business.email ? [`- Email: ${business.email}`] : []),
     ...(business.hours?.length

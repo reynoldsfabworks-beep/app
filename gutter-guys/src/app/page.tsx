@@ -8,9 +8,8 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { WhereWeWork } from "@/components/tools/AreaLinks";
-import { EstimatorTool } from "@/components/tools/EstimatorSection";
 import { QuickQuoteCard } from "@/components/tools/QuickQuote";
-import { CallButton } from "@/components/ui/buttons";
+import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
 import { getFaqsById } from "@/content/faq";
 import {
@@ -20,8 +19,7 @@ import {
   pages,
   whyChooseUs,
 } from "@/content/pages";
-import { pricesVisible } from "@/lib/format";
-import { canBookOnline } from "@/lib/bookingStatus";
+import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -33,6 +31,7 @@ export default function HomePage() {
   const why = whyChooseUs();
   const faqs = getFaqsById([
     "cost",
+    "quote-visit",
     "how-often",
     "best-time",
     "areas",
@@ -68,10 +67,14 @@ export default function HomePage() {
           </div>
           <QuickQuoteCard
             id="hero-quote"
-            heading="Get a gutter cleaning price"
+            heading={
+              quoteVisitsOnline()
+                ? `Book a ${business.freeQuotes ? "free " : ""}quote visit`
+                : "Get a gutter cleaning price"
+            }
             intro={
-              canBookOnline("gutter-cleaning")
-                ? "Start with your ZIP code, then see your price and book a time online."
+              quoteVisitsOnline()
+                ? "Start with your ZIP code, then pick a day and time. We come out, look at your gutters and give you a price."
                 : "Start with your ZIP code. You get a price before any work starts."
             }
             service="gutter-cleaning"
@@ -174,22 +177,16 @@ export default function HomePage() {
       </Section>
 
       <Section
-        id="estimate"
-        heading={homeCopy.estimatorHeading}
-        intro={
-          pricesVisible()
-            ? "Answer three quick questions for a price range. For an exact price, send a quote request."
-            : "Answer three quick questions and send them with a quote request. We will reply with a price for your home."
-        }
+        id="cost"
+        heading={homeCopy.costHeading}
+        intro={homeCopy.costBody}
       >
-        <EstimatorTool />
-        <p className="mt-4 text-muted">
-          Want the details? See{" "}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <QuoteButton />
           <Link href="/pricing" className="font-semibold text-navy underline">
-            what affects the price
+            What affects the price
           </Link>
-          .
-        </p>
+        </div>
       </Section>
 
       <Section

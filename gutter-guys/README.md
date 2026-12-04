@@ -25,7 +25,7 @@ Empty values hide themselves. If a fact such as hours, license, reviews or a
 profile link is not filled in, nothing about it appears on the site or in the
 structured data. Prices stay hidden on the live site until you set
 `pricing.published: true`. Preview and local builds show the placeholder
-prices with a note so you can test the estimator.
+prices with a note so you can check the price table.
 
 ## Run it locally
 
@@ -104,10 +104,9 @@ Vercel's current pricing before you pick.
 | `RESEND_API_KEY` | For the quote form | API key from Resend |
 | `QUOTE_TO_EMAIL` | For the quote form | The inbox that should get quote requests |
 | `QUOTE_FROM_EMAIL` | For the quote form | e.g. `Gutter Guys <quotes@your-domain.com>`, on a domain verified in Resend |
-| `GOOGLE_CALENDAR_ID` | For online booking | Your Google Calendar's ID; see `docs/BOOKING_SETUP.md` |
-| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | For online booking | The service account's `client_email` |
-| `GOOGLE_PRIVATE_KEY` | For online booking | The service account's `private_key` (mark it Sensitive) |
-| `BOOKING_LINK_SECRET` | Optional | Long random text that signs booking cancel links |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | For the booking calendar | Added by Vercel when you connect Upstash for Redis; see `docs/BOOKING_SETUP.md` |
+| `ADMIN_PASSWORD` | For the booking calendar | Your password for `/admin`, 12+ characters (mark it Sensitive) |
+| `BOOKING_LINK_SECRET` | Optional | Long random text that signs customers' cancel links |
 | `OLD_DOMAINS` | If you had an old domain | e.g. `old-name.com,www.old-name.com` |
 | `GOOGLE_SITE_VERIFICATION` | Optional | The `content` value of Google's HTML tag |
 | `BING_SITE_VERIFICATION` | Optional | The `content` value of Bing's HTML tag |
@@ -161,14 +160,18 @@ Vercel's current pricing before you pick.
   (contractor license, business name, "home care" wording and more). It is
   not legal advice.
 
-## Online booking
+## Free quote visit calendar
 
-`/book` lets customers pick a fixed square-foot price and an arrival window
-from your Google Calendar, then books it there. It goes live only when
-`booking.enabled` is true, `pricing.published` is true and the three
-`GOOGLE_*` variables are set. Until then the page, its links and its API are
-off in production, and preview builds show a demo with sample times. Setup,
-step by step: `docs/BOOKING_SETUP.md`.
+`/quote` lets customers book a free quote visit: they pick what needs
+quoting, then a day and a two-hour arrival window from the site's own
+calendar, which shows only open times. You get an email with a calendar
+file for each booking, and `/admin` (password protected) lists every visit
+and lets you cancel visits and block time off.
+
+It goes live when `booking.enabled` is true and the database,
+`ADMIN_PASSWORD` and Resend email are set. Until then the live site shows
+the quote request form instead, and preview builds show the calendar and
+owner page with sample data. Setup, step by step: `docs/BOOKING_SETUP.md`.
 
 ## Quote form email (Resend)
 

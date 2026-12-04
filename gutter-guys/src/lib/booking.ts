@@ -1,9 +1,8 @@
-import type { Booking, DayOfWeek, Pricing } from "@config/business";
-import { estimate, type EstimateLine, type Stories } from "./estimate";
+import type { Booking, DayOfWeek } from "@config/business";
 
 /**
- * Online booking logic with no I/O, so the browser, the server and the tests
- * all agree on job length, open times and price. All instants are epoch ms.
+ * Quote visit scheduling with no I/O, so the browser, the server and the
+ * tests all agree on open times. All instants are epoch ms.
  */
 
 export type Interval = { start: number; end: number };
@@ -14,11 +13,11 @@ export type Slot = {
   id: string;
   /** Local date, "2026-12-10". */
   date: string;
-  /** Window start (when the job may begin). */
+  /** Window start (the earliest we arrive). */
   start: number;
   /** Arrival window end. */
   arrivalEnd: number;
-  /** End of the time held in the calendar: the job plus travel time. */
+  /** End of the time held in the calendar: the visit plus travel time. */
   blockEnd: number;
 };
 
@@ -107,23 +106,15 @@ export function addDays(date: string, days: number): string {
   return new Date(t).toISOString().slice(0, 10);
 }
 
-/** Minutes a job takes, rounded up to the next half hour. */
-export function jobMinutes(b: Booking, sqft: number, stories: Stories): number {
-  const raw =
-    b.jobMinutes.base +
-    (b.jobMinutes.per1000SqFt * sqft) / 1000 +
-    b.jobMinutes.perExtraStory * (stories - 1);
-  return Math.ceil(raw / 30) * 30;
-}
-
 const SLOT_ID = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/;
+export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** Every window that fits the rules (notice, days, latest finish), ignoring the calendar. */
-export function candidateSlots(
-  b: Booking,
-  now: number,
-  minutes: number,
-): Slot[] {
+/** Minutes each visit holds in the calendar: the visit plus travel time. */
+export const heldMinutes = (b: Booking) => b.visitMinutes + b.bufferMinutes;
+
+/** Every window that fits the rules (notice, days, how far ahead), ignoring the calendar. */
+export function candidateSlots(b: Booking, now: number): Slot[] {
   const earliest = now + b.minNoticeHours * HOUR;
   const today = localParts(now, b.timeZone).date;
   const slots: Slot[] = [];
@@ -131,17 +122,15 @@ export function candidateSlots(
     const date = addDays(today, i);
     const weekday = DAY_NAMES[new Date(`${date}T00:00:00Z`).getUTCDay()];
     if (!b.days.includes(weekday)) continue;
-    const latest = zonedTimeToUtc(date, b.latestFinish, b.timeZone);
     for (const time of [...b.startTimes].sort()) {
       const start = zonedTimeToUtc(date, time, b.timeZone);
       if (start < earliest) continue;
-      if (start + minutes * MINUTE > latest) continue;
       slots.push({
         id: `${date}T${time}`,
         date,
         start,
         arrivalEnd: start + b.arrivalWindowMinutes * MINUTE,
-        blockEnd: start + (minutes + b.bufferMinutes) * MINUTE,
+        blockEnd: start + heldMinutes(b) * MINUTE,
       });
     }
   }
@@ -159,14 +148,38 @@ export function openSlots(slots: Slot[], busy: Interval[]): Slot[] {
 }
 
 /** Finds a slot by id among the windows that fit the rules right now. */
-export function findSlot(
-  b: Booking,
-  now: number,
-  minutes: number,
-  id: string,
-): Slot | null {
+export function findSlot(b: Booking, now: number, id: string): Slot | null {
   if (!SLOT_ID.test(id)) return null;
-  return candidateSlots(b, now, minutes).find((s) => s.id === id) ?? null;
+  return candidateSlots(b, now).find((s) => s.id === id) ?? null;
+}
+
+/** Local dates from `from` to `to`, inclusive. */
+export function datesBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  for (let d = from; d <= to && out.length < 400; d = addDays(d, 1))
+    out.push(d);
+  return out;
+}
+
+/** A whole local day, midnight to midnight (23 or 25 hours on clock-change days). */
+export function wholeDay(date: string, timeZone: string): Interval {
+  return {
+    start: zonedTimeToUtc(date, "00:00", timeZone),
+    end: zonedTimeToUtc(addDays(date, 1), "00:00", timeZone),
+  };
+}
+
+/** A local time range on one day, e.g. 09:00 to 13:30. */
+export function timeRange(
+  date: string,
+  from: string,
+  to: string,
+  timeZone: string,
+): Interval {
+  return {
+    start: zonedTimeToUtc(date, from, timeZone),
+    end: zonedTimeToUtc(date, to, timeZone),
+  };
 }
 
 /** "8 am", "12:30 pm" */
@@ -177,7 +190,10 @@ export function formatClock(time: string): string {
 }
 
 /** "8 to 10 am", "11 am to 1 pm" */
-export function formatWindow(slot: Slot, timeZone: string): string {
+export function formatWindow(
+  slot: Pick<Slot, "start" | "arrivalEnd">,
+  timeZone: string,
+): string {
   const from = localParts(slot.start, timeZone).time;
   const to = localParts(slot.arrivalEnd, timeZone).time;
   const a = formatClock(from);
@@ -195,22 +211,6 @@ export function formatDay(date: string): string {
     day: "numeric",
     timeZone: "UTC",
   });
-}
-
-export type BookingPrice = { total: number; lines: EstimateLine[] };
-
-/** The fixed price for a booking: exact square feet, so one number. */
-export function bookingPrice(
-  pricing: Pricing,
-  input: { stories: Stories; sqft: number; addOns: Record<string, number> },
-): BookingPrice | null {
-  const r = estimate(pricing, {
-    stories: input.stories,
-    size: { kind: "sqft", sqft: input.sqft },
-    addOns: input.addOns,
-  });
-  if (!r || r.total[0] !== r.total[1]) return null;
-  return { total: r.total[0], lines: r.lines };
 }
 
 /** Groups slots by local date, in order. */
@@ -234,7 +234,18 @@ const icsTime = (t: number) =>
     .replace(/[-:]/g, "")
     .replace(/\.\d{3}/, "");
 
-/** A one-event .ics file for the customer's own calendar (the arrival window). */
+/** Folds a long .ics line at 75 characters, as the format asks. */
+const fold = (line: string) =>
+  line.length <= 75
+    ? line
+    : (line.match(/.{1,74}/g) ?? [line])
+        .map((part, i) => (i === 0 ? part : ` ${part}`))
+        .join("\r\n");
+
+/**
+ * A one-event .ics file. PUBLISH adds the visit to a calendar; CANCEL (same
+ * uid, higher sequence) removes it again in calendars that support it.
+ */
 export function buildIcs(e: {
   uid: string;
   start: number;
@@ -243,15 +254,20 @@ export function buildIcs(e: {
   location: string;
   description: string;
   now?: number;
+  method?: "PUBLISH" | "CANCEL";
+  sequence?: number;
 }): string {
+  const cancel = e.method === "CANCEL";
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Gutter Guys//Booking//EN",
+    "PRODID:-//Gutter Guys//Quote visits//EN",
     "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
+    `METHOD:${cancel ? "CANCEL" : "PUBLISH"}`,
     "BEGIN:VEVENT",
     `UID:${e.uid}`,
+    `SEQUENCE:${e.sequence ?? (cancel ? 1 : 0)}`,
+    `STATUS:${cancel ? "CANCELLED" : "CONFIRMED"}`,
     `DTSTAMP:${icsTime(e.now ?? Date.now())}`,
     `DTSTART:${icsTime(e.start)}`,
     `DTEND:${icsTime(e.end)}`,
@@ -261,5 +277,7 @@ export function buildIcs(e: {
     "END:VEVENT",
     "END:VCALENDAR",
     "",
-  ].join("\r\n");
+  ]
+    .map(fold)
+    .join("\r\n");
 }

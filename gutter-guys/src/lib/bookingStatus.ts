@@ -1,39 +1,49 @@
 import { business } from "@config/business";
+import { emailConfig, isEmailConfigured } from "./email";
 import { showPlaceholders } from "./site";
+import { storeConfig } from "./store";
 
 /**
- * Whether online booking is live. Read on the server at build time (pages)
- * and at request time (API routes). Never import this into a client
- * component: the Google settings are server-only, so the answer would differ.
+ * Whether online booking of quote visits is live. Read on the server at
+ * build time (pages) and at request time (API routes). Never import this
+ * into a client component: the settings are server-only.
  */
 
-/** True when the three Google Calendar settings are present. */
-export function calendarEnvPresent(
+/** Owner passwords shorter than this are ignored, so booking stays off. */
+export const MIN_PASSWORD_LENGTH = 12;
+
+export function ownerPassword(
   env: Record<string, string | undefined> = process.env,
-): boolean {
-  return Boolean(
-    env.GOOGLE_CALENDAR_ID?.trim() &&
-    env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim() &&
-    env.GOOGLE_PRIVATE_KEY?.trim(),
-  );
+): string | null {
+  const p = env.ADMIN_PASSWORD ?? "";
+  return p.length >= MIN_PASSWORD_LENGTH ? p : null;
 }
 
-/** Live: turned on in config, prices published, and the calendar connected. */
+/** True when the booking database and the owner password are set. */
+export function bookingEnvPresent(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return Boolean(storeConfig(env) && ownerPassword(env));
+}
+
+/**
+ * Live: turned on in config, the database and owner password set, and
+ * email working, so every booking reaches the owner.
+ */
 export function bookingLive(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
-  const b = business.booking;
   return Boolean(
-    b?.enabled &&
-    b.services.length > 0 &&
-    business.pricing.published &&
-    calendarEnvPresent(env),
+    business.booking?.enabled &&
+    bookingEnvPresent(env) &&
+    isEmailConfigured(emailConfig(env)),
   );
 }
 
 /**
  * "live": real bookings. "demo": a preview build before booking is live,
- * so the flow can be checked; nothing is booked. "off": hidden.
+ * so the flow can be checked with sample times; nothing is saved or sent.
+ * "off": the quote page shows the request form instead.
  */
 export type BookingMode = "live" | "demo" | "off";
 
@@ -46,11 +56,7 @@ export function bookingMode(
   return "off";
 }
 
-/** True when a service can be booked online right now (or in the demo). */
-export function canBookOnline(service: string | undefined): boolean {
-  return Boolean(
-    service &&
-    bookingMode() !== "off" &&
-    business.booking?.services.includes(service),
-  );
+/** True when customers book a quote visit on the calendar (or try it in a preview). */
+export function quoteVisitsOnline(): boolean {
+  return bookingMode() !== "off";
 }

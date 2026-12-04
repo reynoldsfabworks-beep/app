@@ -1,12 +1,13 @@
 import { business } from "@config/business";
 import { CallLink } from "@/components/ui/CallLink";
 import { ArrowIcon } from "@/components/ui/icons";
-import { canBookOnline } from "@/lib/bookingStatus";
+import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { isAlwaysOpen } from "@/lib/hours";
 
 /**
- * A one-field start to the quote form. It is a plain GET form, so it works
+ * A one-field start to the quote page. It is a plain GET form, so it works
  * without JavaScript: it opens /quote with the ZIP code (and service) filled in.
+ * When quote visits are booked online, /quote is the booking calendar.
  */
 export function QuickQuote({
   id,
@@ -24,9 +25,9 @@ export function QuickQuote({
 }) {
   const inputId = `${id}-zip`;
   const hintId = `${id}-hint`;
-  const book = canBookOnline(service);
+  const book = quoteVisitsOnline();
   return (
-    <form action={book ? "/book" : "/quote"} method="get" className={className}>
+    <form action="/quote" method="get" className={className}>
       <label
         htmlFor={inputId}
         className={`font-semibold ${tone === "dark" ? "text-white" : "text-navy"}`}
@@ -43,14 +44,14 @@ export function QuickQuote({
           aria-describedby={hintId}
           className="block min-h-12 w-full min-w-0 rounded-lg border-2 border-line bg-white px-3 py-2 text-base text-navy sm:flex-1"
         />
-        {service && !book ? (
+        {service ? (
           <input type="hidden" name="service" value={service} />
         ) : null}
         <button
           type="submit"
           className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-sky px-5 py-3 text-base font-semibold text-navy hover:bg-sky-deep"
         >
-          {book ? "See price and times" : "Get my price"}
+          {book ? "See open times" : "Get my price"}
           <ArrowIcon className="size-5" />
         </button>
       </div>
@@ -59,7 +60,7 @@ export function QuickQuote({
         className={`mt-2 text-sm ${tone === "dark" ? "text-steel-light" : "text-muted"}`}
       >
         {book
-          ? "Next you enter your home size, see your price and pick a time."
+          ? `Next you pick a day and time for a ${business.freeQuotes ? "free " : ""}quote visit. It takes about a minute.`
           : "Next you add your name, phone and the job. It takes about a minute."}
       </p>
     </form>

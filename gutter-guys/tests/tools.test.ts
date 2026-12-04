@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { business, type Pricing } from "@config/business";
 import { estimate } from "@/lib/estimate";
-import { inputFromParams, summarizeInput } from "@/lib/estimateParams";
 import { formatHours } from "@/lib/hours";
 import { formatList, pricesVisible } from "@/lib/format";
 import {
@@ -97,30 +96,6 @@ describe("estimate", () => {
       }
     }
   });
-
-  it("reads the estimator's query string and summarizes it for the quote form", () => {
-    const params = new URLSearchParams(
-      "stories=2&size=m&addon-downspout-flushing=on&qty-downspout-flushing=6",
-    );
-    const input = inputFromParams(pricing, params);
-    expect(input).toEqual({
-      stories: 2,
-      size: { kind: "home", id: "m" },
-      addOns: { "downspout-flushing": 6 },
-    });
-    expect(summarizeInput(pricing, input!)).toBe(
-      "2 stories, Medium, downspout flushing (6)",
-    );
-    expect(
-      inputFromParams(pricing, new URLSearchParams("stories=9&size=m")),
-    ).toBeNull();
-    const exact = inputFromParams(
-      pricing,
-      new URLSearchParams("stories=1&size=sqft&sqft=1850"),
-    );
-    expect(exact?.size).toEqual({ kind: "sqft", sqft: 1850 });
-    expect(summarizeInput(pricing, exact!)).toBe("1 story, about 1,850 sq ft");
-  });
 });
 
 describe("prices on the live site", () => {
@@ -142,7 +117,6 @@ describe("quote form validation", () => {
     service: "gutter-cleaning",
     message: "",
     company: "",
-    estimate: "",
     source: "test",
   };
 

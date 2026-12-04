@@ -1,43 +1,23 @@
 import { z } from "zod";
-import { business } from "@config/business";
-import { enabledServices } from "@config/services";
-import { MAX_SQFT, MIN_SQFT } from "./estimate";
+import { serviceOptions } from "./quoteSchema";
+import { DATE_RE, TIME_RE } from "./booking";
 
-/** Add-ons that can be booked: priced in config and the service is offered. */
-export const bookableAddOns = Object.entries(business.pricing.addOns)
-  .filter(([slug]) => enabledServices.some((s) => s.slug === slug))
-  .map(([slug, a]) => ({ slug, ...a }));
+/** What a quote visit can be for: every offered service, plus "Not sure yet". */
+export const visitServiceOptions = serviceOptions;
 
 const phoneDigits = (v: string) => v.replace(/\D/g, "");
+const serviceValues = visitServiceOptions.map((o) => o.value);
 
-export const homeSchema = z.object({
-  stories: z.union([z.literal(1), z.literal(2), z.literal(3)], {
-    error: "Please choose how many stories your home has.",
-  }),
-  sqft: z
-    .number({ error: "Please enter your home's size in square feet." })
-    .int("Please enter a whole number of square feet.")
-    .min(
-      MIN_SQFT,
-      `Please enter at least ${MIN_SQFT.toLocaleString("en-US")} square feet.`,
-    )
-    .max(
-      MAX_SQFT,
-      `For homes over ${MAX_SQFT.toLocaleString("en-US")} square feet, please call or request a quote.`,
+export const visitSchema = z.object({
+  services: z
+    .array(z.string())
+    .transform((list) => [
+      ...new Set(list.filter((v) => serviceValues.includes(v))),
+    ])
+    .refine(
+      (list) => list.length > 0,
+      "Please choose what you need a quote for.",
     ),
-  addOns: z
-    .record(z.string(), z.number().int().min(0).max(40))
-    .default({})
-    .transform((r) =>
-      Object.fromEntries(
-        Object.entries(r).filter(
-          ([slug, n]) => n > 0 && bookableAddOns.some((a) => a.slug === slug),
-        ),
-      ),
-    ),
-});
-
-export const bookingSchema = homeSchema.extend({
   slot: z
     .string({ error: "Please pick a day and arrival window." })
     .regex(
@@ -58,8 +38,16 @@ export const bookingSchema = homeSchema.extend({
       "Please enter a 10-digit phone number.",
     ),
   email: z
-    .email("Please enter a valid email address.")
-    .max(200, "That email address is too long."),
+    .string()
+    .trim()
+    .pipe(
+      z.union([
+        z.literal(""),
+        z
+          .email("Please enter a valid email address.")
+          .max(200, "That email address is too long."),
+      ]),
+    ),
   street: z
     .string()
     .trim()
@@ -86,12 +74,11 @@ export const bookingSchema = homeSchema.extend({
   company: z.string().max(200).default(""),
 });
 
-export type BookingData = z.infer<typeof bookingSchema>;
+export type VisitData = z.infer<typeof visitSchema>;
 
 /** Field order, so the error list reads top to bottom. */
-export const bookingFieldOrder = [
-  "stories",
-  "sqft",
+export const visitFieldOrder = [
+  "services",
   "slot",
   "name",
   "phone",
@@ -103,4 +90,29 @@ export const bookingFieldOrder = [
   "consent",
 ] as const;
 
-export type BookingField = (typeof bookingFieldOrder)[number];
+export type VisitField = (typeof visitFieldOrder)[number];
+
+/** Time off the owner adds on the owner page. */
+export const blockSchema = z
+  .object({
+    from: z.string().regex(DATE_RE, "Please pick a start date."),
+    to: z.string().regex(DATE_RE, "Please pick an end date.").optional(),
+    allDay: z.boolean(),
+    start: z.string().regex(TIME_RE).optional(),
+    end: z.string().regex(TIME_RE).optional(),
+    note: z
+      .string()
+      .trim()
+      .max(60, "Keep the note under 60 characters.")
+      .default(""),
+  })
+  .refine((b) => !b.to || b.to >= b.from, {
+    message: "The end date is before the start date.",
+    path: ["to"],
+  })
+  .refine((b) => b.allDay || (b.start && b.end && b.end > b.start), {
+    message: "Pick a start time before the end time, or block the whole day.",
+    path: ["end"],
+  });
+
+export type BlockInput = z.infer<typeof blockSchema>;

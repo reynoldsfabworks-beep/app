@@ -1,152 +1,148 @@
-# Online booking: how to turn it on
+# Free quote visits: how to turn on the booking calendar
 
-Customers can book a gutter cleaning on the site themselves. The booking page:
+Customers book a free quote visit on the quote page themselves:
 
-1. Shows a fixed price from the home's size in square feet, the number of
-   stories and any extras.
-2. Lists the open two-hour arrival windows. These come straight from your
-   Google Calendar, so anything already in it blocks those times.
-3. Takes the customer's name, phone, email, address and notes.
-4. Puts the job in your Google Calendar and emails you.
-5. Shows the customer a confirmation with a calendar file and a cancel link.
-   They also get it by email once customer emails are set up (step 4).
+1. They tick what they want quoted (gutter cleaning, repairs, handyman work
+   and so on).
+2. They pick a day and a two-hour arrival window. Only open times show.
+   Anything already booked, and any time you blocked off, is hidden, so two
+   people can never get the same time.
+3. They give their name, phone, the address, and (optional) an email and notes.
+4. You get an email right away with all the details and a calendar file.
+   Tap the file on your phone to add the visit to your own calendar app.
+5. They see a confirmation with a calendar file and a cancel link. If they
+   gave an email, they get the same by email (once step 4 below is done).
 
-Nothing is charged when someone books.
+Your own calendar page is **`/admin`** on your site (for example
+`https://your-domain.com/admin`). Sign in with your owner password to:
 
-Booking stays hidden on the live site until all three are done: **prices
-set**, **booking on** (it is), and **Google Calendar connected**. On preview
-builds you can try the whole flow with sample times; nothing is booked.
+- see every upcoming quote visit with the customer's name, phone, address,
+  what they want quoted and their notes, with Call, Text and Map buttons;
+- cancel a visit (the customer gets an email if they gave one; otherwise
+  the page reminds you to call or text them);
+- block time off: a whole day, several days, or part of a day (a dentist
+  appointment, a job you booked by phone). Customers cannot book that time.
 
-All of this is free: the Google Calendar API costs nothing, and Resend's
-free plan covers 3,000 emails a month.
+Nothing is charged to anyone, and none of this costs you anything on the
+free plans below.
+
+Until steps 1 to 4 are done, the live site keeps showing the simple quote
+request form, and `/admin` does not exist. Preview builds show the booking
+calendar and the owner page with sample data so you can try them; nothing
+is saved or sent there.
 
 ---
 
-## 1. Set your prices
+## 1. Add the booking database (about 5 minutes, free)
 
-In `config/business.ts`, under `pricing`:
+The calendar keeps visits in a small database from Upstash, added through
+Vercel.
 
-- `perSqFt`: your price per square foot for 1, 2 and 3+ story homes, e.g.
-  `0.12` for 12 cents a square foot.
-- `minimumJob`: the least you charge for any job.
-- `addOns`: the price for downspout flushing (per downspout) and roof-edge
-  debris removal (per home).
-- Then set `published: true`.
+1. In Vercel, open your project, then the **Storage** tab (or the
+   **Marketplace**), and pick **Upstash for Redis**.
+2. Choose the **Free** plan. Pick the region closest to your Vercel
+   functions (US West is fine), and name it, e.g. `gutter-guys-booking`.
+3. Connect it to this project for **Production** and **Preview**.
 
-Or just send the numbers to Claude and it will put them in.
+Vercel adds the settings the site needs on its own (`KV_REST_API_URL` and
+`KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` and
+`UPSTASH_REDIS_REST_TOKEN`; either pair works).
 
-## 2. Check your booking hours
+Only pick a paid plan if you decide to. The free plan is far more than one
+business's bookings need.
 
-In `config/business.ts`, under `booking`. The current settings are starting
-points:
+## 2. Set your owner password
+
+In Vercel, **Settings > Environment Variables**, add:
+
+| Name | Value |
+| --- | --- |
+| `ADMIN_PASSWORD` | A password only you know, **at least 12 characters**. Mark it **Sensitive**. |
+
+A passphrase of four or five random words is easy to type on a phone and
+hard to guess. Changing it later signs out every device.
+
+Sign-in is slowed down after a few wrong tries, and the sign-in lasts 30
+days on each device unless you tap **Sign out**.
+
+## 3. Optional: a separate secret for cancel links
+
+| Name | Value |
+| --- | --- |
+| `BOOKING_LINK_SECRET` | Long random text, 16 characters or more. Mark it **Sensitive**. |
+
+Without it, cancel links are signed with a key made from the database
+token, which also works. Changing either one makes older cancel links stop
+working (customers can still call or text you).
+
+## 4. Email (Resend)
+
+Booking emails use the same Resend settings as the quote form:
+`RESEND_API_KEY`, `QUOTE_TO_EMAIL` (where your booking emails go) and
+`QUOTE_FROM_EMAIL`. See "Quote form email" in the README.
+
+- **You** get every booking and cancellation as soon as these are set.
+- **Customers** get their confirmation email only once your own domain is
+  verified in Resend and `QUOTE_FROM_EMAIL` uses it. Until then they still
+  see the confirmation, calendar file and cancel link on screen.
+
+Booking goes live only when email works, so a booking can never reach the
+database without reaching you.
+
+## 5. Redeploy and test
+
+1. In Vercel, **Deployments**, redeploy the latest production deployment
+   (settings are read at build time).
+2. Open `/quote` and book a test visit with your own phone and email.
+3. Check your inbox: the email should have the details and a
+   `quote-visit.ics` file. Open it on your phone to add it to your calendar.
+4. Open `/quote` again: that time should be gone.
+5. Open `/admin`, sign in, and find the visit. Block an hour, check it is
+   gone from `/quote`, then remove the block.
+6. Cancel the test visit, either from `/admin` or with the customer's
+   cancel link.
+
+## Booking hours
+
+In `config/business.ts`, under `booking`:
 
 | Setting | Now | Meaning |
 | --- | --- | --- |
-| `days` | every day | Days people can book |
+| `days` | every day | Days people can book a visit |
 | `startTimes` | 8 am to 2 pm, every hour | When arrival windows start |
-| `arrivalWindowMinutes` | 120 | So a booking says "8 to 10 am" |
-| `jobMinutes` | 60 + 30 per 1,000 sq ft + 30 per extra story | How long a job holds your calendar |
-| `bufferMinutes` | 30 | Travel time after each job |
-| `latestFinish` | 6 pm | Jobs must fit before this |
+| `arrivalWindowMinutes` | 120 | So a visit says "8 to 10 am" |
+| `visitMinutes` | 30 | How long a quote visit takes |
+| `bufferMinutes` | 60 | Travel time kept free after each visit |
 | `minNoticeHours` | 24 | No bookings sooner than this |
 | `maxDaysAhead` | 45 | How far ahead people can book |
+| `keepDays` | 30 | Visit details are deleted this many days after the visit |
 
-The easiest way to block time off is to add it to your Google Calendar:
-a day off, a personal appointment, or a job you booked by phone. Booking
-works around anything marked "Busy".
-
-## 3. Connect your Google Calendar (about 15 minutes)
-
-You create a "service account", a robot Google account that may add events
-to your calendar. Sign in as **thegutterguys@gmail.com** for every step.
-
-1. Go to **console.cloud.google.com**. Accept the terms if asked. At the
-   top, open the project menu and choose **New project**. Name it "Gutter
-   Guys Booking" and click **Create**. No billing account is needed.
-2. In the search bar, type **Google Calendar API**, open it and click
-   **Enable**.
-3. In the search bar, type **Service accounts** and open it. Click
-   **Create service account**, name it `booking`, click **Create and
-   continue**, then **Done**. Skip the optional role and access steps.
-4. Click the new service account. Copy its email address; it ends in
-   `.iam.gserviceaccount.com`.
-5. Open the **Keys** tab, then **Add key > Create new key > JSON > Create**.
-   A file downloads. **This file is a password.** Do not email it, text it,
-   or put it in the code or GitHub.
-6. Open **calendar.google.com**. Click the gear icon, then **Settings**. On
-   the left, under "Settings for my calendars", click your calendar. Under
-   **Share with specific people or groups**, click **Add people and
-   groups**. Paste the service account's email, choose **Make changes to
-   events**, and click **Send**.
-7. On the same page, scroll to **Integrate calendar** and copy the
-   **Calendar ID**. For your main calendar it is `thegutterguys@gmail.com`.
-8. In **Vercel**, open the project, then **Settings > Environment
-   Variables**, and add these for **Production** (and **Preview** if you
-   want to test there):
-
-   | Name | Value |
-   | --- | --- |
-   | `GOOGLE_CALENDAR_ID` | The Calendar ID from step 7 |
-   | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | The `client_email` value in the JSON file |
-   | `GOOGLE_PRIVATE_KEY` | The `private_key` value in the JSON file: everything from `-----BEGIN PRIVATE KEY-----` to `-----END PRIVATE KEY-----\n`, pasted as it is |
-   | `BOOKING_LINK_SECRET` | Optional: any long random text. It signs the cancel links. If you leave it out, it is made from the key, and making a new key would stop old cancel links from working |
-
-   Mark them **Sensitive** in Vercel.
-9. Redeploy, either from the **Deployments** tab or by pushing a commit.
-   The settings are read when the site is built.
-10. Delete the downloaded JSON file from your computer once it is in
-    Vercel, or keep it somewhere safe, like a password manager.
-
-## 4. Emails
-
-The site uses Resend, the same as the quote form:
-
-- `RESEND_API_KEY`
-- `QUOTE_TO_EMAIL`: thegutterguys@gmail.com
-- `QUOTE_FROM_EMAIL`
-
-You get an email for every booking and every cancellation.
-
-**Customer confirmation emails need your own domain**, verified in Resend
-(**Domains > Add domain**, then the DNS records it shows). Until then,
-Resend only delivers to your own address. Bookings still work: the
-customer's confirmation page has the details, a calendar file and the
-cancel link, and the site tells them to save it.
-
-## 5. Test it
-
-1. Open `/book` on the live site and book yourself a time.
-2. Check that it appears in Google Calendar as "Gutter cleaning: your name,
-   city", with all the details in the description.
-3. Check that the email arrived.
-4. Open the cancel link and cancel. The event should disappear.
-
----
+Each booking holds 1½ hours from the start of its window (the 30-minute
+visit plus an hour to drive on), so the next window anyone can book that day
+starts at least 1½ hours later. Plan to arrive near the start of each
+window and the day always fits. Change any of these and redeploy, or ask
+Claude to.
 
 ## Day to day
 
-- **New booking:** you get an email, and it is in your calendar with the
-  customer's phone, email, address, price and notes.
-- **Moving a booking:** drag it in Google Calendar, then call or text the
-  customer. The site does not tell them automatically.
-- **Cancelling one yourself:** delete it in Google Calendar and call or text
-  the customer.
-- **Customer cancels:** they use their link (any time before the arrival
-  window starts). The event is removed and you get an email.
-- **Home bigger than they said:** the terms say you tell them the new price
-  before you start, and they can cancel at no charge. Do that every time.
-- **Pause online booking:** set `booking.enabled: false` and redeploy, or
-  fill your calendar with a "Busy" block.
+- **New booking:** you get an email. Open the `.ics` file to add it to your
+  phone's calendar.
+- **Can't make it:** cancel it on `/admin`, then call or text the customer.
+- **Time off or a phone booking:** block it on `/admin`.
+- **Customer wants a different time:** they call or text you. Cancel the
+  old visit on `/admin` and book the new time for them on `/quote`, or
+  block it.
+- **Customer cancels:** you get an email with a calendar file that removes
+  it from your calendar, and the time opens again.
 
-## If something goes wrong
+## Privacy and safety
 
-- **The booking page says times could not be loaded:** the calendar is not
-  shared with the service account (step 6), or one of the Vercel values is
-  wrong (step 8). In Vercel, open the latest deployment's **Logs** and look
-  for lines starting with `[booking]`. They name the step that failed and
-  never include customer details.
-- **Booking is not on the site at all:** prices are not published, or a
-  Google setting is missing. Redeploy after fixing it.
-- **A key may have leaked:** in Google Cloud, delete that key under the
-  service account's **Keys** tab, create a new one, and update
-  `GOOGLE_PRIVATE_KEY` in Vercel.
+- Customer details are deleted from the database 30 days after the visit,
+  or right away when a visit is cancelled. The privacy policy says so.
+- The cancel page shows only the services, day and window, never names or
+  addresses. Cancel links are signed, so they cannot be guessed.
+- The owner page and its data are behind your password. The sign-in cookie
+  goes only to the owner API, never to other pages.
+- Nothing personal is written to the server logs.
+- Keep `ADMIN_PASSWORD` to yourself. If you think someone has it, change it
+  in Vercel and redeploy.

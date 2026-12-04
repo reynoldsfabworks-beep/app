@@ -35,6 +35,19 @@ export function startingPrice(): number {
   return business.pricing.minimumJob;
 }
 
+/**
+ * The registered name, with "doing business as" only when it differs from
+ * the brand: "Gutter Guys LLC", or "Reynolds Home Services LLC, doing
+ * business as Gutter Guys". The brand name alone when none is set.
+ */
+export function legalNameLine(): string {
+  const legal = business.legalName;
+  if (!legal) return business.name;
+  return legal.toLowerCase().startsWith(business.name.toLowerCase())
+    ? legal
+    : `${legal}, doing business as ${business.name}`;
+}
+
 /** Upper-cases the first letter of a sentence. */
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

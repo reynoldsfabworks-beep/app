@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { quoteLabel } from "@/lib/format";
-import { canBookOnline } from "@/lib/bookingStatus";
 import { cacheLife } from "next/cache";
 import { business } from "@config/business";
 import { counties } from "@config/areas";
@@ -61,10 +60,10 @@ export async function SiteFooter() {
             <strong className="text-white">{brandLine}</strong>
             <span className="text-steel-light">
               Based in {business.baseCity}, {business.state}. Serving the{" "}
-              {business.region} and nearby counties
-              {business.travelsFurther
-                ? ", and farther when the job needs it"
-                : ""}
+              {business.region}
+              {business.travelRadius
+                ? ` and cities within ${business.travelRadius}`
+                : " and nearby counties"}
               .
             </span>
             <CallLink
@@ -169,9 +168,6 @@ export async function SiteFooter() {
               { href: "/faq", label: "FAQ" },
               { href: "/contact", label: "Contact" },
               { href: "/quote", label: quoteLabel },
-              ...(canBookOnline("gutter-cleaning")
-                ? [{ href: "/book", label: "Book online" }]
-                : []),
             ].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={linkClass}>

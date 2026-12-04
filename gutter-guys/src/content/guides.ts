@@ -19,7 +19,7 @@ export type Guide = {
   dateModified: string;
   sections: ContentSection[];
   /** Interactive extra shown after the sections. */
-  tool?: "checklist" | "estimator";
+  tool?: "checklist";
   /** Show the config price table (only renders when prices are published, or outside production). */
   priceTable?: boolean;
   /** Service slugs to link to (disabled services are skipped). */
@@ -392,9 +392,9 @@ export const guides: Guide[] = [
     description:
       "What drives the cost of gutter cleaning in the Bay Area: home size, stories, debris, access and extras. Plus how to get an accurate price.",
     answer:
-      "The cost of gutter cleaning in the Bay Area depends mostly on how big and how tall your home is and how much debris has built up. Steep roofs, hard access and extras such as downspout flushing add to the price. The quickest way to a real number is a short quote request.",
+      "The cost of gutter cleaning in the Bay Area depends mostly on how big and how tall your home is and how much debris has built up. Steep roofs, hard access and extras such as downspout flushing add to the price. The quickest way to a real number is a free quote.",
     datePublished: PUBLISHED,
-    dateModified: PUBLISHED,
+    dateModified: "2026-12-04",
     sections: [
       {
         heading: "What affects the cost of gutter cleaning?",
@@ -428,7 +428,7 @@ export const guides: Guide[] = [
             "Count the stories on the tallest side of your home",
             "Note any big trees that hang over the roof",
             "Take a few photos of the gutters from the ground",
-            "Try the estimator for a range, then request a quote for an exact price",
+            "Get a free quote for an exact price",
           ),
         ],
       },
@@ -441,7 +441,6 @@ export const guides: Guide[] = [
         ],
       },
     ],
-    tool: "estimator",
     priceTable: true,
     services: ["gutter-cleaning", "downspout-flushing"],
     related: ["how-often-to-clean-gutters-bay-area", "are-gutter-guards-worth-it"],

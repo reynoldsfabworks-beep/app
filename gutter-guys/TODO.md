@@ -29,9 +29,11 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    asks people to call.
 8. **Email address.** Done: thegutterguys@gmail.com. Use it as
    `QUOTE_TO_EMAIL` in Vercel too, so quote requests land there.
-9. **Legal name.** `legalName`, e.g. "Gutter Guys LLC". If you trade under a
-   name that is not your own or your company's, file a Fictitious Business
-   Name statement.
+9. **Legal name.** Set to "Gutter Guys LLC" from what you told me. Check it
+   matches the exact name on your LLC filing with the California Secretary
+   of State (including any comma or "L.L.C."). If the registered name is
+   different, change `legalName`; the site then says "doing business as
+   Gutter Guys", and you may need a Fictitious Business Name statement.
 10. **Hours.** Done: open 24 hours, 7 days a week, call or text.
 11. **Legal pages.** Have a California lawyer read the privacy policy, terms,
     cookie policy and accessibility statement (`src/content/legal.ts`) and
@@ -49,17 +51,20 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 
 14. Prices are now by the square foot of the home, as you charge. Replace the
     placeholder numbers under `pricing` in `config/business.ts`: minimum job,
-    the per-square-foot rate for 1, 2 and 3+ stories, and the add-on prices. Then set `published: true`. Until you do,
-    the live site shows no prices anywhere: the estimator asks people to
-    request a quote, and the structured data has no price range.
+    the per-square-foot rate for 1, 2 and 3+ stories, and the add-on prices.
+    Then set `published: true` if you want the price table on the pricing
+    page. Until you do, the live site shows no prices anywhere and asks
+    people to book a free quote visit, and the structured data has no price
+    range. Quotes are given in person, so publishing prices is optional.
 
-## Online booking
+## Quote visit calendar
 
-15. **Turn on online booking.** Set your prices (above), then connect your
-    Google Calendar and add three settings in Vercel. It is free and takes
-    about 15 minutes; follow `docs/BOOKING_SETUP.md`. Check the booking hours
-    in `booking` in `config/business.ts` (now: every day, arrival windows
-    starting 8 am to 2 pm, 24 hours' notice).
+15. **Turn on the booking calendar.** Add the free Upstash database in
+    Vercel, set `ADMIN_PASSWORD`, and set up Resend email (item 7). About 10
+    minutes; follow `docs/BOOKING_SETUP.md`. Then sign in at `/admin`.
+    Booking hours are in `booking` in `config/business.ts` (now: every day,
+    arrival windows starting 8 am to 2 pm, 24 hours' notice, 30-minute
+    visits with an hour of travel after each).
 16. **Customer confirmation emails** need your own domain verified in Resend
     (item 1). Until then, only you get booking emails, and customers get
     their confirmation on screen.
@@ -91,8 +96,8 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     founder (`founder` and `aboutStory`). Read it on the About page and change
     anything that doesn't sound like you.
 24. **Commitments.** Done: price first, arrival window, debris hauled away,
-    photos after the job, and a re-clean if something is missed. Add a time
-    limit to the re-clean line (for example "within 7 days").
+    photos after the job, and a re-clean if something is missed and you are
+    told within 3 days of the cleaning.
 25. **Old domain.** If you had a previous domain, add it to the Vercel project
     and list it in `OLD_DOMAINS` so it 301s to the new one.
 
