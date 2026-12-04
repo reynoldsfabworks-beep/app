@@ -13,6 +13,7 @@ import { enabledServices, handyman } from "@config/services";
 import { counties } from "@config/areas";
 import { tripFees } from "@config/offers";
 import { workPromise } from "@/lib/workPromise";
+import { startingPriceFor } from "@/lib/startingPrice";
 import { zoneMiles } from "@/lib/zipZones";
 import {
   formatList,
@@ -37,6 +38,10 @@ const callOrText = business.phone.texts ? "Call or text" : "Call";
 const free = business.freeQuotes ? "free " : "";
 /** Customers book quote visits on the calendar (or try it in a preview). */
 const visits = quoteVisitsOnline();
+/** Window cleaning's starting price, when the service is on and prices show. */
+const windowsFrom = enabledServices.some((s) => s.slug === "window-cleaning")
+  ? startingPriceFor("window-cleaning")
+  : null;
 /** "two-hour" from the booking rules. */
 const windowWords = (() => {
   const hours = (business.booking?.arrivalWindowMinutes ?? 120) / 60;
@@ -90,7 +95,7 @@ export const serviceBrandLine = (noun: string) =>
 export const pages = {
   home: {
     path: "/",
-    title: `${business.name} | ${area} Gutter Cleaning, Gutter Guards & Handyman`,
+    title: `${business.name} | ${area} Gutter & Window Cleaning, Home Care`,
     absoluteTitle: true,
     // Written short by hand to stay under 160 characters; update it if you
     // turn a service off.
@@ -121,11 +126,11 @@ export const pages = {
   },
   pricing: {
     path: "/pricing",
-    title: "Prices for Gutter Cleaning and Home Care",
+    title: "Prices for Gutter Cleaning, Windows and Home Care",
     description: `Starting prices from ${business.name} for gutter and window cleaning, dryer vents, soft washing, solar panels, driveways, yard care, trash cans and dog waste.`,
     heading: "Prices",
     answer: pricesVisible()
-      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}, set by your home's size and stories. Every service below has a starting price${visits ? ", and online booking shows your exact price before you book" : ""}. Homes more than ${zoneMiles[0]} miles from ${city} pay a trip fee from ${formatMoney(tripFees[2])}. Plans, packages and neighbor bookings cost less.`
+      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}, set by your home's size and stories${windowsFrom ? `, and window cleaning at ${formatMoney(windowsFrom)}` : ""}. Every service below has a starting price${visits ? ", and online booking shows your exact price before you book" : ""}. Homes more than ${zoneMiles[0]} miles from ${city} pay a trip fee from ${formatMoney(tripFees[2])}. Plans, packages and neighbor bookings cost less.`
       : `${business.name} prices gutter cleaning by the size of your home in square feet and how many stories it has. Heavy debris and gutters that are hard to reach can add to the price. ${
           visits
             ? `Call ${phone} or book a ${free}quote visit, and we will come out and give you a price for your home.`

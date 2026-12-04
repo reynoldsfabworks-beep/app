@@ -146,7 +146,7 @@ export default function PricingPage() {
                   <tr key={s.slug} className="border-b border-line">
                     <th scope="row" className="py-3 pr-4 font-semibold">
                       <Link href={`/services/${s.slug}`} className="underline">
-                        {s.name}
+                        {s.noun[0].toUpperCase() + s.noun.slice(1)}
                       </Link>
                     </th>
                     <td className="py-3 pr-4">Quoted</td>
