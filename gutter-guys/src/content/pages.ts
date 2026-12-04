@@ -12,6 +12,7 @@ import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { enabledServices, handyman } from "@config/services";
 import { counties } from "@config/areas";
 import { tripFees } from "@config/offers";
+import { workPromise } from "@/lib/workPromise";
 import { zoneMiles } from "@/lib/zipZones";
 import {
   formatList,
@@ -278,6 +279,8 @@ export function whyChooseUs(): { title: string; body: string }[] {
       title: "The owner does the job",
       body: `${business.name} is a one-person business. The person you talk to on the phone is the person who shows up and does the work.`,
     });
+  const promise = workPromise();
+  if (promise) items.push({ title: promise.short, body: promise.detail });
   if (isAlwaysOpen(business.hours))
     items.push({
       title: "Open 24 hours",
@@ -288,7 +291,11 @@ export function whyChooseUs(): { title: string; body: string }[] {
       title: business.insurance.short,
       body: business.insurance.detail,
     });
-  return [...items, ...(business.commitments ?? [])];
+  // The promise is listed once, early, even when it is also a commitment.
+  return [
+    ...items,
+    ...(business.commitments ?? []).filter((c) => c.title !== promise?.short),
+  ];
 }
 
 /** Short list of warning signs on the home page. The full guide has more. */

@@ -7,6 +7,7 @@ import { Sections } from "@/components/content/Blocks";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { OfferPrices } from "@/components/content/OfferPrices";
 import { PriceTable } from "@/components/tools/PriceTable";
 import { RainReadyChecklist } from "@/components/tools/RainReadyChecklist";
 import { jobsOnline } from "@/lib/cta";
@@ -41,7 +42,10 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
   const guide = getGuide((await params).slug);
   if (!guide) notFound();
 
-  const services = enabledServices.filter((s) => guide.services.includes(s.slug));
+  // In the guide's own order, so the first one is what the guide is about.
+  const services = guide.services
+    .map((slug) => enabledServices.find((s) => s.slug === slug))
+    .filter((s) => s !== undefined);
   const related = guide.related.map(getGuide).filter((g) => g !== undefined);
 
   return (
@@ -67,6 +71,12 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
                 <>
                   <h2>What does {business.name} charge?</h2>
                   <PriceTable />
+                </>
+              ) : null}
+              {guide.priceOffers?.length && pricesVisible() ? (
+                <>
+                  <h2>What does {business.name} charge?</h2>
+                  <OfferPrices ids={guide.priceOffers} />
                 </>
               ) : null}
               <p className="text-sm text-steel">

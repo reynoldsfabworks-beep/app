@@ -11,6 +11,7 @@ import { business } from "@config/business";
 import { neighborDiscount } from "@config/offers";
 import { formatMoney, legalNameLine } from "@/lib/format";
 import { MAX_PHOTOS } from "@/lib/quoteSchema";
+import { workTermsText } from "@/lib/workPromise";
 import { zoneMiles } from "@/lib/zipZones";
 import { p, table, ul, type ContentSection } from "./types";
 
@@ -255,11 +256,7 @@ export const termsOfUse: LegalDoc = {
     },
     {
       heading: "What terms cover the work itself?",
-      blocks: [
-        p(
-          "The work we do at your home is covered by the quote or agreement we make with you for that job, including what is included, the price and how payment works. Any guarantee or warranty applies only if it is written in that agreement. Nothing on this website is a guarantee.",
-        ),
-      ],
+      blocks: [p(workTermsText())],
     },
     {
       heading: "Is the information in the guides advice for my home?",

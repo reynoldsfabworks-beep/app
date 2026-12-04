@@ -1,0 +1,170 @@
+# Google Business Profile kit
+
+Copy and paste from this page to set up your free Google Business Profile.
+It is the listing that shows on Google Maps and in the "near me" map
+results. Most homeowners pick a local service company from that map, not
+from a list of websites. Every top-rated competitor near you has one with
+hundreds of reviews, so this is the single biggest thing you can do for
+leads. It costs nothing.
+
+Written December 2026. Google changes its screens often, so a button may
+have moved, but the steps stay the same.
+
+## 1. Create it (about 20 minutes)
+
+1. Go to **business.google.com** and sign in with the Google account you
+   will keep for the business (thegutterguys@gmail.com works).
+2. **Business name:** `Gutter Guys`. Exactly that. Do not add words such as
+   "Gutter Guys Bay Area Gutter Cleaning": Google suspends profiles that
+   stuff keywords into the name.
+3. **Business category:** `Gutter cleaning service`.
+4. **Do you want to add a location customers can visit?** **No.** You work
+   at customers' homes, so you are a _service-area business_ and your home
+   address stays hidden.
+5. **Service areas:** add these (Google allows up to 20). Start close to
+   home, where you most want jobs:
+   Newark, Fremont, Union City, Hayward, San Leandro, Castro Valley,
+   Pleasanton, Dublin, Livermore, Milpitas, San Jose, Santa Clara,
+   Sunnyvale, Mountain View, Palo Alto, Cupertino, Oakland, San Ramon,
+   Danville, Walnut Creek.
+6. **Phone:** (510) 371-4872. **Website:**
+   `https://thegutter-guys.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp`
+   (the part after `?` lets your site's analytics show which visits came
+   from Google Maps).
+7. **Verify.** Google usually asks for a short video. Film, in one take:
+   the street sign near where you park, your truck or tools (the magnet on
+   the truck helps), your ladder and gutter tools, and a document with the
+   business name, such as your LLC papers or insurance certificate. Do not
+   show customers' homes or faces.
+
+## 2. Fill in everything
+
+Profiles with every field filled in show up more often. Under **Edit
+profile**:
+
+- **Additional categories.** Add any of these that Google offers, exactly
+  as listed (skip any it does not have): `Pressure washing service`,
+  `Handyman`, `Lawn care service`, `Landscaper`, `Solar panel cleaning
+service`, `Dryer vent cleaning service`. Only pick services you do.
+- **Hours:** Open 24 hours, every day. This matches the website, which says
+  you take calls and texts any time. If you would rather not get calls at
+  night, change both: tell Claude "change my hours to ...".
+- **Opening date:** 2024 (the website says "Since 2024").
+- **Booking link** (under _Bookings_ or _Appointment links_):
+  `https://thegutter-guys.com/book`
+- **Description** (paste this; it is under Google's 750-character limit):
+
+  > Gutter Guys cleans gutters and takes care of the outside of Bay Area
+  > homes. The owner does every job: gutters cleared and hauled away,
+  > downspouts flushed, and photos when we finish. We also clean dryer
+  > vents, solar panels, driveways, siding and fences, wash trash cans,
+  > mow and tidy yards, and take on small handyman jobs. See your exact
+  > price online and pick a two-hour arrival window, with nothing due when
+  > you book. Based in Newark and serving the whole Bay Area. Call or text
+  > any time, day or night.
+
+- **Services**, with the price Google shows next to each. Use "from" prices
+  so they stay true:
+
+  | Service                        | Price to enter         |
+  | ------------------------------ | ---------------------- |
+  | Gutter cleaning                | From $150              |
+  | Downspout flushing             | $15 per downspout      |
+  | Roof-edge debris removal       | $75                    |
+  | Gutter guard installation      | From $400              |
+  | Gutter repair                  | Free quote from photos |
+  | Dryer vent cleaning            | From $129              |
+  | House soft washing             | From $349              |
+  | Fence soft washing             | From $175              |
+  | Solar panel cleaning           | From $149              |
+  | Driveway and concrete cleaning | From $149              |
+  | Trash can cleaning             | $20 per can            |
+  | Lawn mowing                    | From $55               |
+  | Yard work                      | $60 per hour           |
+  | Dog waste cleanup              | From $65               |
+
+  If you change a price on the site, change it here too, so nobody sees
+  two different prices.
+
+- **Attributes:** tick only what is true, for example _Online
+  appointments_ and _Onsite services_.
+
+## 3. Photos (what makes people call)
+
+Upload at least 10 before you go live, then 2 or 3 new ones every week. Real
+photos from your phone are better than polished ones.
+
+- Logo: save `https://thegutter-guys.com/logo.png` once the site is live,
+  or ask Claude to send you the file.
+- Cover photo: you on a ladder at a gutter, or your truck with the magnet.
+- Before and after pairs: the same gutter run, full of leaves, then clean.
+  These sell the job better than anything else.
+- Bags of debris lined up at the curb after a job.
+- A clean driveway half done (one half washed, one half not).
+- Your tools and gear: ladder, stand-offs, gloves, blower.
+
+Never show a customer's face, house number or license plate.
+
+## 4. Posts (one a week, two minutes each)
+
+Paste one of these, add a photo and pick the **Book** or **Learn more**
+button with the link shown.
+
+1. **Rainy season.** "Winter storms are here. Clogged gutters overflow
+   onto siding and foundations. See your gutter cleaning price online and
+   pick a time in about a minute." Link: `https://thegutter-guys.com/book`
+2. **Neighbor deal.** "Booking a gutter cleaning? When a neighbor in your
+   ZIP code books the same day with your link, you each get $20 off."
+   Link: `https://thegutter-guys.com/pricing`
+3. **Trash cans.** "Stinky trash cans? $20 a can, washed and deodorized.
+   Add them to a driveway or house wash for $10 a can." Link:
+   `https://thegutter-guys.com/book?offer=trash-can-cleaning`
+4. **Solar panels.** "Dust and bird droppings cut how much power your
+   panels make. Solar panel cleaning from $149, soft brush and water only."
+   Link: `https://thegutter-guys.com/book?offer=solar-panel-cleaning`
+
+## 5. Reviews: the race you can win
+
+The top local companies have 100 to 400 Google reviews. You can catch up by
+asking every single customer, the same day, while they are happy.
+
+1. In your profile, choose **Ask for reviews** (or **Share profile**) and
+   copy the short link. Paste it into `googleReviewUrl` in
+   `config/business.ts` (or send it to Claude). The site then sends happy
+   customers straight to the review box.
+2. Text this before you drive away:
+
+   > Hi [first name], it's Jacob from Gutter Guys. Thanks for having me
+   > out today! If you were happy with the job, a quick Google review helps
+   > my small business more than anything: [review link]. Thank you!
+
+3. If they don't leave one, send one reminder two days later. Never more.
+4. **Answer every review** within a day, good or bad, by name. On a bad
+   one: thank them, say what you will do to fix it, and offer to come back.
+   Never argue.
+
+Rules that keep the profile safe (and legal, see `docs/LEGAL_REVIEW.md`
+section 7):
+
+- Never offer a discount, gift or entry into a drawing for a review.
+- Never write reviews yourself, or ask friends and family who were not
+  customers.
+- Ask every customer, not only the ones you think are happy.
+
+## 6. The other free listings (use the exact same name, phone and website)
+
+Do these after Google, about 10 minutes each:
+
+- **Nextdoor business page.** Neighbors recommend home services to each
+  other there all the time, so it is one of the best free sources for this
+  kind of work.
+- **Apple Business Connect** (Apple Maps and Siri on every iPhone).
+- **Bing Places** (it can import your Google profile in one click).
+- **Yelp** (free listing; you never need to buy Yelp ads).
+- **Facebook page.**
+
+Add each link to `profiles` in `config/business.ts` as it goes live, or send
+them to Claude.
+
+Angi, Thumbtack and HomeAdvisor charge per lead, so they cost money. Decide
+on those yourself.

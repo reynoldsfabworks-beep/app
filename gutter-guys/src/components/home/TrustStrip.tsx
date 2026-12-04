@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/icons";
 import { CallLink } from "@/components/ui/CallLink";
 import { formatHours } from "@/lib/hours";
+import { workPromise } from "@/lib/workPromise";
 
 type Fact = { icon: ReactNode; text: ReactNode };
 
@@ -42,6 +43,12 @@ export function trustFacts(): Fact[] {
     facts.push({
       icon: <ShieldIcon className="size-5" />,
       text: business.insurance.short,
+    });
+  const promise = workPromise();
+  if (promise)
+    facts.push({
+      icon: <ShieldIcon className="size-5" />,
+      text: promise.short,
     });
   if (business.foundedYear)
     facts.push({

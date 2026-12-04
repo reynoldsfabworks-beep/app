@@ -34,6 +34,7 @@ import {
   type JobQuote,
   type QuoteError,
 } from "@/lib/jobPrice";
+import { workPromise } from "@/lib/workPromise";
 import { zipZone } from "@/lib/zipZones";
 import { FieldError, TextField, cardClass, inputClass } from "./BookingForm";
 import { SavePrice } from "./SavePrice";
@@ -1257,7 +1258,19 @@ function PriceBox({
           ? "This job is too big for one day online. Please send photos for a price."
           : `About ${formatMinutes(quote.minutes)} of work.`}
       </p>
+      <PromiseLine service={quote.offer.service} />
     </div>
+  );
+}
+
+/** The owner-approved promise, when it covers this service. */
+function PromiseLine({ service }: { service?: string }) {
+  const promise = service ? workPromise(service) : undefined;
+  if (!promise) return null;
+  return (
+    <p className="mt-2 text-sm">
+      <span className="font-semibold">{promise.short}:</span> {promise.detail}
+    </p>
   );
 }
 

@@ -29,7 +29,7 @@ update it.
 | Driveway cleaning | $149 / $199 / $269 for 1 / 2 / 3 cars wide; walk +$49; patio +$99; oil stain +$25 each | $149 | $100 to $350; San Jose average about $317 |
 | Lawn mowing | $55 / $70 / $90 small / medium / large | $55 | $45 to $95 every two weeks; top Bay Area firms $70 to $130 |
 | Yard work | $60 an hour, 2 hours or more; mulch $95 a cubic yard; haul away $49 a load | $120 | $50 to $70 an hour in the Bay Area |
-| Trash can cleaning | $20 a can; $10 a can added to a driveway, house or fence wash | $20 | $25 to $45 a can; monthly plans $17 to $35 |
+| Trash can cleaning | $20 a can; $10 a can added to a driveway, house or fence wash | $20 | $25 to $45 a can one time; monthly plans $15 to $30 for two cans |
 | Dog waste, one time | $65 first dog, $15 each after | $65 | $25 to $75 one time, more for a neglected yard |
 | Dog waste, weekly | $20 a visit, $5 each extra dog | | $15 to $30 a weekly visit; one San Jose company charges $18 |
 | Gutter guards | $0.85 / $1.00 / $1.20 per sq ft, cleaning included | $400 | Your own prices |
@@ -49,7 +49,10 @@ Why a few of these are where they are:
 - **Trash cans** are $20 a can, your price, under most companies. Added to
   a driveway, house or fence wash they are $10 a can, since the water and
   pressure washer are already set up. Both numbers are in `trashCan` at the
-  top of `config/offers.ts`.
+  top of `config/offers.ts`. The every-4-weeks plan is $15 a can (25% off),
+  because bin-cleaning companies sell monthly plans at about $7.50 to $15 a
+  bin (two cans for $15 to $30 a month). One-time cleanings are where you
+  win on price; the plan keeps you close to theirs.
 - **Oil stains** are $25 each. No published per-stain price was found, so
   this is a guess: raise it if stains take longer than expected.
 
@@ -61,7 +64,7 @@ Why a few of these are where they are:
 | Twice a year (gutters, solar) | 10% off each visit | `plans` on the service |
 | Once a year (dryer vent) | 10% off each visit | `plans` |
 | Lawn mowing | Every week 15% off, every 2 weeks 10% off | `plans` |
-| Trash cans every 4 weeks | 10% off each visit ($18 a can) | `plans` |
+| Trash cans every 4 weeks | 25% off each visit ($15 a can) | `plans` |
 | Dog waste every 2 weeks | Costs 1.4 times a weekly visit, since more builds up | `plans` |
 | Neighbor deal | $20 off each home when a neighbor in the same ZIP code books the same day through the customer's link | `neighborDiscount` (0 turns it off) |
 

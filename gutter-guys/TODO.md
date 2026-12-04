@@ -3,6 +3,16 @@
 Nothing below shows on the live site as "TODO". Each missing item simply
 hides itself until you fill it in. Most edits are in `config/business.ts`.
 
+## Start here: beating local competitors
+
+- **`docs/COMPETITORS.md`**: who you're up against, where you already beat
+  them, and four decisions for you (a longer re-clean promise, window
+  cleaning, landlords, the Marin name question).
+- **`docs/GOOGLE_PROFILE_KIT.md`**: set up your free Google Business
+  Profile with paste-ready text. This is the biggest free source of leads.
+- **`docs/JOB_CHECKLIST.md`**: what to do on every job, with ready-to-send
+  texts, so every customer leaves a review.
+
 ## Before launch
 
 1. **Domain.** Yours is **thegutter-guys.com**. Connect it in Vercel (see

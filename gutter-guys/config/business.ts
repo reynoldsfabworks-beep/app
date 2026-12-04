@@ -67,6 +67,14 @@ export type Business = {
   license?: { label: string; number: string; verifyUrl?: string };
   /** Insurance, only with proof. `short` shows in the trust strip; `detail` answers the FAQ. */
   insurance?: { short: string; detail: string };
+  /**
+   * A promise about the work, only once the owner has approved the exact
+   * wording. `short` shows in the trust strip and next to prices; `detail`
+   * is the full promise, shown in the FAQ, on the service pages it covers,
+   * in the booking form and in the terms. `services` lists the service slugs
+   * it covers. Leave undefined and nothing about a guarantee shows anywhere.
+   */
+  guarantee?: { short: string; detail: string; services: string[] };
   /** Year the business started. Years in business are shown only if this is set. */
   foundedYear?: number;
   /** The person who started the business. Shown on /about, in llms.txt and in the structured data. */
@@ -184,6 +192,12 @@ export type Pricing = {
   quotedOnSite: string[];
 };
 
+/** Jacob's re-clean promise (Dec 2026). Used in `commitments` and `guarantee`. */
+const reClean = {
+  title: "Missed something? We come back",
+  body: "If we miss something, tell us within 3 days of the cleaning and we will come back and re-clean it at no extra charge.",
+};
+
 export const business: Business = {
   name: "Gutter Guys",
 
@@ -291,6 +305,25 @@ export const business: Business = {
       "We carry general liability insurance: $1,000,000 per occurrence and a $2,000,000 annual aggregate. Ask if you would like a copy of the certificate of insurance.",
   },
 
+  // Jacob's re-clean promise (approved Dec 2026, also in `commitments`),
+  // shown next to prices, in the booking form, the FAQ and the terms for
+  // the cleaning services below. Most top-rated local competitors promise
+  // a longer window, such as 30 days (docs/COMPETITORS.md). To change it,
+  // edit `reClean` near the top of this file.
+  guarantee: {
+    short: reClean.title,
+    detail: reClean.body,
+    services: [
+      "gutter-cleaning",
+      "downspout-flushing",
+      "roof-edge-debris-removal",
+      "dryer-vent-cleaning",
+      "soft-washing",
+      "solar-panel-cleaning",
+      "driveway-and-concrete-cleaning",
+    ],
+  },
+
   foundedYear: 2024,
 
   founder: {
@@ -317,6 +350,10 @@ export const business: Business = {
       body: "You get the price before any work begins, and you decide whether to go ahead.",
     },
     {
+      title: "Photos when we finish",
+      body: "We send you photos after the job so you can see the work.",
+    },
+    {
       title: "An arrival window",
       body: "We give you a time window for the visit, and you can call or text any time.",
     },
@@ -324,14 +361,7 @@ export const business: Business = {
       title: "Debris hauled away",
       body: "We take the debris from the job with us.",
     },
-    {
-      title: "Photos when we finish",
-      body: "We send you photos after the job so you can see the work.",
-    },
-    {
-      title: "Missed something? We come back",
-      body: "If we miss something, tell us within 3 days of the cleaning and we will come back and re-clean it at no extra charge.",
-    },
+    reClean,
   ],
 
   // TODO(owner): paste your profile URLs once they exist.

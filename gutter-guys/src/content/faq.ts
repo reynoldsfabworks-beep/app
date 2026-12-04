@@ -16,6 +16,7 @@ import {
 } from "@/lib/format";
 import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { formatHours } from "@/lib/hours";
+import { workPromiseFaq } from "@/lib/workPromise";
 import { zoneMiles } from "@/lib/zipZones";
 import { neighborDiscount, tripFees } from "@config/offers";
 
@@ -226,6 +227,7 @@ export function getFaqs(): FaqItem[] {
           ],
         }
       : null,
+    promiseFaq(),
     licenseFaq(),
   ];
   return items.filter((i): i is FaqItem => i !== null);
@@ -277,6 +279,14 @@ function costFaq(): FaqItem {
       `${base} ${visits ? `See your price on the booking page or call ${business.phone.display}, and you know the price before any work starts.` : `Call ${business.phone.display} or request a quote, and we will give you a price before any work starts.`}`,
     ],
   };
+}
+
+/** Only when the owner has approved a promise in config/business.ts. */
+function promiseFaq(): FaqItem | null {
+  const f = workPromiseFaq();
+  return f
+    ? { id: "work-promise", question: f.question, answer: [f.answer] }
+    : null;
 }
 
 /** Asks only about what is filled in, so an empty license is never raised. */

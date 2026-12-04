@@ -479,7 +479,9 @@ export const offers: Offer[] = [
         id: "every-4-weeks",
         label: "Every 4 weeks",
         everyWeeks: 4,
-        factor: 0.9,
+        // $15 a can. Bay Area bin companies charge about $7.50 to $15 a bin
+        // a month on a plan (Dec 2026, docs/COMPETITORS.md).
+        factor: 0.75,
       },
     ],
   },

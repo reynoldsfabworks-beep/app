@@ -22,6 +22,8 @@ export type Guide = {
   tool?: "checklist";
   /** Show the config price table (only renders when prices are published, or outside production). */
   priceTable?: boolean;
+  /** Offer ids from config/offers.ts whose prices show after the sections. */
+  priceOffers?: string[];
   /** Service slugs to link to (disabled services are skipped). */
   services: string[];
   /** Other guide slugs to link to. */
@@ -31,6 +33,8 @@ export type Guide = {
 const PUBLISHED = "2026-12-03";
 /** The dryer vent, soft washing and solar guides. */
 const GUIDES_2 = "2026-12-04";
+/** The driveway, solar and trash can cost guides. */
+const GUIDES_3 = "2026-12-04";
 
 export const guides: Guide[] = [
   {
@@ -591,7 +595,7 @@ export const guides: Guide[] = [
       },
     ],
     services: ["soft-washing", "driveway-and-concrete-cleaning"],
-    related: ["how-often-to-clean-solar-panels-bay-area", "how-often-to-clean-dryer-vents"],
+    related: ["driveway-cleaning-cost-bay-area", "how-often-to-clean-solar-panels-bay-area"],
   },
 
   {
@@ -660,7 +664,194 @@ export const guides: Guide[] = [
       },
     ],
     services: ["solar-panel-cleaning"],
-    related: ["soft-washing-vs-pressure-washing", "how-often-to-clean-dryer-vents"],
+    related: ["solar-panel-cleaning-cost-bay-area", "soft-washing-vs-pressure-washing"],
+  },
+
+  {
+    slug: "driveway-cleaning-cost-bay-area",
+    title: "How much does driveway pressure washing cost in the Bay Area?",
+    metaTitle: "Driveway Pressure Washing Cost in the Bay Area",
+    description:
+      "What sets the price of driveway pressure washing in the Bay Area: size, oil and rust stains, walkways, patios and sealing, and how to see an exact price.",
+    answer:
+      "The cost of pressure washing a driveway in the Bay Area depends mostly on its size, often counted by how many cars wide it is, and on how much oil, rust and grime it holds. Walkways, patios and sealing add to the price. You can see an exact price online by picking the width and any extras.",
+    datePublished: GUIDES_3,
+    dateModified: GUIDES_3,
+    sections: [
+      {
+        heading: "What affects the cost of driveway cleaning?",
+        blocks: [
+          table(
+            "What affects the price of a driveway cleaning",
+            ["Factor", "Why it matters"],
+            [
+              ["Size", "A three-car driveway has about half again the surface of a two-car one, and a long driveway more still."],
+              ["Oil and rust stains", "Stains need a degreaser or a rust remover and time to soak before the wash."],
+              ["Walkways, steps and patios", "Each one adds surface to clean and edges to work around."],
+              ["Sealing", "Sealer adds product, a second visit or a dry day, and time to cure."],
+              ["Runoff", "Dirty water has to be kept out of the street and storm drains, which takes setup."],
+              ["Time since the last cleaning", "Thick grime, moss and tire marks take more passes."],
+            ],
+          ),
+        ],
+      },
+      {
+        heading: "Why does the runoff matter in the Bay Area?",
+        blocks: [
+          p(
+            "Storm drains in the Bay Area carry water straight to creeks and the bay without treatment, so cities do not allow wash water with soap, oil or grime to flow into them. A careful job blocks the nearby drains and steers or collects the runoff. It takes longer, but it avoids harm to the creeks and fines for the homeowner.",
+          ),
+        ],
+      },
+      {
+        heading: "Can pressure washing damage a driveway?",
+        blocks: [
+          p(
+            "Too much pressure, or a nozzle held too close, can etch concrete and leave stripes, and it can wash the sand out from between pavers. A surface cleaner, which spins the spray under a round cover, gives an even finish without lines.",
+          ),
+        ],
+      },
+      {
+        heading: "Is it cheaper to rent a pressure washer?",
+        blocks: [
+          p(
+            "Renting a machine for a day can cost less for a small, plain driveway if you have the time. It takes practice to avoid stripes, oil stains usually need a degreaser as well, and you are still the one responsible for keeping the runoff out of the storm drain.",
+          ),
+        ],
+      },
+      {
+        heading: "How do you get an exact price?",
+        blocks: [
+          ol(
+            "Count how many cars wide the driveway is",
+            "Decide whether you want the walkway, steps or patio done too",
+            "Count any oil or rust stains you want treated",
+            "Pick those options online and the price shows right away",
+          ),
+        ],
+      },
+    ],
+    priceOffers: ["driveway-cleaning"],
+    services: ["driveway-and-concrete-cleaning", "soft-washing"],
+    related: ["soft-washing-vs-pressure-washing", "trash-can-cleaning-cost-bay-area"],
+  },
+  {
+    slug: "solar-panel-cleaning-cost-bay-area",
+    title: "How much does solar panel cleaning cost in the Bay Area?",
+    metaTitle: "Solar Panel Cleaning Cost in the Bay Area",
+    description:
+      "What sets the price of solar panel cleaning in the Bay Area: how many panels, roof height and pitch, and how dirty they are. Plus how to clean them safely.",
+    answer:
+      "Solar panel cleaning in the Bay Area is usually priced per panel or as a flat rate for a typical home system, with more for panels on a second-story or steep roof. Heavy bird droppings and baked-on pollen take longer. Small systems often cost the minimum, so a few panels can cost about the same as a dozen.",
+    datePublished: GUIDES_3,
+    dateModified: GUIDES_3,
+    sections: [
+      {
+        heading: "What affects the cost of solar panel cleaning?",
+        blocks: [
+          table(
+            "What affects the price of a solar panel cleaning",
+            ["Factor", "Why it matters"],
+            [
+              ["Number of panels", "Each panel is washed and rinsed by hand, so more panels take more time."],
+              ["Roof height", "Panels on a second-story roof need a taller ladder and more setup."],
+              ["Roof pitch and type", "Steep roofs and fragile tile slow the work and call for more care."],
+              ["How dirty the panels are", "Bird droppings and pollen baked on through a dry summer need soaking before they rinse off."],
+            ],
+          ),
+        ],
+      },
+      {
+        heading: "Does cleaning solar panels make a difference?",
+        blocks: [
+          p(
+            "Dust, pollen and bird droppings block some of the sunlight that reaches the cells. Bay Area summers are long and dry, so grime can build up for months before the first storm rinses any of it away. How much output a cleaning brings back depends on how dirty the panels were, and your solar app shows it.",
+          ),
+        ],
+      },
+      {
+        heading: "Why only a soft brush and plain water?",
+        blocks: [
+          p(
+            "Panel makers generally warn against pressure washers, harsh soaps and scrub pads, which can scratch the glass coating or force water past the seals. Before anyone cleans your panels, check the cleaning instructions from your panel maker or installer.",
+          ),
+        ],
+      },
+      {
+        heading: "Can you clean solar panels yourself?",
+        blocks: [
+          ul(
+            "Rinse ground-mounted panels, or ones you can reach from the ground with a soft brush on a pole",
+            "Clean in the early morning or evening, never on hot glass in full sun",
+            "Leave panels on a second story or a steep roof to someone with the right gear: a wet roof is slippery",
+            "Never touch the wiring, the connectors or the inverter",
+          ),
+        ],
+      },
+    ],
+    priceOffers: ["solar-panel-cleaning"],
+    services: ["solar-panel-cleaning"],
+    related: ["how-often-to-clean-solar-panels-bay-area", "gutter-cleaning-cost-bay-area"],
+  },
+  {
+    slug: "trash-can-cleaning-cost-bay-area",
+    title: "How much does trash can cleaning cost in the Bay Area?",
+    metaTitle: "Trash Can Cleaning Cost in the Bay Area",
+    description:
+      "What trash can cleaning costs in the Bay Area: how many carts, one time or monthly, and adding it to another wash. Plus how to keep carts cleaner.",
+    answer:
+      "Trash can cleaning in the Bay Area is priced per cart, with lower prices on a monthly plan or when it is added to another job, such as a driveway wash. Most Bay Area homes have three carts: trash, recycling and compost. A one-time cleaning is a good start, and many people then keep them clean on a plan.",
+    datePublished: GUIDES_3,
+    dateModified: GUIDES_3,
+    sections: [
+      {
+        heading: "What affects the cost of trash can cleaning?",
+        blocks: [
+          table(
+            "What affects the price of a trash can cleaning",
+            ["Factor", "Why it matters"],
+            [
+              ["Number of carts", "Each cart is washed inside and out, deodorized and left to dry."],
+              ["One time or a plan", "Carts cleaned every month stay cleaner, so each visit is quicker and costs less."],
+              ["Added to another job", "When a driveway or house is being washed, the water and equipment are already set up."],
+              ["How dirty the carts are", "Old food, liquids and maggots at the bottom take longer to clear out."],
+            ],
+          ),
+        ],
+      },
+      {
+        heading: "Why clean trash cans at all?",
+        blocks: [
+          ul(
+            "Food scraps and liquids at the bottom of a cart smell, more so in summer",
+            "Flies lay their eggs in dirty carts",
+            "A clean cart draws fewer ants, rats and raccoons",
+            "Compost carts get the messiest, since food scraps go in them",
+          ),
+        ],
+      },
+      {
+        heading: "Where does the dirty water go?",
+        blocks: [
+          p(
+            "Water from washing trash cans carries food waste and bacteria, so Bay Area cities do not allow it to run into the street or a storm drain. Ask any cleaner how they collect it or where they empty it.",
+          ),
+        ],
+      },
+      {
+        heading: "How can you keep carts cleaner between washes?",
+        blocks: [
+          ul(
+            "Wrap food scraps in newspaper or a paper bag, if your city allows it in the compost cart",
+            "Keep the lids closed and the carts in the shade",
+            "Sprinkle a little baking soda in the bottom of an empty cart to cut the smell",
+          ),
+        ],
+      },
+    ],
+    priceOffers: ["trash-can-cleaning"],
+    services: ["driveway-and-concrete-cleaning"],
+    related: ["driveway-cleaning-cost-bay-area", "soft-washing-vs-pressure-washing"],
   },
 ];
 

@@ -3,6 +3,7 @@ import { business } from "@config/business";
 import { jobsOnline } from "@/lib/cta";
 import { formatMoney, guardStartingPrice, pricesVisible } from "@/lib/format";
 import { dollars, fromPrice, offersFor } from "@/lib/jobPrice";
+import { workPromise } from "@/lib/workPromise";
 
 type Row = {
   name: string;
@@ -50,6 +51,7 @@ export function ServicePrice({ slug }: { slug: string }) {
       cta: "Send photos for a price",
     });
   if (rows.length === 0) return null;
+  const promise = workPromise(slug);
   return (
     <div className="rounded-card border-2 border-navy bg-white p-6">
       <h3 className="text-xl">What does it cost?</h3>
@@ -70,6 +72,12 @@ export function ServicePrice({ slug }: { slug: string }) {
           </li>
         ))}
       </ul>
+      {promise ? (
+        <p className="mt-4 border-t border-line pt-4">
+          <span className="font-semibold">{promise.short}.</span>{" "}
+          {promise.detail}
+        </p>
+      ) : null}
     </div>
   );
 }

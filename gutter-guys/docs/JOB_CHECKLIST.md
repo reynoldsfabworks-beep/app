@@ -1,0 +1,122 @@
+# Job checklist: how to look better than the big companies on every visit
+
+The top-rated companies near you (South Bay Pure View, Squeegee Pros,
+Five or Free in the East Bay) win on the same few habits: they show up
+when they said, they send before-and-after photos, they fix anything missed
+without arguing, and they ask every customer for a review. None of that
+costs money. Print this page or keep it on your phone.
+
+The texts below match what the website promises: an arrival window, photos
+when you finish, and a free re-clean if something is missed and the
+customer tells you within 3 days.
+
+## The night before
+
+- [ ] Check tomorrow's jobs on `/admin` and the weather. If rain or wind
+      makes a job unsafe, text the customer now to pick a new time.
+- [ ] Load the truck: ladder and stabilizer, gloves, scoop, bags or tarp,
+      hose nozzle and downspout snake, blower, drop cloth, phone charged.
+- [ ] For a wash job: drain covers or berms, a wet-vac or pump to collect
+      runoff, surface cleaner.
+
+## On the way
+
+Text the customer when you leave for their home:
+
+> Hi [first name], it's Jacob from Gutter Guys. I'm on my way and should be
+> there by [time]. See you soon!
+
+If you will be late for the arrival window, text before the window starts,
+not after.
+
+## When you arrive
+
+- [ ] Knock or ring, even if they said you can just start. Introduce
+      yourself by name.
+- [ ] Walk the job with them for one minute: confirm what they booked,
+      point out anything you can see from the ground (loose hangers,
+      damaged downspouts), and ask about pets, gates and sprinklers.
+- [ ] **Before photos** of each side of the house (or each area), from
+      the same spots you will use for the after photos. Never photograph
+      people, house numbers or license plates.
+- [ ] If the job is bigger than they told you (more stories, a much bigger
+      driveway), give the new price before you start. If they say no, they
+      pay nothing (the booking terms say so).
+
+## Doing the work
+
+**Gutters**
+
+- [ ] Every run, including over the garage, porch and any small roofs.
+- [ ] Bag the debris as you go; nothing left on the lawn, plants or roof.
+- [ ] Run a hose in each gutter and watch each downspout drain. Clear any
+      that don't.
+- [ ] Note loose hangers, leaking seams or sagging runs for the customer.
+- [ ] Never wash debris or flush water into the street or a storm drain.
+
+**Driveways, siding and fences**
+
+- [ ] Block the nearest storm drain before you start and collect the
+      runoff (`docs/LEGAL_REVIEW.md` section 11).
+- [ ] Test the pressure on a hidden spot first. Use the surface cleaner on
+      concrete so there are no stripes.
+- [ ] Soak plants before and rinse them after a soft wash.
+
+**Solar panels**
+
+- [ ] Early morning or evening only, never on hot glass.
+- [ ] Soft brush and plain water. No pressure washer, no soap unless the
+      panel maker allows it. Never touch wiring.
+
+**Dryer vents**
+
+- [ ] Feel the airflow at the outside vent before and after, and show the
+      customer the lint you pulled out.
+
+**Trash cans**
+
+- [ ] Collect the wash water; it must not reach the street or storm drain.
+- [ ] Leave the carts upside down to dry, lids open, where you found them.
+
+## Before you leave
+
+- [ ] Walk around once more: debris, tools, ladder marks, gate closed.
+- [ ] **After photos** from the same spots as the before photos.
+- [ ] Knock again and show them the photos on your phone, or text them if
+      they're out.
+
+Text them the photos with this:
+
+> Hi [first name], all done! Here are your before and after photos.
+> [Anything you noticed, e.g. "The hanger over the garage is loose, worth
+> keeping an eye on."] If anything was missed, just text me within 3 days
+> and I'll come back and take care of it at no charge.
+
+## The same evening
+
+Ask for the review while the job is fresh (see
+`docs/GOOGLE_PROFILE_KIT.md` section 5 for the rules):
+
+> Thanks again for having me out today, [first name]! If you were happy
+> with the job, a quick Google review helps my small business more than
+> anything: [review link]
+
+- [ ] Ask every customer, not only the ones you think are happy. Never
+      offer anything in return for a review.
+- [ ] Reply to every review within a day.
+
+## If something was missed
+
+- [ ] Say thank you for telling you, apologize once, and book the return
+      visit within a few days. Do not argue about whether it counts.
+- [ ] Take after photos again and send them.
+- [ ] A fixed problem often turns into the best review you get.
+
+## Once a season
+
+- [ ] At the end of each job, ask: "Want me to text you a reminder before
+      next rain season?" Write down who says yes. In October, text only
+      those people: "Rain season is coming. Want me to put you down for a
+      cleaning before the first storm?" Stop for anyone who asks
+      (`docs/LEGAL_REVIEW.md` section 6).
+- [ ] Add a few new before-and-after photos to your Google profile.

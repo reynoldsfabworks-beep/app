@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { counties } from "@config/areas";
 import { services } from "@config/services";
+import { offers } from "@config/offers";
 import { countyContent } from "@/content/areas/counties";
 import { cityContent } from "@/content/areas/cities";
 import { serviceContent } from "@/content/services";
@@ -187,8 +188,8 @@ describe("services", () => {
 });
 
 describe("guides", () => {
-  it("has the nine requested guides with valid dates and links", () => {
-    expect(guides).toHaveLength(9);
+  it("has the twelve guides with valid dates and links", () => {
+    expect(guides).toHaveLength(12);
     const slugs = guides.map((g) => g.slug);
     for (const g of guides) {
       expect(g.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -196,6 +197,8 @@ describe("guides", () => {
       for (const r of g.related) expect(slugs).toContain(r);
       for (const s of g.services)
         expect(services.map((x) => x.slug)).toContain(s);
+      for (const id of g.priceOffers ?? [])
+        expect(offers.map((o) => o.id)).toContain(id);
     }
   });
 });
@@ -264,10 +267,9 @@ describe("no invented claims in copy", () => {
     /\$\d/,
   ];
   const copyFiles = files(join(root, "src/content"), /\.ts$/);
-  // The terms of use say that nothing on the site is a guarantee or warranty.
-  const allowed: Record<string, string[]> = {
-    "/src/content/legal.ts": [String(/\bguarantee/i), String(/\bwarranty\b/i)],
-  };
+  // Guarantee wording lives only in src/lib/workPromise.ts, built from the
+  // owner-approved `guarantee` in config/business.ts.
+  const allowed: Record<string, string[]> = {};
 
   it.each(copyFiles.map((f) => [f.replace(root, "")]))("%s", (rel) => {
     const src = readFileSync(join(root, rel), "utf8");
@@ -278,13 +280,50 @@ describe("no invented claims in copy", () => {
     expect(hits).toEqual([]);
   });
 
-  it("the terms only mention guarantees to say there are none", () => {
-    const src = readFileSync(join(root, "src/content/legal.ts"), "utf8");
-    const sentences = src
+  it("the terms only mention guarantees to say there are none, or to repeat the owner's promise", async () => {
+    const { workTermsText } = await import("@/lib/workPromise");
+    const { business } = await import("@config/business");
+    const text = workTermsText();
+    if (!business.guarantee)
+      expect(text).toContain("Nothing on this website is a guarantee.");
+    else expect(text).toContain(business.guarantee.detail);
+    const sentences = text
       .split(/(?<=[.!?])\s+/)
       .filter((s) => /\bguarantee|\bwarranty\b/i.test(s));
     for (const s of sentences)
       expect(s).toMatch(/\b(nothing|only if it is written|not)\b/i);
+  });
+
+  it("the promise only names real services", async () => {
+    const { business } = await import("@config/business");
+    const { services } = await import("@config/services");
+    for (const slug of business.guarantee?.services ?? [])
+      expect(services.map((s) => s.slug)).toContain(slug);
+  });
+
+  it("a promise shows only once it is in config, and only for its services", async () => {
+    const { business } = await import("@config/business");
+    const { workPromise, workPromiseFaq, workTermsText } =
+      await import("@/lib/workPromise");
+    const saved = business.guarantee;
+    try {
+      business.guarantee = undefined;
+      expect(workPromise()).toBeUndefined();
+      expect(workPromiseFaq()).toBeNull();
+      business.guarantee = {
+        short: "Test promise",
+        detail: "We come back for the test.",
+        services: ["gutter-cleaning"],
+      };
+      expect(workPromise("gutter-cleaning")?.short).toBe("Test promise");
+      expect(workPromise("dryer-vent-cleaning")).toBeUndefined();
+      expect(workPromiseFaq()?.answer).toBe("We come back for the test.");
+      expect(workTermsText()).toContain(
+        "We also keep this promise: We come back for the test.",
+      );
+    } finally {
+      business.guarantee = saved;
+    }
   });
 });
 

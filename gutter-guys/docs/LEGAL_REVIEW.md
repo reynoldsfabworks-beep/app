@@ -98,6 +98,18 @@ same thing without the overlap. It is a one-line change to `tagline` in
   domain. A descriptive name is also hard to protect for yourself. Adding the
   place ("Gutter Guys Newark", or "Bay Area Gutter Guys") helps both search
   and distinctiveness.
+- **Other "Gutter Guys" near you (found December 2026).** Directory
+  listings show at least three Bay Area businesses with the same or a
+  similar name: "The Gutter Guys" in Kentfield, Marin County
+  (gutterguysmarin.com, reviews going back years), a "Gutter Guys" in San
+  Rafael, and "A-1 Gutter Guys" in Santa Clara. The Marin company has used
+  the name longest, so it may hold rights to it there even without a
+  registration, and customers searching "gutter guys Marin" may find it,
+  not you. Before you advertise in Marin (truck magnet, door hangers, paid
+  ads), ask a trademark lawyer whether to add something distinctive to the
+  name, such as "Gutter Guys Bay Area". The site already says "Bay Area
+  gutter cleaning" next to the name. Nothing on the site was changed for
+  this.
 - **City business licenses.** Newark, and most Bay Area cities you work in,
   require a city business license or business tax registration. Some
   (Oakland, San Francisco, San Jose) require it even for out-of-town
@@ -448,6 +460,17 @@ The re-clean is a guarantee in all but name. Under FTC guidance, say any
 limits up front. Done: it now says "tell us within 3 days of the cleaning".
 Honor it every time someone asks within those 3 days.
 
+Since December 4, 2026 the same promise, word for word, also shows next to
+prices on the cleaning service pages, under the price in the booking form,
+in the quick facts strip and as an FAQ answer, and the terms of use now
+repeat it instead of saying that nothing on the site is a guarantee (they
+used to contradict the About page). It covers gutter cleaning, downspout
+flushing, roof-edge debris, dryer vents, soft washing, solar panels and
+driveways: the `guarantee` setting in `config/business.ts`. Yard work,
+handyman jobs and trash cans are not listed. If you lengthen it (most
+top-rated local competitors offer 30 days or more), change the wording in
+`reClean` at the top of that file and everything updates together.
+
 ## 16. Free quote visits booked online
 
 Customers book a free quote visit on the site's own calendar; there are no
@@ -557,6 +580,7 @@ with no quote. Points to know:
 - [ ] Decide: keep "home care" or switch to "home maintenance" (section 2)
 - [ ] File a Fictitious Business Name statement for "Gutter Guys" in Alameda County, and publish the notice (section 3)
 - [ ] Run a trademark search on "Gutter Guys" (section 3)
+- [ ] Ask a trademark lawyer about the older "The Gutter Guys" in Marin before advertising there (section 3)
 - [ ] Get city business licenses where you work (section 3)
 - [x] Confirm the 12-month quote retention (section 4): confirmed
 - [ ] Set a reminder to delete quote emails older than 12 months (section 4)
