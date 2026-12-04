@@ -243,6 +243,23 @@
     font-weight: 600;
   }
 
+  /* Phones: tighter cells, so a four-column price table fits without scrolling. */
+  @media (max-width: 639px) {
+    .table-wrap table {
+      font-size: 0.9375rem;
+    }
+
+    .table-wrap th,
+    .table-wrap td {
+      padding: 0.625rem 0.5rem;
+    }
+
+    .table-wrap th:first-child,
+    .table-wrap td:first-child {
+      padding-left: 0.75rem;
+    }
+  }
+
   /* FAQ disclosure marker */
   .faq-item summary {
     list-style: none;

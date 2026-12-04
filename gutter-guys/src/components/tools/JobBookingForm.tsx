@@ -440,7 +440,14 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
   }
 
   if (booked)
-    return <BookedPanel booked={booked} demo={demo} headingRef={bookedRef} />;
+    return (
+      <BookedPanel
+        booked={booked}
+        demo={demo}
+        headingRef={bookedRef}
+        prep={getOffer(input.offer)?.prep}
+      />
+    );
 
   const errorList = fieldOrder
     .filter((k) => errors[k])
@@ -1225,14 +1232,19 @@ function PriceBox({
   if (!quote)
     return (
       <p
-        className="mt-6 rounded-lg bg-off-white p-4 text-muted"
+        id="your-price"
+        className="mt-6 scroll-mt-24 rounded-lg bg-off-white p-4 text-muted"
         aria-live="polite"
       >
         Your price shows here as soon as the details are filled in.
       </p>
     );
   return (
-    <div className="mt-6 rounded-lg bg-off-white p-4" aria-live="polite">
+    <div
+      id="your-price"
+      className="mt-6 scroll-mt-24 rounded-lg bg-off-white p-4"
+      aria-live="polite"
+    >
       <h3 className="font-display text-xl">Your price</h3>
       <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
         {quote.lines.map((l) => (
@@ -1282,10 +1294,12 @@ function BookedPanel({
   booked,
   demo,
   headingRef,
+  prep,
 }: {
   booked: Booked;
   demo: boolean;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
+  prep?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const ics = buildIcs({
@@ -1345,6 +1359,11 @@ function BookedPanel({
       <p className="mt-5">
         Nothing to pay now. We send you photos when we finish.
       </p>
+      {prep ? (
+        <p className="mt-3">
+          <strong>Before we come:</strong> {prep}
+        </p>
+      ) : null}
       <p className="mt-3">
         {booked.emailed
           ? "We emailed these details to you, with a link to cancel."

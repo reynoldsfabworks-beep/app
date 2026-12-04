@@ -75,7 +75,7 @@ export function businessSchema(b: Business = business): JsonLd {
     "@type": "HomeAndConstructionBusiness",
     "@id": businessId,
     name: b.name,
-    description: `${brandLine}: gutter cleaning, gutter services and handyman work for homes across the ${b.region} and nearby counties.`,
+    description: `${brandLine}: gutter and window cleaning, outdoor home cleaning and handyman work for homes across the ${b.region} and nearby counties.`,
     slogan: b.tagline,
     url: absoluteUrl("/"),
     logo: { "@type": "ImageObject", url: absoluteUrl(logoPath) },

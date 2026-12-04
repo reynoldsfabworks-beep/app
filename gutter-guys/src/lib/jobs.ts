@@ -10,7 +10,13 @@ import {
   type JobLength,
 } from "./booking";
 import type { JobData } from "./bookingSchema";
-import { dollars, formatMinutes, quoteJob, type JobQuote } from "./jobPrice";
+import {
+  dollars,
+  formatMinutes,
+  getOffer,
+  quoteJob,
+  type JobQuote,
+} from "./jobPrice";
 import type { JobDetails, PlanRecord, VisitRecord } from "./store";
 import { absoluteUrl } from "./site";
 import {
@@ -289,6 +295,7 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
     ics: { filename: "job.ics", content: visitIcs(visit, true, deps.now()) },
   });
 
+  const prep = getOffer(job.offer)?.prep;
   const emailed = visit.email
     ? await deps.notify({
         to: visit.email,
@@ -307,6 +314,7 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
           ...priceLines(job),
           "",
           "This is the price as long as the job matches what you entered. If it does not, we tell you the new price before we start, and you can say no at no charge.",
+          ...(prep ? ["", `Before we come: ${prep}`] : []),
           ...(share
             ? [
                 "",

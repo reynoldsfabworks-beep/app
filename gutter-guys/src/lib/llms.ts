@@ -163,6 +163,7 @@ export function buildLlmsTxt(): string {
       "quote-visit",
       "areas",
       "best-time",
+      "window-how-often",
     ]).flatMap((f) => [`### ${f.question}`, "", f.answer.join(" "), ""]),
   ];
   return lines.join("\n");

@@ -253,6 +253,15 @@ describe("booking jobs online", () => {
     expect(customer.text).toContain("/quote/manage#");
     if (neighborDiscount > 0)
       expect(customer.text).toContain("/book?neighbor=");
+    const prep = offers.find((o) => o.id === "dryer-vent-cleaning")?.prep;
+    if (prep) expect(customer.text).toContain(`Before we come: ${prep}`);
+  });
+
+  it("tells customers how to get ready for every job", () => {
+    for (const o of offers) {
+      expect(o.prep, o.id).toBeTruthy();
+      expect(o.prep!.length, o.id).toBeLessThan(160);
+    }
   });
 
   it("holds the job's time so the same window cannot be booked twice", async () => {

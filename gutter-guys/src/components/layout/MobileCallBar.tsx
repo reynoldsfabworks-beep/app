@@ -1,9 +1,31 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { business } from "@config/business";
+import { enabledServices } from "@config/services";
 import { CallLink } from "@/components/ui/CallLink";
 import { TextLink } from "@/components/ui/TextLink";
 import { MessageIcon, PhoneIcon } from "@/components/ui/icons";
-import { jobsOnline } from "@/lib/cta";
+import { MobileBookLink } from "@/components/layout/MobileBookLink";
+import { guides } from "@/content/guides";
+import { ctaFor, jobsOnline } from "@/lib/cta";
+
+/** Booking links for pages about one job: service pages and guides. */
+function bookingLinks(): Record<string, string> {
+  const links: Record<string, string> = {};
+  for (const s of enabledServices) {
+    const href = ctaFor(s.slug).href;
+    if (href.startsWith("/book")) links[`/services/${s.slug}`] = href;
+  }
+  for (const g of guides) {
+    const href = g.priceOffers?.[0]
+      ? `/book?offer=${g.priceOffers[0]}`
+      : g.services[0]
+        ? ctaFor(g.services[0]).href
+        : "";
+    if (href.startsWith("/book")) links[`/guides/${g.slug}`] = href;
+  }
+  return links;
+}
 
 /** Sticky call, text and book bar on small screens. Plain links, so it works without JavaScript. */
 export function MobileCallBar() {
@@ -35,12 +57,28 @@ export function MobileCallBar() {
             <span>Text</span>
           </TextLink>
         ) : null}
-        <Link
-          href={online ? "/book" : "/quote"}
-          className={`${online ? solid : line} text-center leading-tight`}
-        >
-          {online ? "See price" : "Get a quote"}
-        </Link>
+        {online ? (
+          // The fallback is what shows before the page's path is known.
+          <Suspense
+            fallback={
+              <Link
+                href="/book"
+                className={`${solid} text-center leading-tight`}
+              >
+                See price
+              </Link>
+            }
+          >
+            <MobileBookLink
+              hrefs={bookingLinks()}
+              className={`${solid} text-center leading-tight`}
+            />
+          </Suspense>
+        ) : (
+          <Link href="/quote" className={`${line} text-center leading-tight`}>
+            Get a quote
+          </Link>
+        )}
       </div>
     </nav>
   );

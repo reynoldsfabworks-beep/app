@@ -101,6 +101,8 @@ export type Offer = {
   blurb: string;
   /** What the price covers, one short sentence. */
   includes: string;
+  /** How the customer can get ready, in the booking email and on the booked screen. */
+  prep?: string;
   measure: Measure;
   extras: Extra[];
   /** Smallest total for one visit, before the trip fee. */
@@ -153,6 +155,7 @@ export const offers: Offer[] = [
     blurb: "Priced by the size of your home and how many stories it has.",
     includes:
       "Every gutter cleared by hand, downspouts checked, debris bagged and hauled away, and photos when we finish.",
+    prep: "Please unlock any side gates and keep pets inside while we work.",
     measure: {
       kind: "home",
       perSqFt: p.perSqFt,
@@ -217,6 +220,7 @@ export const offers: Offer[] = [
       "Priced per window. Count each window frame once; a sliding door counts as one.",
     includes:
       "The glass washed inside and out, frames and sills wiped, and photos when we finish.",
+    prep: "Please clear the window sills, move anything fragile away from the windows, and keep pets inside while we work.",
     measure: {
       kind: "count",
       label: "Windows",
@@ -260,6 +264,7 @@ export const offers: Offer[] = [
       "Priced per window. Count each window frame once; a sliding door counts as one.",
     includes:
       "The outside glass washed, frames and sills wiped, and photos when we finish.",
+    prep: "Please unlock any side gates, turn off sprinklers that reach the windows, and keep pets inside while we work.",
     measure: {
       kind: "count",
       label: "Windows",
@@ -294,6 +299,7 @@ export const offers: Offer[] = [
     blurb: "A flat price per dryer vent.",
     includes:
       "Lint cleared from the vent duct, from the back of the dryer to the outside wall, the outside hood cleaned, and the duct checked for crushed or loose sections.",
+    prep: "Please make sure we can reach the dryer and the outside vent, and leave the dryer empty.",
     measure: {
       kind: "count",
       label: "Dryer vents",
@@ -327,6 +333,7 @@ export const offers: Offer[] = [
     blurb: "Priced by the size of your home and how many stories it has.",
     includes:
       "All outside walls, eaves and trim washed with a low-pressure soft wash, and plants rinsed before and after.",
+    prep: "Please close the windows and doors, move things away from the walls, and turn off the sprinklers.",
     measure: {
       kind: "home",
       perSqFt: { 1: 0.22, 2: 0.26, 3: 0.32 },
@@ -359,6 +366,7 @@ export const offers: Offer[] = [
     blurb: "Priced by the length of the fence, for wood or vinyl up to 6 feet.",
     includes:
       "The gray, weathered surface and green growth washed off with low pressure, and plants rinsed before and after.",
+    prep: "Please move things away from the fence, unlock any gates and turn off the sprinklers.",
     measure: {
       kind: "count",
       label: "Length of fence",
@@ -398,6 +406,7 @@ export const offers: Offer[] = [
     blurb: "Priced per panel. Count them on your solar app or from the street.",
     includes:
       "Each panel washed with a soft brush and water, never a pressure washer, and photos when we finish.",
+    prep: "Please unlock any side gates and keep pets inside while we work.",
     measure: {
       kind: "count",
       label: "Solar panels",
@@ -437,6 +446,7 @@ export const offers: Offer[] = [
       "Priced by the size of the driveway, plus any walks, patios or stains.",
     includes:
       "The concrete pressure washed and rinsed, with grime washed out of cracks and joints, and wash water kept out of the storm drain.",
+    prep: "Please move cars and anything else off the areas to be washed.",
     measure: {
       kind: "choice",
       label: "Driveway size",
@@ -501,6 +511,7 @@ export const offers: Offer[] = [
     blurb: "Priced by the size of the lawn. Save with a regular schedule.",
     includes:
       "Mowing, edging and trimming, with clippings blown off walks and the driveway.",
+    prep: "Please unlock any side gates and pick up toys, hoses and dog waste from the lawn.",
     measure: {
       kind: "choice",
       label: "Lawn size",
@@ -545,6 +556,7 @@ export const offers: Offer[] = [
     blurb: "Leaf cleanup, weeding, trimming and mulch. You pick the hours.",
     includes:
       "Whatever you want done in the time you book: leaves, weeds, trimming, blowing and tidying.",
+    prep: "Please unlock any side gates. Point out anything to leave alone, such as favorite plants.",
     measure: {
       kind: "hours",
       label: "Hours of work",
@@ -580,6 +592,7 @@ export const offers: Offer[] = [
     blurb: "Washed and deodorized at the curb.",
     includes:
       "Each can washed inside and out, deodorized and turned upside down to dry.",
+    prep: "Please leave the empty cans where we can reach them, such as at the curb after pickup.",
     measure: {
       kind: "count",
       label: "Cans",
@@ -611,6 +624,7 @@ export const offers: Offer[] = [
     name: "Dog waste cleanup, one time",
     blurb: "The whole yard cleared once. Good before a party or a move.",
     includes: "The yard walked and every pile bagged and taken away.",
+    prep: "Please unlock the gate and keep the dogs inside while we work.",
     measure: {
       kind: "count",
       label: "Dogs",
@@ -633,6 +647,7 @@ export const offers: Offer[] = [
     blurb: "We come every week or every 2 weeks, on the same day.",
     includes:
       "The yard walked and every pile bagged and taken away, each visit.",
+    prep: "Please unlock the gate and keep the dogs inside while we work.",
     measure: {
       kind: "count",
       label: "Dogs",

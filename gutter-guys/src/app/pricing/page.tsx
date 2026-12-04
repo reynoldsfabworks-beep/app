@@ -90,7 +90,7 @@ export default function PricingPage() {
           <div
             className="table-wrap"
             role="region"
-            aria-label="Starting prices"
+            aria-label="Starting price for each job"
             tabIndex={0}
           >
             <table className="w-full text-left">

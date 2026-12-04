@@ -53,6 +53,7 @@ what is between quotes or after a colon, and keep the commas.
 | Trash can price, alone and added to a wash | `gutter-guys/config/offers.ts` | `trashCan` (`each: 20`, `withWash: 10`) |
 | Window price per window: inside and out, outside only, with a gutter cleaning | `gutter-guys/config/offers.ts` | `windowPrice` (`both: 11`, `outside: 7`, `withGutters: 6`) |
 | Window screens, tracks, upper stories, skylights | `gutter-guys/config/offers.ts` | `windowExtras`, and `screens` and `tracks` in the two window offers |
+| "Before we come" line in the booking email and on the booked screen | `gutter-guys/config/offers.ts` | `prep` on each job |
 | Latest time an online job must finish | `gutter-guys/config/offers.ts` | `jobsDoneBy` (now `"18:00"`, 6 pm) |
 | Booking hours and notice | `gutter-guys/config/business.ts` | `booking` |
 | Google, Yelp, Facebook links | `gutter-guys/config/business.ts` | `profiles`, `googleReviewUrl` |
