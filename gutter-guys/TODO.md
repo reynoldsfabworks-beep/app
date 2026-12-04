@@ -46,7 +46,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    Business Name statement** for "Gutter Guys" with the Alameda County
    Clerk-Recorder, plus a newspaper notice. See section 3 of
    `docs/LEGAL_REVIEW.md`. **(small filing and newspaper fees)**
-10. **Hours.** Done: open 24 hours, 7 days a week, call or text.
+10. **Hours.** Done: calls and texts 24 hours, 7 days a week. Online
+    bookings now run in daylight only: arrival windows from 7 am to 3 pm,
+    every job done by 5 pm (changed Dec 4, 2026 from 5 am to 10 pm).
 11. **Legal pages.** Have a California lawyer read the privacy policy, terms,
     cookie policy and accessibility statement (`src/content/legal.ts`) and
     `docs/LEGAL_REVIEW.md`. The 12-month quote retention is confirmed; set
@@ -56,18 +58,29 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     section 2 of `docs/LEGAL_REVIEW.md`. Change `tagline` if you prefer
     "home maintenance".
 13. **Analytics.** Turn on Web Analytics and Speed Insights in the Vercel
-    project. They load only for visitors who click "Allow analytics".
+    project. Visits are now counted unless a visitor turns it off. Every
+    Call, Text, booking and photo-quote button also sends a count, so you
+    can see what brings in work; Vercel shows these button counts ("custom
+    events") on its paid Pro plan, which a business site should be on
+    anyway (see `docs/LAUNCH_CHECKLIST.md`). Page visits show on every
+    plan. **(Pro costs money, your call)**
 
 ## Prices
 
-14. Done: prices are published, by the square foot of the home. Gutter
-    cleaning is $0.11, $0.13 and $0.16 per sq ft for 1, 2 and 3+ stories
-    ($150 minimum), downspout flushing $15 each, roof-edge debris removal
-    $75. Gutter guards are $0.85, $1.00 and $1.20 per sq ft ($400 minimum),
-    with a cleaning first. All of it is under `pricing` in
-    `config/business.ts`; change any number and redeploy. To take every
-    price off the live site, set `published: false`. Gutter repair is still
-    quoted after you see the job.
+14. Done: every service except gutter repair has a set price that
+    customers see and book online on `/book`, with no call and no quote
+    visit. Gutter cleaning and guards are under `pricing` in
+    `config/business.ts`; everything else, plus plans, trip fees and the
+    neighbor deal, is in `config/offers.ts`. **Read `docs/PRICING.md`**: it
+    lists every price, what Bay Area companies charge, and why. Change any
+    number you don't like. Gutter repair is still priced from photos or a
+    visit.
+14a. **How customers pay you.** The site says nothing about payment
+    methods yet. Tell me what you take (cash, card, Zelle, Venmo, check)
+    and I'll add it to the booking confirmation and FAQ.
+14b. **Door hangers** (`print/door-hanger/`). A print-ready PDF with your
+    prices and a QR code to `/book`. Nothing has been ordered. Read its
+    README first. **(costs money to print, your call)**
 
 ## Quote visit calendar
 
@@ -76,9 +89,10 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     `RESEND_API_KEY` (item 7). Open `/admin` on your site: it shows which
     steps are done. Follow `docs/BOOKING_SETUP.md`.
     Booking hours are in `booking` in `config/business.ts` (now: every day,
-    two-hour arrival windows starting every hour from 5 am to 10 pm, so
-    the last is 10 pm to midnight; 24 hours' notice; 30-minute visits with
-    an hour of travel after each).
+    two-hour arrival windows starting every hour from 7 am to 3 pm, so
+    the last is 3 to 5 pm; 24 hours' notice; an hour of travel after each
+    job or visit). The same three steps turn on online job booking, plans
+    and the neighbor deal.
 16. **Customer confirmation emails** (optional) need your own domain
     verified in Resend and `QUOTE_FROM_EMAIL` set to
     `Gutter Guys <quotes@thegutter-guys.com>`. Until then, only you get
@@ -89,7 +103,11 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 17. **Google links.** `profiles.googleBusinessProfile` (your profile's share
     link) and `googleReviewUrl` (the "Ask for reviews" link from your
     profile). They show as "See us on Google" and "Leave a Google review"
-    buttons in the footer, on the contact page and on the about page. Preview
+    buttons in the footer, on the contact page and on the about page. The
+    review link also turns on `thegutter-guys.com/review` (a short link to
+    put on receipts and door hangers) and the one-tap "Ask for a review"
+    text on your owner page. **This is the single most useful thing to send
+    next.** Preview
     deployments show a dashed placeholder where they go; the live site hides
     them until set.
 18. **Other profile links** (`profiles`): Yelp, Facebook, Instagram,

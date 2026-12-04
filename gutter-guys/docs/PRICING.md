@@ -1,0 +1,123 @@
+# Prices: what we charge and why
+
+Every price on the site is the price the customer pays. They see it, pick
+a time and book, with no call and no quote visit. All of these numbers are
+in `config/offers.ts`, except gutter cleaning and gutter guards, which are
+under `pricing` in `config/business.ts`. Change a number, redeploy (or ask
+Claude to), and the site, the booking form, the price lists for search
+engines and AI assistants all update together.
+
+Prices were set on December 4, 2026 from Bay Area price research. The aim:
+a little under the middle of what Bay Area companies charge, so the price is
+easy to say yes to online, but not so low that a job loses money once you
+count driving and dump fees. The door hanger in `print/door-hanger/` prints
+some of these prices, so if you change them, reprint it or ask Claude to
+update it.
+
+## The prices
+
+| Service | Price | Smallest visit | What the market charges |
+| --- | --- | --- | --- |
+| Gutter cleaning | $0.11 / $0.13 / $0.16 per sq ft of home, for 1 / 2 / 3 stories | $150 | Your own prices. A 2,000 sq ft one-story home is $220, two-story $260 |
+| Downspout flushing | $15 each | | |
+| Roof-edge debris | $75 | | |
+| Dryer vent cleaning | $129 first vent, $79 each after; roof vent +$60 | $129 | $80 to $185, roof vents $150 to $250; California average about $188 |
+| Dryer vent with a gutter cleaning | $99 | | Same visit, no extra drive |
+| House soft washing | $0.22 / $0.26 / $0.32 per sq ft, 1 / 2 / 3 stories; gutter faces +$69 | $349 | $250 to $600 a house; San Jose whole-house jobs often over $500 |
+| Fence soft washing | $1.10 per foot; both sides +$0.90 per foot | $175 | $0.50 to $2.50 per foot, about $1.25 typical |
+| Solar panel cleaning | $8 per panel; two-story roof +$50 | $149 | $10 to $25 per panel; flat rates of $130 to $150 for up to about 30 panels |
+| Driveway cleaning | $149 / $199 / $269 for 1 / 2 / 3 cars wide; walk +$49; patio +$99; oil stain +$25 each | $149 | $100 to $350; San Jose average about $317 |
+| Lawn mowing | $55 / $70 / $90 small / medium / large | $55 | $45 to $95 every two weeks; top Bay Area firms $70 to $130 |
+| Yard work | $60 an hour, 2 hours or more; mulch $95 a cubic yard; haul away $49 a load | $120 | $50 to $70 an hour in the Bay Area |
+| Trash can cleaning | $35 first can, $15 each after | $35 | $25 to $45 a can; monthly plans $17 to $35 |
+| Dog waste, one time | $65 first dog, $15 each after | $65 | $25 to $75 one time, more for a neglected yard |
+| Dog waste, weekly | $20 a visit, $5 each extra dog | | $15 to $30 a weekly visit; one San Jose company charges $18 |
+| Gutter guards | $0.85 / $1.00 / $1.20 per sq ft, cleaning included | $400 | Your own prices |
+| Gutter repair | Priced after photos or a look | | |
+
+Why a few of these are where they are:
+
+- **Dryer vents** sit under the California average because it is a quick
+  job you can add to a gutter visit. $99 with a gutter cleaning, since
+  you are already there.
+- **Solar panels** at $8 a panel are under most per-panel prices. A 20-panel
+  home comes out at $160, close to the common flat rates.
+- **Soft washing** is near the middle. A 2,000 sq ft two-story home is $520.
+  This is the biggest ticket after guards, so watch whether people book it.
+- **Lawn mowing and dog waste** are cheap single visits but repeat every
+  week or two, which fills your calendar near home.
+- **Oil stains** are $25 each. No published per-stain price was found, so
+  this is a guess: raise it if stains take longer than expected.
+
+## Ways customers pay less
+
+| Deal | How it works | Where to change it |
+| --- | --- | --- |
+| Rainy-season package | Gutter cleaning, downspout flushing and roof-edge debris together: 10% off the whole job | `bundle` on gutter cleaning |
+| Twice a year (gutters, solar) | 10% off each visit | `plans` on the service |
+| Once a year (dryer vent) | 10% off each visit | `plans` |
+| Lawn mowing | Every week 15% off, every 2 weeks 10% off | `plans` |
+| Trash cans every 4 weeks | 30% off each visit | `plans` |
+| Dog waste every 2 weeks | Costs 1.4 times a weekly visit, since more builds up | `plans` |
+| Neighbor deal | $20 off each home when a neighbor in the same ZIP code books the same day through the customer's link | `neighborDiscount` (0 turns it off) |
+
+A repeat plan is booked one visit at a time: the customer books the first
+visit, and each later one shows on your owner page as a repeat. Nobody is
+charged automatically; you get paid at each visit the way you do now.
+Customers can stop a plan any time from the link in their email.
+
+## Trip fees
+
+Measured in a straight line from Newark, by ZIP code.
+
+| Distance | Trip fee | Example |
+| --- | --- | --- |
+| Up to 35 miles | None | Fremont, San Jose, Oakland, San Francisco, Santa Cruz |
+| 35 to 60 miles | $35 | Napa, Petaluma, Stockton, Modesto, Gilroy |
+| 60 to 90 miles | $65 | Santa Rosa, Sacramento, Monterey, Merced |
+| 90 to 125 miles | $95 | Sonora and the foothills |
+| Over 125 miles | Not booked online | Fresno: they send photos instead |
+
+The trip fee is added once per visit, after every discount. Typical trip
+charges elsewhere are $25 to $45 a zone, or $1 to $2 a mile.
+
+Other limits that keep the driving worth it:
+
+- **Quote visits** (for gutter repair and anything without a set price)
+  are only for homes within 35 miles. Farther out, people book at the set
+  price or send photos.
+- **Plans more often than twice a year** (weekly mowing, dog waste, trash
+  cans) are only within 35 miles. Twice-a-year and yearly plans work
+  everywhere.
+
+## Booking hours
+
+Arrival windows start between 7 am and 3 pm, and every job has to be done by
+5 pm, so the form only offers times that fit. A big soft wash that takes
+most of a day only shows early windows. Change `startTimes` in
+`config/business.ts` and `jobsDoneBy` in `config/offers.ts`.
+
+## How to change a price
+
+Ask Claude: "Raise solar panel cleaning to $9 a panel." Or on GitHub, open
+`gutter-guys/config/offers.ts`, find the service by its `name`, and change
+the number after `price:`, `first:`, `each:`, `rate:` or `minimum:`.
+Keep the commas. The tests check that every price still adds up before the
+site goes live.
+
+## Sources
+
+Checked in December 2026. Prices online change often, so treat the ranges
+as a guide.
+
+- Dryer vents: HomeGuide, HomeAdvisor, Homeyou (California), Bob Vila
+- Soft washing: Housecall Pro, Angi, Houzz, HomeGuide (San Jose), Fixr
+- Driveways: HomeAdvisor (San Jose and Fremont), Bob Vila, Fixr
+- Fences: Angi, Fixr
+- Solar panels: Angi, HomeGuide, Thumbtack, LawnStarter
+- Lawn mowing and yard work: Housecall Pro, LawnStarter, HomeAdvisor,
+  HomeBlue (Bay Area)
+- Trash cans: Houzz, HomeServe, City of Berkeley cart cleaning fee
+- Dog waste: HomeGuide, local San Jose companies
+- Mulch: HomeAdvisor, Inch Calculator
+- Trip fees: ServiceTitan, FieldCamp and other field-service guides

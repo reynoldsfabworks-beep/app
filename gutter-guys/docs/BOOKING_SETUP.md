@@ -1,4 +1,4 @@
-# Calendar and reviews: how to turn them on
+# Online booking and reviews: how to turn them on
 
 **Three free steps in Vercel, about 15 minutes.** Then open `/admin` on your
 site (for example `https://thegutter-guys.com/admin`). Until everything is
@@ -7,20 +7,35 @@ shown there.
 
 What you get:
 
-- **Quote visit calendar.** Customers book a free quote visit on `/quote`:
-  they tick what they want quoted, pick a day and a two-hour arrival window
-  (only open times show, so two people can never get the same time), and
-  give their name, phone, address and optional email and notes. You get an
-  email right away with the details and a calendar file: tap it on your
-  phone to add the visit to your calendar.
+- **Jobs booked at a set price.** On `/book`, customers pick a service,
+  answer a few questions (home size, stories, how many panels), see the
+  exact price with any trip fee, pick a day and a two-hour arrival window,
+  and book. Only times with room for the whole job show, so two people can
+  never get the same time. You get an email right away with the job, the
+  price, the address and a calendar file: tap it to add the job to your
+  phone's calendar. Prices are in `config/offers.ts` (see
+  `docs/PRICING.md`).
+- **Repeat plans.** Customers can pick a plan (every week, every 2 weeks,
+  twice a year and so on). Each repeat shows on your calendar on the same
+  weekday and window. Nothing is charged automatically.
+- **Quote visits.** For gutter repair and anything without a set price,
+  customers within 35 miles of Newark book a free quote visit on
+  `/quote/visit`. Everyone else sends photos on `/quote`.
+- **After booking,** the customer gets a calendar file, a link to cancel
+  or stop a plan, and a neighbor link that takes $20 off for them and a
+  neighbor who books the same day in the same ZIP code. These show on
+  screen, and by email too once customer emails are on (Optional extras).
 - **Your owner page, `/admin`.** Sign in with your password to see every
-  upcoming visit (with Call, Text and Map buttons), cancel a visit, and block
-  time off (a day, several days, or part of a day) so nobody can book it.
+  upcoming job, quote visit and repeat (with Call, Text and Map buttons),
+  cancel a booking, stop a plan, text a finished customer your Google review
+  link in one tap, and block time off (a day, several days, or part of a
+  day) so nobody can book it.
 - **Reviews.** On `/admin`, tap **Reviews** to add a real customer's review.
   It shows on the home page right away. You can remove one any time.
 
-Nothing is charged to anyone. Until the steps are done, the live site keeps
-showing the simple quote request form. Preview builds show the calendar and
+Nothing is charged online: customers pay you at the job, the way they do
+now. Until the steps are done, the live site keeps showing the simple quote
+request form. Preview builds show the calendar and
 owner page with sample data so you can try them; nothing is saved there.
 
 ---
@@ -64,10 +79,10 @@ That's all. Quote requests and bookings now email thegutterguys@gmail.com.
 1. In Vercel, **Deployments**, click the three dots on the newest one and
    **Redeploy** (settings are read when the site is built).
 2. Open `/admin`. It should ask for your password. Sign in.
-3. Open `/quote` and book a test visit with your own phone number.
+3. Open `/book` and book a test job with your own phone number.
 4. Check thegutterguys@gmail.com: the email has the details and a
-   `quote-visit.ics` file. Open it on your phone to add it to your calendar.
-5. Back on `/admin`, find the visit, then cancel it.
+   `job.ics` file. Open it on your phone to add it to your calendar.
+5. Back on `/admin`, find the job, then cancel it.
 
 ## Optional extras
 
@@ -108,8 +123,8 @@ In `config/business.ts`, under `booking`:
 
 | Setting | Now | Meaning |
 | --- | --- | --- |
-| `days` | every day | Days people can book a visit |
-| `startTimes` | 5 am to 10 pm, every hour | When arrival windows start (the last is 10 pm to midnight) |
+| `days` | every day | Days people can book |
+| `startTimes` | 7 am to 3 pm, every hour | When arrival windows start (the last is 3 to 5 pm) |
 | `arrivalWindowMinutes` | 120 | So a visit says "8 to 10 am" |
 | `visitMinutes` | 30 | How long a quote visit takes |
 | `bufferMinutes` | 60 | Travel time kept free after each visit |
@@ -117,20 +132,31 @@ In `config/business.ts`, under `booking`:
 | `maxDaysAhead` | 45 | How far ahead people can book |
 | `keepDays` | 30 | Visit details are deleted this many days after the visit |
 
-Each booking holds 1½ hours from the start of its window (the 30-minute
-visit plus an hour to drive on), so the next window anyone can book that day
-starts at least 1½ hours later. Plan to arrive near the start of each
-window and the day always fits. Change any of these and redeploy, or ask
-Claude to.
+A quote visit holds 1½ hours from the start of its window (the 30-minute
+visit plus an hour to drive on). A job holds its working time, worked out
+from its size, plus that hour. Every job must be done by 5 pm (`jobsDoneBy`
+in `config/offers.ts`), so a long job only shows morning windows. Plan to
+arrive near the start of each window and the day always fits. Change any of
+these and redeploy, or ask Claude to.
+
+Booking hours were 5 am to 10 pm before December 4, 2026. They were moved
+to daylight hours because ladder and roof work after dark is not safe, and
+customers expect daytime work.
 
 ## Day to day
 
 - **New booking:** you get an email. Open the `.ics` file to add it to your
   phone's calendar.
+- **Job done:** on `/admin`, under **Recent jobs**, tap **Ask for a review**
+  to text the customer your Google review link (once `googleReviewUrl` is
+  set). You can also send anyone `thegutter-guys.com/review`, which goes
+  straight to your Google review page.
+- **Customer wants more done while you are there:** if it has a set price,
+  quote them that price and do it. If not, give them a price on the spot.
 - **Can't make it:** cancel it on `/admin`, then call or text the customer.
 - **Time off or a phone booking:** block it on `/admin`.
 - **Customer wants a different time:** they call or text you. Cancel the
-  old visit on `/admin` and book the new time for them on `/quote`, or
+  old booking on `/admin` and book the new time for them on `/book`, or
   block it.
 - **Customer cancels:** you get an email with a calendar file that removes
   it from your calendar, and the time opens again.
@@ -138,7 +164,8 @@ Claude to.
 ## Privacy and safety
 
 - Customer details are deleted from the database 30 days after the visit,
-  or right away when a visit is cancelled. The privacy policy says so.
+  or right away when a booking is cancelled. A repeat plan is kept while it
+  runs and deleted when it is stopped. The privacy policy says so.
 - The cancel page shows only the services, day and window, never names or
   addresses. Cancel links are signed, so they cannot be guessed.
 - The owner page and its data are behind your password. The sign-in cookie

@@ -131,14 +131,20 @@ same thing without the overlap. It is a one-line change to `tagline` in
 
 ## 5. Cookies and analytics
 
-**Done.** The site sets no cookies. Vercel Web Analytics and Speed Insights
-load only after a visitor clicks "Allow analytics". A browser sending Global
-Privacy Control or Do Not Track is treated as "no". The choice can be changed
-from "Cookie settings" in the footer of every page. Neither tool sets cookies
-or follows visitors to other sites.
+**Changed December 4, 2026.** The site sets no cookies. Vercel Web
+Analytics and Speed Insights now count visits by default, so you can see
+which pages and buttons bring in bookings. A visitor can turn this off from
+"Cookie settings" in the footer of every page ("Don't count my visit"). A
+browser sending Global Privacy Control or Do Not Track is still treated as
+"no", and nothing loads for it. Neither tool sets cookies or follows
+visitors to other sites. The privacy and cookie policies say all of this.
 
-California does not strictly require cookie consent for cookieless
-analytics, so this goes beyond what is required. Remember to turn on Web
+Before this change, analytics loaded only after a visitor clicked "Allow".
+California does not require opt-in consent for cookieless, first-party
+analytics run by a service provider: it is not a "sale" or "sharing" under
+the CCPA, which is about cross-site advertising. Keep it that way: adding an
+ad pixel (Google Ads, Meta, Nextdoor) changes this and needs a lawyer's look
+and an opt-in first. Remember to turn on Web
 Analytics in the Vercel dashboard. Included usage depends on your Vercel
 plan, so check it before turning on anything paid.
 
@@ -273,7 +279,10 @@ rules. Bag the debris and point flush water at landscaping.
 
 The terms at `/terms` are plain and short:
 
-- Website prices and estimates are guides, not offers.
+- Prices shown when booking online are the price of the job, plus any
+  trip fee shown before booking (section 18).
+- Prices and estimates elsewhere are guides; quotes from photos or a visit
+  are confirmed before work starts.
 - A quote request commits no one.
 - The work itself is covered by a separate agreement.
 - California law applies.
@@ -435,14 +444,15 @@ Honor it every time someone asks within those 3 days.
 ## 16. Free quote visits booked online
 
 Customers book a free quote visit on the site's own calendar; there are no
-online payments, and the prices on the site are guides (section 12). The terms are in `src/content/legal.ts` (the
+online payments. Since December 2026 quote visits are only for homes within
+about 35 miles of Newark, and are for jobs without a set price (section 18). The terms are in `src/content/legal.ts` (the
 "What if I book a quote visit online?" section of the terms) and the
 privacy policy covers the booking data. Points to know:
 
 - **"Free" means free.** The quote visit must cost nothing, with no
-  trip charge, even for far-away cities. If you ever want a travel fee
-  for distant jobs, add it to the price of the work, say so in the quote,
-  and keep the visit itself free, or change the wording on the site first.
+  trip charge. Trip fees apply only to jobs booked at a set price, and are
+  shown before booking (section 18). If you want a travel fee on a job you
+  quoted in person, say so in the quote, and keep the visit itself free.
 - **No fee to cancel.** The terms say customers can cancel free at any time
   before the arrival window. If you ever want a late-cancellation fee, it
   has to be in the terms and shown before they book.
@@ -479,6 +489,57 @@ Fabworks LLC dba Gutter Guys, by Jacob Reynolds, Manager or Member"), and
 keep business money in an LLC bank account, so the LLC, not you
 personally, is the party to each job.
 
+## 18. Set prices, trip fees, plans and deals booked online
+
+Since December 4, 2026, customers book most jobs on `/book` at a set price,
+with no quote. Points to know:
+
+- **The online price is the price.** Under California's false advertising
+  law (B&P Code 17500) and the Consumers Legal Remedies Act, you must
+  charge what the customer booked. The terms let you change the price only
+  if what you find on arrival is different from what they told you (a
+  bigger home, more stories, more panels), and only with their OK before
+  work starts. If they say no, they pay nothing. Do this rarely, and never
+  as a habit to raise the price at the door.
+- **Trip fees and California's Honest Pricing Law (SB 478).** Since July
+  2024 an advertised price must include every mandatory fee except taxes
+  and shipping. The trip fee depends on the customer's ZIP code, so the
+  booking form adds it into the price before anyone books, the pricing page
+  lists every zone, and the "from" prices are true for homes within 35 miles
+  with no trip fee. The door hanger says "Trip fee beyond 35 miles of
+  Newark." Ask a lawyer whether that is enough for "from" prices seen by
+  people farther away; the safest change is to drop trip fees and build
+  travel into the price for far zones.
+- **Repeat plans and the Automatic Renewal Law (B&P Code 17600 and
+  following).** That law covers plans that charge a card or account again
+  and again. Plans here charge nothing automatically: each visit is booked
+  and paid like any other, and customers stop a plan any time with the
+  link in their confirmation, at no cost. The plan, its price per visit
+  and how to stop it are shown before booking and in the confirmation. If
+  you ever take a card on file and charge it for each visit, the full law
+  applies (clear terms, consent, an online cancel, yearly reminders): ask
+  a lawyer before turning that on.
+- **Neighbor deal.** $20 off each home when two neighbors in the same ZIP
+  code book the same day through one customer's link. It is a referral
+  discount, which is fine. Never tie it, or any discount, to leaving a
+  review (section 7).
+- **Same-visit work.** If a customer asks for more while you are there,
+  give the price before you start. For anything with a set price, charge
+  that price.
+- **The $1,000 license limit (section 1).** Online prices can pass $1,000
+  for a big soft wash, or for a long yard day with a lot of mulch. Cleaning
+  and garden upkeep are generally maintenance, not contracting, but
+  installing landscaping is contracting. If a job would pass $1,000 and
+  includes any repair or installation, quote it separately.
+- **Daylight hours.** Booking windows now run 7 am to 5 pm. Ladder and roof
+  work after dark raises the safety and insurance risk (section 10).
+- **Door hangers** (`print/door-hanger/`). Never put them in or on a
+  mailbox: federal law (18 U.S.C. 1725) bars anything without postage in a
+  mailbox. Hang them on the door handle, skip homes with "No soliciting"
+  signs (several Bay Area cities make that a citation), and only tick a
+  "Today we noticed" box for something you really saw from the street.
+  Printing them costs money, so that is your call.
+
 ---
 
 ## Checklist
@@ -503,5 +564,9 @@ personally, is the party to each job.
 - [ ] Keep `ADMIN_PASSWORD` private, and delete old booking emails on the quote schedule (section 16)
 - [x] Exact LLC name: Reynolds Fabworks LLC (section 17)
 - [ ] Keep the LLC's yearly filings current (section 17)
+- [ ] Ask a lawyer about trip fees and "from" prices under the Honest Pricing Law (section 18)
+- [ ] Charge the booked online price; change it only with the customer's OK before work starts (section 18)
+- [ ] Never put door hangers in mailboxes, and skip "No soliciting" homes (section 18)
+- [ ] Ask a lawyer before ever charging a card automatically for a plan (section 18)
 - [ ] Only real reviews on the site, each with the customer's OK, and never remove one for being negative (section 7)
 - [ ] Keep proof of your Encon Electronics training (section 14)

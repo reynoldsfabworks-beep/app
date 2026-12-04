@@ -10,8 +10,10 @@ Go to `https://thegutter-guys.com/admin` on your phone and sign in.
 
 | You want to | Do this |
 | --- | --- |
-| See booked quote visits | **Calendar** tab |
-| Cancel a visit | **Cancel** under the visit, then call or text the customer |
+| See booked jobs, quote visits and plan repeats | **Calendar** tab |
+| Cancel a booking | **Cancel** under it, then call or text the customer |
+| Stop a customer's repeat plan | **Repeat plans**, **Stop plan** |
+| Ask for a Google review | **Recent jobs**, **Ask for a review** (opens a text) |
 | Take time off, or block a job you booked by phone | **Block time off** |
 | Add a customer review | **Reviews** tab, fill in the form, **Add review** |
 | Take a review down | **Reviews** tab, **Remove** under it |
@@ -25,6 +27,8 @@ Open [claude.ai/code](https://claude.ai/code), pick the
 words. For example:
 
 - "Change gutter cleaning to $0.12 per square foot for one story."
+- "Raise solar panel cleaning to $9 a panel."
+- "Turn off the neighbor deal."
 - "Add Hayward to the cities we serve."
 - "Turn off gutter repair, I don't do it anymore."
 - "Add this photo of a job to the gutter cleaning page." (attach it)
@@ -44,17 +48,23 @@ what is between quotes or after a colon, and keep the commas.
 | To change | File | Look for |
 | --- | --- | --- |
 | Phone, email, hours, tagline | `gutter-guys/config/business.ts` | `phone`, `email`, `hours`, `tagline` |
-| Prices | `gutter-guys/config/business.ts` | `pricing` (`perSqFt`, `minimumJob`, `guards`) |
+| Gutter cleaning and guard prices | `gutter-guys/config/business.ts` | `pricing` (`perSqFt`, `minimumJob`, `guards`) |
+| Every other price, plans, trip fees, neighbor deal | `gutter-guys/config/offers.ts` | the service's `name`, `tripFees`, `neighborDiscount` |
 | Booking hours and notice | `gutter-guys/config/business.ts` | `booking` |
 | Google, Yelp, Facebook links | `gutter-guys/config/business.ts` | `profiles`, `googleReviewUrl` |
 | Services on or off | `gutter-guys/config/services.ts` | `enabled: true` or `false` |
 | Handyman job list | `gutter-guys/config/services.ts` | `handyman` |
 | Cities and counties | `gutter-guys/config/areas.ts` | the city lists |
+| What the home page leads with each season | `gutter-guys/src/content/seasonal.ts` | `homeSeasons` |
 | Page wording | `gutter-guys/src/content/` | the page's file |
 
 If a change breaks something, the build stops and the live site keeps the
 last working version, so a typo cannot take the site down. Vercel emails you
 when a build fails; ask Claude to fix it, or undo your edit on GitHub.
+
+Every price, and why it was chosen, is explained in `docs/PRICING.md`. If
+you change a price that is printed on the door hanger (`print/door-hanger/`),
+update the door hanger before printing more.
 
 ## Where the site appears in search and AI answers
 

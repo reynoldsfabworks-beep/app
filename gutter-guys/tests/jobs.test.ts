@@ -1,0 +1,401 @@
+import { describe, expect, it } from "vitest";
+import { business } from "@config/business";
+import {
+  homeZones,
+  jobsDoneBy,
+  neighborDiscount,
+  offers,
+  tripFees,
+} from "@config/offers";
+import { candidateSlots, localParts } from "@/lib/booking";
+import { jobSchema, visitSchema } from "@/lib/bookingSchema";
+import {
+  defaultInput,
+  fromPrice,
+  planAllowed,
+  priceLines,
+  priceText,
+  quoteJob,
+  serviceFromPrice,
+  type JobInput,
+} from "@/lib/jobPrice";
+import { bookJob, neighborToken, readNeighborToken } from "@/lib/jobs";
+import { memoryStore } from "@/lib/store";
+import {
+  bookVisit,
+  cancelByToken,
+  listOpenSlots,
+  ownerCalendar,
+  type Deps,
+  type Notice,
+} from "@/lib/visits";
+import { zipZone, zoneMiles } from "@/lib/zipZones";
+
+const NEWARK = "94560"; // zone 1
+const PETALUMA = "94952"; // zone 2
+const SACRAMENTO = "95814"; // zone 3
+
+/* ---------- ZIP code zones ---------- */
+
+describe("travel zones by ZIP code", () => {
+  it("puts nearby, farther and far ZIP codes in the right zone", () => {
+    expect(zipZone(NEWARK)).toBe(1);
+    expect(zipZone("95030")).toBe(1); // Los Gatos
+    expect(zipZone(PETALUMA)).toBe(2);
+    expect(zipZone(SACRAMENTO)).toBe(3);
+  });
+
+  it("returns null for ZIP codes outside the area or not real", () => {
+    expect(zipZone("10001")).toBeNull();
+    expect(zipZone("00000")).toBeNull();
+    expect(zipZone("abc")).toBeNull();
+  });
+
+  it("has a trip fee for every zone, growing with distance", () => {
+    expect(zoneMiles).toHaveLength(4);
+    expect(tripFees[1]).toBe(0);
+    expect(tripFees[2]).toBeLessThan(tripFees[3]);
+    expect(tripFees[3]).toBeLessThan(tripFees[4]);
+  });
+});
+
+/* ---------- Price engine ---------- */
+
+const ok = (input: JobInput) => {
+  const r = quoteJob(input);
+  if (!r.ok) throw new Error(`expected a price, got ${r.error}`);
+  return r.quote;
+};
+
+describe("job prices", () => {
+  it("prices every offer's smallest job at its starting price", () => {
+    for (const o of offers) {
+      const m = o.measure;
+      const input: JobInput = {
+        ...defaultInput(o),
+        ...(m.kind === "home" ? { sqft: 1000, stories: 1 } : {}),
+        ...(m.kind === "count" || m.kind === "hours" ? { qty: m.min } : {}),
+        ...(m.kind === "choice" ? { option: m.options[0].id } : {}),
+        extras: {},
+        plan: o.planOnly ? o.plans![0].id : "",
+      };
+      const q = ok(input);
+      expect(q.total, o.id).toBeGreaterThan(0);
+      if (!o.planOnly) expect(q.total, o.id).toBe(fromPrice(o));
+      expect(q.minutes % 15, o.id).toBe(0);
+    }
+  });
+
+  it("prices a gutter cleaning by size and stories, with extras and the package discount", () => {
+    const q = ok({
+      offer: "gutter-cleaning",
+      sqft: 2000,
+      stories: 2,
+      extras: { "downspout-flushing": 4, "roof-edge-debris-removal": 1 },
+      zip: NEWARK,
+    });
+    const rate = business.pricing.perSqFt[2];
+    expect(q.lines[0].amount).toBe(Math.round(2000 * rate));
+    const off = q.lines.find((l) => l.label.startsWith("Rainy-season package"));
+    expect(off?.amount).toBeLessThan(0);
+    expect(q.zone).toBe(1);
+    expect(q.tripFee).toBe(0);
+    expect(q.total).toBe(q.lines.reduce((s, l) => s + l.amount, 0));
+  });
+
+  it("adds the trip fee once for farther ZIP codes", () => {
+    const near = ok({ offer: "dryer-vent-cleaning", qty: 1, zip: NEWARK });
+    const far = ok({ offer: "dryer-vent-cleaning", qty: 1, zip: SACRAMENTO });
+    expect(far.tripFee).toBe(tripFees[3]);
+    expect(far.total - near.total).toBe(tripFees[3]);
+  });
+
+  it("raises small jobs to the minimum", () => {
+    const q = ok({ offer: "gutter-cleaning", sqft: 400, stories: 1 });
+    expect(q.minimumApplied).toBe(true);
+    expect(q.total).toBe(offers[0].minimum);
+  });
+
+  it("takes the plan discount off each visit", () => {
+    const once = ok({ offer: "trash-can-cleaning", qty: 2, zip: NEWARK });
+    const plan = ok({
+      offer: "trash-can-cleaning",
+      qty: 2,
+      plan: "every-4-weeks",
+      zip: NEWARK,
+    });
+    expect(plan.plan?.everyWeeks).toBe(4);
+    expect(plan.total).toBeLessThan(once.total);
+  });
+
+  it("refuses bad input instead of guessing", () => {
+    expect(quoteJob({ offer: "nope" })).toEqual({ ok: false, error: "offer" });
+    expect(
+      quoteJob({ offer: "gutter-cleaning", sqft: 50, stories: 1 }),
+    ).toEqual({ ok: false, error: "size" });
+    expect(
+      quoteJob({ offer: "dryer-vent-cleaning", qty: 1, zip: "10001" }),
+    ).toEqual({ ok: false, error: "zone" });
+    expect(
+      quoteJob({
+        offer: "gutter-cleaning",
+        sqft: 1500,
+        stories: 1,
+        extras: { "downspout-flushing": 999 },
+      }),
+    ).toEqual({ ok: false, error: "extra" });
+    // Extras the job does not have are ignored, never charged.
+    expect(
+      ok({ offer: "dryer-vent-cleaning", qty: 1, extras: { fake: 1 } }).total,
+    ).toBe(ok({ offer: "dryer-vent-cleaning", qty: 1 }).total);
+    // Plan-only offers need a plan.
+    expect(quoteJob({ offer: "dog-waste-pickup", qty: 1 })).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("keeps frequent plans for homes near the base, and twice a year for all", () => {
+    const weekly = offers
+      .find((o) => o.id === "lawn-mowing")!
+      .plans!.find((p) => p.everyWeeks === 1)!;
+    const twice = offers[0].plans!.find((p) => p.everyWeeks === 26)!;
+    expect(planAllowed(weekly, homeZones[0])).toBe(true);
+    expect(planAllowed(weekly, 2)).toBe(false);
+    expect(planAllowed(twice, 4)).toBe(true);
+    expect(
+      quoteJob({
+        offer: "lawn-mowing",
+        option: "small",
+        plan: "weekly",
+        zip: PETALUMA,
+      }),
+    ).toEqual({ ok: false, error: "plan_zone" });
+  });
+
+  it("describes prices in words with the same numbers", () => {
+    const solar = offers.find((o) => o.id === "solar-panel-cleaning")!;
+    const l = priceLines(solar);
+    expect(l.basis[0]).toContain("$8 per panel");
+    expect(l.plans[0]).toContain("10% off");
+    expect(priceText(1.1)).toBe("$1.10");
+    expect(priceText(8)).toBe("$8");
+    expect(serviceFromPrice("soft-washing")).toBe(
+      Math.min(
+        ...offers.filter((o) => o.service === "soft-washing").map(fromPrice),
+      ),
+    );
+    expect(serviceFromPrice("gutter-repair")).toBeNull();
+  });
+});
+
+/* ---------- Booking jobs against an in-memory database ---------- */
+
+// Monday, December 7, 2026, 10:00 am in California.
+const NOW = Date.parse("2026-12-07T18:00:00Z");
+
+function setup(now = NOW) {
+  const store = memoryStore();
+  const sent: Notice[] = [];
+  let n = 0;
+  const deps: Deps = {
+    store,
+    linkSecret: "test-secret",
+    notify: async (m) => {
+      sent.push(m);
+      return true;
+    },
+    now: () => now,
+    newId: (prefix) => `${prefix}_${String(++n).padStart(20, "0")}`,
+  };
+  return { store, sent, deps };
+}
+
+const contact = {
+  name: "Pat Example",
+  phone: "(510) 555-0100",
+  email: "pat@example.com",
+  street: "1 Main St",
+  city: "Newark",
+  zip: NEWARK,
+  notes: "",
+  consent: "yes",
+  company: "",
+};
+
+const jobData = (
+  slot: string,
+  job: Record<string, unknown>,
+  extra: Record<string, unknown> = {},
+) => jobSchema.parse({ kind: "job", job, slot, ...contact, ...extra });
+
+describe("booking jobs online", () => {
+  const live = business.booking!;
+  const dryer = { offer: "dryer-vent-cleaning", qty: "1" };
+  const dryerLength = {
+    workMinutes: ok({ offer: "dryer-vent-cleaning", qty: 1 }).minutes,
+    doneBy: jobsDoneBy,
+  };
+  const slots = candidateSlots(live, NOW, dryerLength);
+  const first = slots[0];
+
+  it("books at the server's price and emails both sides", async () => {
+    const { deps, sent, store } = setup();
+    const r = await bookJob(deps, jobData(first.id, dryer));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const expected = ok({ offer: "dryer-vent-cleaning", qty: 1, zip: NEWARK });
+    expect(r.job.total).toBe(expected.total);
+    expect(store.dump().visits.size).toBe(1);
+    const [owner, customer] = sent;
+    expect(owner.to).toBe("owner");
+    expect(owner.text).toContain(priceText(expected.total));
+    expect(customer.to).toBe("pat@example.com");
+    expect(customer.text).toContain("/quote/manage#");
+    if (neighborDiscount > 0)
+      expect(customer.text).toContain("/book?neighbor=");
+  });
+
+  it("holds the job's time so the same window cannot be booked twice", async () => {
+    const { deps } = setup();
+    expect((await bookJob(deps, jobData(first.id, dryer))).ok).toBe(true);
+    const again = await bookJob(deps, jobData(first.id, dryer));
+    expect(again).toMatchObject({ ok: false });
+    if (!again.ok) expect(["slot_taken", "slot_gone"]).toContain(again.error);
+  });
+
+  it("only offers windows that leave time to finish in daylight", async () => {
+    const { deps } = setup();
+    const work = 8 * 60;
+    const open = await listOpenSlots(deps, {
+      workMinutes: work,
+      doneBy: jobsDoneBy,
+    });
+    expect(open.length).toBeGreaterThan(0);
+    const [h, m] = jobsDoneBy.split(":").map(Number);
+    const all = candidateSlots(live, NOW);
+    for (const o of open) {
+      const s = all.find((x) => x.id === o.id)!;
+      const t = localParts(s.start, live.timeZone).time;
+      const [sh, sm] = t.split(":").map(Number);
+      expect(sh * 60 + sm + work).toBeLessThanOrEqual(h * 60 + m);
+    }
+  });
+
+  it("refuses jobs too long for one day, ZIP codes outside the area and far frequent plans", async () => {
+    const { deps } = setup();
+    const huge = await bookJob(
+      deps,
+      jobData(first.id, {
+        offer: "house-soft-wash",
+        sqft: "10000",
+        stories: "3",
+      }),
+    );
+    expect(huge).toEqual({ ok: false, error: "too_long" });
+    const far = await bookJob(deps, jobData(first.id, dryer, { zip: "10001" }));
+    expect(far).toEqual({ ok: false, error: "outside_area" });
+    const weekly = await bookJob(
+      deps,
+      jobData(
+        first.id,
+        { offer: "lawn-mowing", option: "small", plan: "weekly" },
+        { zip: PETALUMA, city: "Petaluma" },
+      ),
+    );
+    expect(weekly).toEqual({ ok: false, error: "plan_zone" });
+  });
+
+  it("saves a repeat plan, shows its repeats to the owner, and stops it with the cancel link", async () => {
+    const { deps, store } = setup();
+    const mowLength = {
+      workMinutes: ok({ offer: "lawn-mowing", option: "small" }).minutes,
+      doneBy: jobsDoneBy,
+    };
+    const slot = candidateSlots(live, NOW, mowLength)[0];
+    const r = await bookJob(
+      deps,
+      jobData(slot.id, {
+        offer: "lawn-mowing",
+        option: "small",
+        plan: "weekly",
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.job.plan?.label).toBe("Every week");
+    expect(await store.listPlans()).toHaveLength(1);
+
+    const cal = await ownerCalendar(deps);
+    expect(cal.plans).toHaveLength(1);
+    const repeats = cal.days.flatMap((d) =>
+      d.items.filter((i) => i.kind === "repeat"),
+    );
+    expect(repeats.length).toBeGreaterThan(0);
+
+    // A repeat visit is busy time: the same window a week later is not open.
+    const nextWeek = candidateSlots(live, NOW, mowLength).find(
+      (s) => s.start === slot.start + 7 * 24 * 3_600_000,
+    );
+    const open = (await listOpenSlots(deps, mowLength)).map((s) => s.id);
+    if (nextWeek) expect(open).not.toContain(nextWeek.id);
+
+    const c = await cancelByToken(deps, r.token);
+    expect(c).toEqual({ ok: true, planStopped: true });
+    expect(await store.listPlans()).toHaveLength(0);
+  });
+
+  it("gives both neighbors the deal on the same day in the same ZIP code", async () => {
+    if (!neighborDiscount) return;
+    const { deps, store } = setup();
+    const a = await bookJob(deps, jobData(first.id, dryer));
+    expect(a.ok).toBe(true);
+    if (!a.ok || !a.neighbor) return;
+    expect(readNeighborToken("test-secret", a.neighbor)).toBe(
+      "v_00000000000000000001",
+    );
+    expect(readNeighborToken("other-secret", a.neighbor)).toBeNull();
+
+    const later = slots.find(
+      (s) => s.date === first.date && s.start >= first.blockEnd,
+    )!;
+    const b = await bookJob(
+      deps,
+      jobData(later.id, dryer, { neighbor: a.neighbor, street: "3 Main St" }),
+    );
+    expect(b.ok).toBe(true);
+    if (!b.ok) return;
+    expect(b.job.total).toBe(a.job.total - neighborDiscount);
+    const ref = await store.getVisit("v_00000000000000000001");
+    expect(ref?.job?.neighborOff).toBe(neighborDiscount);
+
+    // Another ZIP code gets no deal.
+    const otherDay = slots.find((s) => s.date !== first.date)!;
+    const c = await bookJob(
+      deps,
+      jobData(otherDay.id, dryer, {
+        neighbor: neighborToken("test-secret", "v_00000000000000000001"),
+        zip: "94538",
+      }),
+    );
+    expect(c.ok && c.job.total).toBe(a.job.total);
+  });
+});
+
+describe("quote visits stay near the base", () => {
+  it("refuses a quote visit for a far ZIP code", async () => {
+    const { deps } = setup();
+    const live = business.booking!;
+    const slot = candidateSlots(live, NOW)[0];
+    const r = await bookVisit(
+      deps,
+      visitSchema.parse({
+        services: ["gutter-cleaning"],
+        slot: slot.id,
+        ...contact,
+        zip: SACRAMENTO,
+        city: "Sacramento",
+      }),
+    );
+    expect(r).toEqual({ ok: false, error: "outside_visit_zone" });
+  });
+});
