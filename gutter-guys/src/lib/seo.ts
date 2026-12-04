@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { business } from "@config/business";
+import { siteKeywords } from "@/content/keywords";
 import { brandTitle } from "@/content/pages";
 import { absoluteUrl } from "./site";
 
@@ -13,6 +14,8 @@ export type MetaInput = {
   publishedTime?: string;
   modifiedTime?: string;
   noindex?: boolean;
+  /** Search phrases for this page; the site-wide list when left out. */
+  keywords?: string[];
 };
 
 export const titleSuffix = ` | ${brandTitle}`;
@@ -32,6 +35,7 @@ export function pageMetadata(input: MetaInput): Metadata {
   return {
     title: { absolute: title },
     description: input.description,
+    keywords: input.keywords ?? siteKeywords(),
     alternates: { canonical: url },
     openGraph: {
       type: input.type ?? "website",

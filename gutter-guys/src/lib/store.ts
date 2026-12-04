@@ -11,6 +11,7 @@ import { randomBytes } from "node:crypto";
  *   gg:visit:<id>   one visit's details (expires keepDays after the visit)
  *   gg:lock:<name>  short lock so two bookings cannot take the same time
  *   gg:rl:<key>     rate limit counters
+ *   gg:reviews      hash of customer reviews the owner added (never expire)
  */
 
 /** One busy stretch on a day: a booked visit or time the owner blocked. */
@@ -41,6 +42,22 @@ export type VisitRecord = {
   createdAt: number;
 };
 
+/** A customer review the owner added on the owner page. */
+export type StoredReview = {
+  id: string;
+  author: string;
+  /** Optional city, e.g. "Fremont". */
+  city?: string;
+  /** 1 to 5 stars. */
+  rating: number;
+  body: string;
+  /** When the customer wrote it, "2026-10-14". */
+  date: string;
+  /** Where it was posted, e.g. "Google". */
+  source?: string;
+  addedAt: number;
+};
+
 export interface Store {
   /** Dates from `from` to `to` (inclusive) that have, or had, entries. */
   activeDates(from: string, to: string): Promise<string[]>;
@@ -62,6 +79,11 @@ export interface Store {
   lock(name: string, ms: number): Promise<(() => Promise<void>) | null>;
   /** Counts one hit in a fixed window and returns the count so far. */
   hit(key: string, windowSeconds: number): Promise<number>;
+  /** Every review the owner added, in no particular order. */
+  listReviews(): Promise<StoredReview[]>;
+  putReview(r: StoredReview): Promise<void>;
+  /** True when the review was there. */
+  removeReview(id: string): Promise<boolean>;
 }
 
 export class StoreError extends Error {
@@ -151,6 +173,15 @@ const isEntry = (e: unknown): e is DayEntry =>
   ((e as DayEntry).kind === "visit" || (e as DayEntry).kind === "block") &&
   typeof (e as DayEntry).start === "number" &&
   typeof (e as DayEntry).end === "number";
+
+const isReview = (r: unknown): r is StoredReview =>
+  typeof r === "object" &&
+  r !== null &&
+  typeof (r as StoredReview).id === "string" &&
+  typeof (r as StoredReview).author === "string" &&
+  typeof (r as StoredReview).body === "string" &&
+  typeof (r as StoredReview).date === "string" &&
+  typeof (r as StoredReview).rating === "number";
 
 const secs = (ms: number) => Math.ceil(ms / 1000);
 
@@ -244,6 +275,22 @@ export function redisStore(cfg: StoreConfig): Store {
         await run(cfg, ["EXPIRE", `gg:rl:${key}`, windowSeconds]);
       return count;
     },
+    async listReviews() {
+      const flat = await run(cfg, ["HGETALL", "gg:reviews"]);
+      const list = Array.isArray(flat) ? flat : [];
+      const out: StoredReview[] = [];
+      for (let j = 1; j < list.length; j += 2) {
+        const r = parse<StoredReview>(list[j]);
+        if (isReview(r)) out.push(r);
+      }
+      return out;
+    },
+    async putReview(r) {
+      await run(cfg, ["HSET", "gg:reviews", r.id, JSON.stringify(r)]);
+    },
+    async removeReview(id) {
+      return Number(await run(cfg, ["HDEL", "gg:reviews", id])) > 0;
+    },
   };
 }
 
@@ -258,6 +305,7 @@ export function memoryStore(): Store & {
   const visits = new Map<string, VisitRecord>();
   const locks = new Set<string>();
   const hits = new Map<string, number>();
+  const reviews = new Map<string, StoredReview>();
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
   return {
     dump: () => ({ days, visits }),
@@ -303,6 +351,15 @@ export function memoryStore(): Store & {
       const n = (hits.get(key) ?? 0) + 1;
       hits.set(key, n);
       return n;
+    },
+    async listReviews() {
+      return [...reviews.values()].map(clone);
+    },
+    async putReview(r) {
+      reviews.set(r.id, clone(r));
+    },
+    async removeReview(id) {
+      return reviews.delete(id);
     },
   };
 }

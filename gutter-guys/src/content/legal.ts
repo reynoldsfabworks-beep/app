@@ -60,6 +60,9 @@ export const privacyPolicy: LegalDoc = {
           "If you call, text or email us, we get your number or address and whatever you tell us. If you become a customer, we also keep the job details, the address of the work and billing records.",
         ),
         p(
+          "If you write a review and agree to have it shown on this site, we show the review, its stars and date, your name the way you agreed (for example a first name and last initial) and, if you agree, your city.",
+        ),
+        p(
           "Like every website, our hosting provider, Vercel, receives technical details such as your IP address, browser type and the pages you open, so it can deliver the site and protect it from attacks. To stop form spam, the site keeps your IP address in memory for up to 10 minutes to count how many requests come from it. For bookings, it also keeps a scrambled, one-way code made from your IP address in our booking database for up to 15 minutes, for the same reason.",
         ),
       ],
@@ -121,7 +124,7 @@ export const privacyPolicy: LegalDoc = {
       heading: "How long do we keep it?",
       blocks: [
         p(
-          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Quote visits booked online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the visit is cancelled. The email we get about each booking is kept and deleted like a quote request.`,
+          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Quote visits booked online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the visit is cancelled. The email we get about each booking is kept and deleted like a quote request. Reviews stay on the site until you ask us to take yours down, and we do that right away.`,
         ),
       ],
     },

@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       );
       return success();
     }
-    console.error("[quote] RESEND_API_KEY, QUOTE_TO_EMAIL or QUOTE_FROM_EMAIL is missing.");
+    console.error("[quote] RESEND_API_KEY is missing.");
     return fail(503, "not_configured", "Online requests are not available right now.");
   }
 

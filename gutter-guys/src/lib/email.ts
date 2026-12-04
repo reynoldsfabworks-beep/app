@@ -31,18 +31,35 @@ export function formatQuoteEmail(
 
 export type EmailConfig = { apiKey?: string; to?: string; from?: string };
 
+/**
+ * Resend's shared test sender. It needs no domain set-up, but Resend only
+ * delivers its mail to the address the Resend account was opened with, so
+ * it reaches the owner and never customers.
+ */
+export const RESEND_TEST_FROM = `${business.name} <onboarding@resend.dev>`;
+
+/**
+ * Only RESEND_API_KEY is required. Without QUOTE_TO_EMAIL, mail goes to the
+ * business email in config/business.ts; without QUOTE_FROM_EMAIL, it is sent
+ * from Resend's test sender (owner only) until your own domain is verified.
+ */
 export function emailConfig(
   env: Record<string, string | undefined> = process.env,
 ): EmailConfig {
   return {
-    apiKey: env.RESEND_API_KEY,
-    to: env.QUOTE_TO_EMAIL,
-    from: env.QUOTE_FROM_EMAIL,
+    apiKey: env.RESEND_API_KEY?.trim() || undefined,
+    to: env.QUOTE_TO_EMAIL?.trim() || business.email,
+    from: env.QUOTE_FROM_EMAIL?.trim() || RESEND_TEST_FROM,
   };
 }
 
 export function isEmailConfigured(c: EmailConfig): c is Required<EmailConfig> {
   return Boolean(c.apiKey && c.to && c.from);
+}
+
+/** True when mail can go to any address: the sender is on your own verified domain. */
+export function canEmailCustomers(c: EmailConfig): boolean {
+  return Boolean(c.from && !/@resend\.dev>?\s*$/i.test(c.from));
 }
 
 /** Sends through Resend's REST API (no SDK needed). Photos go as attachments. */

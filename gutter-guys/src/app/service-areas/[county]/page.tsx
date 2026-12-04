@@ -10,6 +10,7 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { countyContent } from "@/content/areas/counties";
+import { placeKeywords } from "@/content/keywords";
 import { countyPath, getCounty, siblingCounties } from "@/lib/areas";
 import { countyNode, faqSchema, localServiceSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/service-areas/[co
     title: `Gutter Cleaning in ${placeLabel(data.county.name)}`,
     description: `${data.content.description} Call ${business.phone.display}.`,
     path: countyPath(data.county),
+    keywords: placeKeywords(data.county.name),
   });
 }
 

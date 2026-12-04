@@ -6,7 +6,13 @@ import { brandLine, pages } from "@/content/pages";
 import { serviceContent } from "@/content/services";
 import { allCities, cityPath, countyPath } from "./areas";
 import { formatHours } from "./hours";
-import { formatList, formatMoney } from "./format";
+import { quoteVisitsOnline } from "./bookingStatus";
+import {
+  formatList,
+  formatMoney,
+  guardStartingPrice,
+  rateLine,
+} from "./format";
 import { absoluteUrl } from "./site";
 import { indexableRoutes } from "./routes";
 
@@ -36,6 +42,44 @@ export function buildLlmsTxt(): string {
     `- Website: ${absoluteUrl("/")}`,
   ];
 
+  // Prices, in the same words and numbers as the prices page.
+  const p = business.pricing;
+  const guardsFrom = guardStartingPrice();
+  const prices = p.published
+    ? [
+        "## Prices",
+        "",
+        `- Gutter cleaning: ${rateLine(p.perSqFt)}. Minimum job ${formatMoney(p.minimumJob)}. Heavy debris or hard-to-reach gutters can add to that.`,
+        ...Object.values(p.addOns).map(
+          (a) => `- ${a.label}: ${formatMoney(a.price)} per ${a.unit}`,
+        ),
+        ...(p.guards && guardsFrom !== null
+          ? [
+              `- Gutter guards: from ${formatMoney(guardsFrom)}, ${rateLine(p.guards.perSqFt)}. Minimum job ${formatMoney(p.guards.minimumJob)}. ${p.guards.note}`,
+            ]
+          : []),
+        ...p.quotedOnSite
+          .map((slug) => enabledServices.find((s) => s.slug === slug))
+          .filter((s) => s !== undefined)
+          .map((s) => `- ${s.name}: priced on site, before any work starts`),
+        `- Full price list: ${absoluteUrl("/pricing")}`,
+        "",
+      ]
+    : [];
+
+  const hire = [
+    "## How to hire us",
+    "",
+    `- ${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display}`,
+    ...(quoteVisitsOnline()
+      ? [
+          `- Book a ${business.freeQuotes ? "free " : ""}quote visit online: ${absoluteUrl("/quote")}`,
+        ]
+      : [`- Request a quote online: ${absoluteUrl("/quote")}`]),
+    ...(business.email ? [`- Email ${business.email}`] : []),
+    "",
+  ];
+
   const areaLines = counties.map((c) => {
     const cities = allCities().filter((city) => city.county.slug === c.slug);
     const cityLinks = cities.map(
@@ -56,6 +100,8 @@ export function buildLlmsTxt(): string {
     ...(business.aboutStory?.length
       ? ["## About", "", ...business.aboutStory.flatMap((p) => [p, ""])]
       : []),
+    ...prices,
+    ...hire,
     "## Services",
     "",
     ...enabledServices
@@ -89,12 +135,15 @@ export function buildLlmsTxt(): string {
     "",
     "## Common questions",
     "",
-    ...getFaqsById(["how-often", "cost", "areas", "best-time"]).flatMap((f) => [
-      `### ${f.question}`,
-      "",
-      f.answer.join(" "),
-      "",
-    ]),
+    ...getFaqsById([
+      "how-often",
+      "cost",
+      "guard-cost",
+      "gutter-guards",
+      "quote-visit",
+      "areas",
+      "best-time",
+    ]).flatMap((f) => [`### ${f.question}`, "", f.answer.join(" "), ""]),
   ];
   return lines.join("\n");
 }

@@ -4,14 +4,14 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { business } from "@config/business";
 import { addDays, formatDay, localParts } from "@/lib/booking";
 import type { OwnerBlock, OwnerDay, OwnerVisit } from "@/lib/visits";
-
-const inputClass =
-  "mt-2 block min-h-12 w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-base text-navy aria-invalid:border-red-700";
-const cardClass = "rounded-card bg-white p-5 ring-1 ring-line sm:p-7";
-const navyButton =
-  "inline-flex min-h-12 items-center justify-center rounded-lg bg-navy px-5 py-2 font-semibold text-white hover:bg-navy-soft disabled:opacity-70";
-const outlineButton =
-  "inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-navy px-5 py-2 font-semibold text-navy hover:bg-navy hover:text-white disabled:opacity-70";
+import { AdminReviews } from "./AdminReviews";
+import {
+  cardClass,
+  inputClass,
+  navyButton,
+  outlineButton,
+  ownerApi,
+} from "./ownerUi";
 
 /**
  * Times for blocking part of a day, every half hour: "From" runs 5 am to
@@ -32,6 +32,7 @@ const timeLabel = (t: string) => {
 };
 
 type Phase = "checking" | "signed-out" | "ready" | "not-set-up";
+type View = "calendar" | "reviews";
 
 const tz = () => business.booking?.timeZone ?? "America/Los_Angeles";
 const todayLocal = () => localParts(Date.now(), tz()).date;
@@ -100,29 +101,6 @@ function sampleDays(): OwnerDay[] {
   ];
 }
 
-async function ownerApi<T>(
-  action: string,
-  payload: Record<string, unknown> = {},
-): Promise<{
-  status: number;
-  body: T & { ok?: boolean; error?: string; message?: string };
-}> {
-  try {
-    const res = await fetch("/api/admin", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      credentials: "same-origin",
-      body: JSON.stringify({ action, ...payload }),
-    });
-    return { status: res.status, body: await res.json().catch(() => ({})) };
-  } catch {
-    return { status: 0, body: {} as T & { ok?: boolean } };
-  }
-}
-
 /**
  * The owner's calendar: sign in with the owner password, then see every
  * booked quote visit, cancel one, and block time off. In `demo` mode it shows
@@ -136,7 +114,9 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
   const [message, setMessage] = useState("");
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<View>("calendar");
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const onReviewsSignedOut = useCallback(() => setPhase("signed-out"), []);
 
   const load = useCallback(async () => {
     if (demo) {
@@ -295,77 +275,115 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
     0,
   );
 
+  const tab = (name: View, label: string) => (
+    <button
+      type="button"
+      aria-pressed={view === name}
+      onClick={() => setView(name)}
+      className={
+        view === name
+          ? navyButton
+          : outlineButton.replace(
+              "hover:bg-navy hover:text-white",
+              "hover:bg-off-white",
+            )
+      }
+    >
+      {label}
+    </button>
+  );
+
   return (
     <div className="grid gap-6">
       {demo ? (
         <p className="rounded-lg border-2 border-dashed border-steel bg-white p-4">
-          <strong>Preview only.</strong> These are sample visits. On the live
-          site you sign in with your owner password and see real bookings.
+          <strong>Preview only.</strong> These are sample visits, and nothing
+          you do here is saved. On the live site you sign in with your owner
+          password and see real bookings and reviews.
         </p>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
-          {visitCount === 0
-            ? "No quote visits booked yet"
-            : `${visitCount} quote ${visitCount === 1 ? "visit" : "visits"} coming up`}
-        </h2>
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => void load()}
-            className={outlineButton}
-          >
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className={outlineButton}
-          >
-            Sign out
-          </button>
+        <div
+          role="group"
+          aria-label="Owner page sections"
+          className="flex flex-wrap gap-2"
+        >
+          {tab("calendar", "Calendar")}
+          {tab("reviews", "Reviews")}
         </div>
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className={outlineButton}
+        >
+          Sign out
+        </button>
       </div>
 
-      <p className="min-h-6 font-semibold" role="status">
-        {message}
-      </p>
+      {view === "reviews" ? (
+        <AdminReviews demo={demo} onSignedOut={onReviewsSignedOut} />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 ref={headingRef} tabIndex={-1} className="text-2xl">
+              {visitCount === 0
+                ? "No quote visits booked yet"
+                : `${visitCount} quote ${visitCount === 1 ? "visit" : "visits"} coming up`}
+            </h2>
+            <button
+              type="button"
+              onClick={() => void load()}
+              className={outlineButton}
+            >
+              Refresh
+            </button>
+          </div>
 
-      <TimeOffForm
-        demo={demo}
-        onDone={(text) => {
-          setMessage(text);
-          void load();
-        }}
-        onSignedOut={() => setPhase("signed-out")}
-      />
-
-      <section aria-labelledby={id("upcoming")} className="grid gap-5">
-        <h2 id={id("upcoming")} className="text-2xl">
-          Upcoming
-        </h2>
-        {days.length === 0 ? (
-          <p className={cardClass}>
-            Nothing booked and no time off from today on.
+          <p className="min-h-6 font-semibold" role="status">
+            {message}
           </p>
-        ) : (
-          days.map((d) => (
-            <div key={d.date} className={cardClass}>
-              <h3 className="font-display text-xl">{d.day}</h3>
-              <ul className="mt-4 grid gap-4">
-                {d.items.map((item) =>
-                  item.kind === "visit" ? (
-                    <VisitItem key={item.id} v={item} onCancel={cancelVisit} />
-                  ) : (
-                    <BlockItem key={item.id} b={item} onRemove={unblock} />
-                  ),
-                )}
-              </ul>
-            </div>
-          ))
-        )}
-      </section>
+
+          <TimeOffForm
+            demo={demo}
+            onDone={(text) => {
+              setMessage(text);
+              void load();
+            }}
+            onSignedOut={() => setPhase("signed-out")}
+          />
+
+          <section aria-labelledby={id("upcoming")} className="grid gap-5">
+            <h2 id={id("upcoming")} className="text-2xl">
+              Upcoming
+            </h2>
+            {days.length === 0 ? (
+              <p className={cardClass}>
+                Nothing booked and no time off from today on.
+              </p>
+            ) : (
+              days.map((d) => (
+                <div key={d.date} className={cardClass}>
+                  <h3 className="font-display text-xl">{d.day}</h3>
+                  <ul className="mt-4 grid gap-4">
+                    {d.items.map((item) =>
+                      item.kind === "visit" ? (
+                        <VisitItem
+                          key={item.id}
+                          v={item}
+                          onCancel={cancelVisit}
+                        />
+                      ) : (
+                        <BlockItem key={item.id} b={item} onRemove={unblock} />
+                      ),
+                    )}
+                  </ul>
+                </div>
+              ))
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

@@ -8,9 +8,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 1. **Domain.** Yours is **thegutter-guys.com**. Connect it in Vercel (see
    README, "Connect your domain"), then set
    `SITE_URL=https://thegutter-guys.com` in Vercel and redeploy.
-2. **Base city.** The site assumes **Newark**. It appears in every title, the
-   home H1 and the structured data ("Gutter Guys, Newark gutter cleaning").
-   Change `baseCity` in `config/business.ts` if that is wrong.
+2. **Base city.** Done: titles and the home page now say "Bay Area", not
+   Newark. **Newark** stays as your base in the structured data and llms.txt
+   (`baseCity` in `config/business.ts`), which helps local search.
 3. **License.** Decided: no CSLB license, and nothing about it on the site.
    Read section 1 of `docs/LEGAL_REVIEW.md` about repair and handyman ads.
 4. **Services.** All five gutter services are switched on: gutter cleaning,
@@ -25,11 +25,12 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    the three "How it works" steps in `src/content/services.ts`, and the three
    home-page steps (`howItWorks` in `src/content/pages.ts`). Keep only what
    you actually do.
-7. **Quote form email.** Set up Resend and add `RESEND_API_KEY`,
-   `QUOTE_TO_EMAIL` and `QUOTE_FROM_EMAIL` in Vercel. Until then the live form
-   asks people to call.
-8. **Email address.** Done: thegutterguys@gmail.com. Use it as
-   `QUOTE_TO_EMAIL` in Vercel too, so quote requests land there.
+7. **Quote form email.** Make a free Resend account with
+   thegutterguys@gmail.com and add its API key in Vercel as `RESEND_API_KEY`.
+   That is the only setting needed: emails go to thegutterguys@gmail.com.
+   Until then the live form asks people to call.
+8. **Email address.** Done: thegutterguys@gmail.com. Quote requests and
+   bookings go there (set `QUOTE_TO_EMAIL` only to send them somewhere else).
 9. **Legal name.** Done: "Reynolds Fabworks LLC", the name on your LLC
    filing. The footer, contact page and terms now say "Reynolds Fabworks
    LLC, doing business as Gutter Guys". Because you trade as "Gutter Guys",
@@ -63,16 +64,18 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 
 ## Quote visit calendar
 
-15. **Turn on the booking calendar.** Add the free Upstash database in
-    Vercel, set `ADMIN_PASSWORD`, and set up Resend email (item 7). About 10
-    minutes; follow `docs/BOOKING_SETUP.md`. Then sign in at `/admin`.
+15. **Turn on the booking calendar and reviews.** Three free steps in
+    Vercel: add the Upstash database, set `ADMIN_PASSWORD`, add
+    `RESEND_API_KEY` (item 7). Open `/admin` on your site: it shows which
+    steps are done. Follow `docs/BOOKING_SETUP.md`.
     Booking hours are in `booking` in `config/business.ts` (now: every day,
     two-hour arrival windows starting every hour from 5 am to 10 pm, so
     the last is 10 pm to midnight; 24 hours' notice; 30-minute visits with
     an hour of travel after each).
-16. **Customer confirmation emails** need your own domain verified in Resend
-    (item 1). Until then, only you get booking emails, and customers get
-    their confirmation on screen.
+16. **Customer confirmation emails** (optional) need your own domain
+    verified in Resend and `QUOTE_FROM_EMAIL` set to
+    `Gutter Guys <quotes@thegutter-guys.com>`. Until then, only you get
+    booking emails, and customers get their confirmation on screen.
 
 ## When you have them
 
@@ -90,10 +93,12 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     job photos for the gutter cleaning page. Put the files in
     `public/photos/`. Only photos you took, with the homeowner's OK. Avoid
     faces, house numbers and car plates, and write a real `alt` description.
-20. **Reviews** (`reviews`): only real reviews, copied word for word from
-    where customers posted them, with the author name as shown there and the
-    date. The star rating in search results is calculated from these. Never
-    add made-up ones, and never pay or give discounts for reviews.
+20. **Reviews.** Add them yourself at `/admin`, **Reviews** (once item 15
+    is done). Only real reviews, copied word for word, with the customer's
+    OK. They show on the home page right away, newest first. Never add
+    made-up ones, and never pay or give discounts for reviews. See section 7
+    of `docs/LEGAL_REVIEW.md`. Your Google Business Profile reviews matter
+    most for Google and AI search, so ask customers there first.
 21. **Insurance.** Done: general liability, $1M per occurrence and $2M
     aggregate. Update `insurance` if the policy changes.
 22. **Year founded.** Done: 2024 (shows as "Since 2024").

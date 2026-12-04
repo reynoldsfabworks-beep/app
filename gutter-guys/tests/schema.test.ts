@@ -6,6 +6,7 @@ import { allCities } from "@/lib/areas";
 import {
   areaServed,
   businessSchema,
+  offerPrice,
   sameAs,
   serializeJsonLd,
   siteGraph,
@@ -22,11 +23,11 @@ describe("business structured data", () => {
     });
   });
 
-  it("pairs the brand with its city and service", () => {
+  it("pairs the brand with its area and service", () => {
     expect(node.name).toBe("Gutter Guys");
-    expect(node.alternateName).toBe(`Gutter Guys ${business.baseCity}`);
+    expect(node.alternateName).toBeUndefined();
     expect(String(node.description)).toContain(
-      `Gutter Guys, ${business.baseCity} gutter cleaning`,
+      "Gutter Guys, Bay Area gutter cleaning",
     );
   });
 
@@ -87,7 +88,7 @@ describe("business structured data", () => {
     }
   });
 
-  it("adds ratings, hours, sameAs and price only from real config values", () => {
+  it("adds hours, sameAs and price only from real config values", () => {
     const filled: Business = {
       ...business,
       legalName: "Example LLC",
@@ -102,7 +103,9 @@ describe("business structured data", () => {
     const n = businessSchema(filled);
     expect(n.legalName).toBe("Example LLC");
     expect(n.openingHoursSpecification).toBeDefined();
-    expect((n.aggregateRating as { reviewCount: number }).reviewCount).toBe(1);
+    // Never a star average from hand-picked reviews (FTC review rule).
+    expect(n.aggregateRating).toBeUndefined();
+    expect(n.review).toBeUndefined();
     expect(sameAs(filled)).toEqual(["https://www.yelp.com/biz/example"]);
     expect(n.priceRange).toMatch(/^From \$/);
   });
@@ -117,5 +120,26 @@ describe("business structured data", () => {
 
   it("escapes < so JSON-LD cannot close its script tag", () => {
     expect(serializeJsonLd({ x: "</script>" })).not.toContain("</script>");
+  });
+});
+
+describe("prices in structured data", () => {
+  it("matches the published prices and hides them when unpublished", () => {
+    const cleaning = offerPrice("gutter-cleaning");
+    if (business.pricing.published) {
+      expect(cleaning?.[0]).toMatchObject({
+        minPrice: business.pricing.minimumJob,
+        priceCurrency: "USD",
+      });
+      expect(cleaning?.[1]).toMatchObject({
+        price: business.pricing.perSqFt[1],
+      });
+    }
+    const hidden: Business = {
+      ...business,
+      pricing: { ...business.pricing, published: false },
+    };
+    expect(offerPrice("gutter-cleaning", hidden)).toBeNull();
+    expect(offerPrice("gutter-repair")).toBeNull();
   });
 });

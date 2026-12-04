@@ -1,107 +1,106 @@
-# Free quote visits: how to turn on the booking calendar
+# Calendar and reviews: how to turn them on
 
-Customers book a free quote visit on the quote page themselves:
+**Three free steps in Vercel, about 15 minutes.** Then open `/admin` on your
+site (for example `https://thegutter-guys.com/admin`). Until everything is
+set, that page shows a checklist of which steps are done; nothing secret is
+shown there.
 
-1. They tick what they want quoted (gutter cleaning, repairs, handyman work
-   and so on).
-2. They pick a day and a two-hour arrival window. Only open times show.
-   Anything already booked, and any time you blocked off, is hidden, so two
-   people can never get the same time.
-3. They give their name, phone, the address, and (optional) an email and notes.
-4. You get an email right away with all the details and a calendar file.
-   Tap the file on your phone to add the visit to your own calendar app.
-5. They see a confirmation with a calendar file and a cancel link. If they
-   gave an email, they get the same by email (once step 4 below is done).
+What you get:
 
-Your own calendar page is **`/admin`** on your site (for example
-`https://thegutter-guys.com/admin`). Sign in with your owner password to:
+- **Quote visit calendar.** Customers book a free quote visit on `/quote`:
+  they tick what they want quoted, pick a day and a two-hour arrival window
+  (only open times show, so two people can never get the same time), and
+  give their name, phone, address and optional email and notes. You get an
+  email right away with the details and a calendar file: tap it on your
+  phone to add the visit to your calendar.
+- **Your owner page, `/admin`.** Sign in with your password to see every
+  upcoming visit (with Call, Text and Map buttons), cancel a visit, and block
+  time off (a day, several days, or part of a day) so nobody can book it.
+- **Reviews.** On `/admin`, tap **Reviews** to add a real customer's review.
+  It shows on the home page right away. You can remove one any time.
 
-- see every upcoming quote visit with the customer's name, phone, address,
-  what they want quoted and their notes, with Call, Text and Map buttons;
-- cancel a visit (the customer gets an email if they gave one; otherwise
-  the page reminds you to call or text them);
-- block time off: a whole day, several days, or part of a day (a dentist
-  appointment, a job you booked by phone). Customers cannot book that time.
-
-Nothing is charged to anyone, and none of this costs you anything on the
-free plans below.
-
-Until steps 1 to 4 are done, the live site keeps showing the simple quote
-request form, and `/admin` does not exist. Preview builds show the booking
-calendar and the owner page with sample data so you can try them; nothing
-is saved or sent there.
+Nothing is charged to anyone. Until the steps are done, the live site keeps
+showing the simple quote request form. Preview builds show the calendar and
+owner page with sample data so you can try them; nothing is saved there.
 
 ---
 
-## 1. Add the booking database (about 5 minutes, free)
+## Step 1. Add the database (free)
 
-The calendar keeps visits in a small database from Upstash, added through
-Vercel.
-
-1. In Vercel, open your project, then the **Storage** tab (or the
-   **Marketplace**), and pick **Upstash for Redis**.
-2. Choose the **Free** plan. Pick the region closest to your Vercel
-   functions (US West is fine), and name it, e.g. `gutter-guys-booking`.
+1. In Vercel, open your project, then the **Storage** tab, and pick
+   **Upstash for Redis** (it may be under **Marketplace**).
+2. Choose the **Free** plan. Pick the region closest to you (US West), and
+   name it, e.g. `gutter-guys`.
 3. Connect it to this project for **Production** and **Preview**.
 
-Vercel adds the settings the site needs on its own (`KV_REST_API_URL` and
+Vercel adds the database settings on its own (`KV_REST_API_URL` and
 `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` and
-`UPSTASH_REDIS_REST_TOKEN`; either pair works).
+`UPSTASH_REDIS_REST_TOKEN`; either pair works). The free plan is far more
+than one business needs. Only pick a paid plan if you decide to.
 
-Only pick a paid plan if you decide to. The free plan is far more than one
-business's bookings need.
-
-## 2. Set your owner password
+## Step 2. Set your owner password
 
 In Vercel, **Settings > Environment Variables**, add:
 
 | Name | Value |
 | --- | --- |
-| `ADMIN_PASSWORD` | A password only you know, **at least 12 characters**. Mark it **Sensitive**. |
+| `ADMIN_PASSWORD` | A password only you know, **at least 12 characters**. Tick **Sensitive**. |
 
-A passphrase of four or five random words is easy to type on a phone and
-hard to guess. Changing it later signs out every device.
+Four or five random words are easy to type on a phone and hard to guess.
+Changing it later signs out every device. Sign-in slows down after a few
+wrong tries, and lasts 30 days on each device unless you tap **Sign out**.
 
-Sign-in is slowed down after a few wrong tries, and the sign-in lasts 30
-days on each device unless you tap **Sign out**.
+## Step 3. Turn on email (free)
 
-## 3. Optional: a separate secret for cancel links
+1. Make a free account at resend.com **using thegutterguys@gmail.com**.
+2. Open **API Keys**, create a key with sending access, and copy it.
+3. In Vercel, **Settings > Environment Variables**, add `RESEND_API_KEY`
+   with that key. Tick **Sensitive**.
 
-| Name | Value |
-| --- | --- |
-| `BOOKING_LINK_SECRET` | Long random text, 16 characters or more. Mark it **Sensitive**. |
+That's all. Quote requests and bookings now email thegutterguys@gmail.com.
 
-Without it, cancel links are signed with a key made from the database
-token, which also works. Changing either one makes older cancel links stop
-working (customers can still call or text you).
+## Step 4. Redeploy and test
 
-## 4. Email (Resend)
-
-Booking emails use the same Resend settings as the quote form:
-`RESEND_API_KEY`, `QUOTE_TO_EMAIL` (where your booking emails go) and
-`QUOTE_FROM_EMAIL`. See "Quote form email" in the README.
-
-- **You** get every booking and cancellation as soon as these are set.
-- **Customers** get their confirmation email only once your own domain is
-  verified in Resend and `QUOTE_FROM_EMAIL` uses it, for example
-  `Gutter Guys <quotes@thegutter-guys.com>`. Until then they still
-  see the confirmation, calendar file and cancel link on screen.
-
-Booking goes live only when email works, so a booking can never reach the
-database without reaching you.
-
-## 5. Redeploy and test
-
-1. In Vercel, **Deployments**, redeploy the latest production deployment
-   (settings are read at build time).
-2. Open `/quote` and book a test visit with your own phone and email.
-3. Check your inbox: the email should have the details and a
+1. In Vercel, **Deployments**, click the three dots on the newest one and
+   **Redeploy** (settings are read when the site is built).
+2. Open `/admin`. It should ask for your password. Sign in.
+3. Open `/quote` and book a test visit with your own phone number.
+4. Check thegutterguys@gmail.com: the email has the details and a
    `quote-visit.ics` file. Open it on your phone to add it to your calendar.
-4. Open `/quote` again: that time should be gone.
-5. Open `/admin`, sign in, and find the visit. Block an hour, check it is
-   gone from `/quote`, then remove the block.
-6. Cancel the test visit, either from `/admin` or with the customer's
-   cancel link.
+5. Back on `/admin`, find the visit, then cancel it.
+
+## Optional extras
+
+**Email customers their confirmation too.** Right now customers see their
+confirmation, calendar file and cancel link on screen, and only you get
+emails. To email them as well: in Resend, **Domains**, add
+`thegutter-guys.com`, copy the DNS records it shows into your domain
+registrar exactly, and wait for Resend to say it is verified. Then add
+`QUOTE_FROM_EMAIL` in Vercel with the value
+`Gutter Guys <quotes@thegutter-guys.com>` and redeploy.
+
+**Send emails somewhere else.** Add `QUOTE_TO_EMAIL` with another address
+(comma-separate several).
+
+**A separate secret for cancel links.** Add `BOOKING_LINK_SECRET` with long
+random text (16+ characters), Sensitive. Without it, cancel links are signed
+with a key made from the database token, which also works. Changing either
+makes older cancel links stop working (customers can still call or text).
+
+## Reviews
+
+On `/admin`, tap **Reviews**, fill in the form and tap **Add review**:
+
+- **Customer's name** the way they agreed to have it shown, e.g. "Maria G."
+- **City** (optional), **stars**, and **the review**, copied exactly as they
+  wrote it (from Google, Yelp, a text or an email).
+- **Date** they wrote it and **where it came from**.
+- Tick the box confirming it is real and they said yes to showing it.
+
+The home page shows the 6 newest reviews; the section stays hidden until you
+add the first one. To take one down, tap **Remove** under it. Read section 7
+of `docs/LEGAL_REVIEW.md` once: only real reviews, the customer's OK, and
+never remove one just because it is negative.
 
 ## Booking hours
 
@@ -145,5 +144,7 @@ Claude to.
 - The owner page and its data are behind your password. The sign-in cookie
   goes only to the owner API, never to other pages.
 - Nothing personal is written to the server logs.
+- Reviews on the home page are public. If a customer asks you to take
+  theirs down, remove it on `/admin` right away.
 - Keep `ADMIN_PASSWORD` to yourself. If you think someone has it, change it
   in Vercel and redeploy.

@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { connection } from "next/server";
 import {
   SESSION_COOKIE,
@@ -18,6 +19,13 @@ import {
 } from "@/lib/bookingApi";
 import { blockSchema } from "@/lib/bookingSchema";
 import { ownerPassword } from "@/lib/bookingStatus";
+import {
+  REVIEWS_TAG,
+  addReview,
+  ownerReviews,
+  removeReview,
+  reviewSchema,
+} from "@/lib/reviews";
 import { storeConfig } from "@/lib/store";
 import {
   addTimeOff,
@@ -34,6 +42,9 @@ import {
  *   cancel  { id }                -> cancels a visit
  *   block   { from, to?, allDay, start?, end?, note? }
  *   unblock { date, id }
+ *   reviews                       -> every review the owner added
+ *   addReview    { author, city?, rating, body, date, source, confirm }
+ *   removeReview { id }
  */
 export async function POST(request: Request) {
   await connection();
@@ -108,6 +119,30 @@ export async function POST(request: Request) {
           String(body.date ?? ""),
           String(body.id ?? ""),
         );
+        return json(r, r.ok ? 200 : 404);
+      }
+      case "reviews":
+        return json({ ok: true, reviews: await ownerReviews(deps.store) });
+      case "addReview": {
+        const parsed = reviewSchema.safeParse(body);
+        if (!parsed.success)
+          return json(
+            {
+              ok: false,
+              error: "invalid",
+              message: parsed.error.issues[0]?.message,
+              field: parsed.error.issues[0]?.path[0],
+            },
+            400,
+          );
+        const r = await addReview(deps.store, parsed.data, deps.now());
+        // Pages that show reviews rebuild on their next visit.
+        if (r.ok) revalidateTag(REVIEWS_TAG, { expire: 0 });
+        return json(r, r.ok ? 200 : 409);
+      }
+      case "removeReview": {
+        const r = await removeReview(deps.store, String(body.id ?? ""));
+        if (r.ok) revalidateTag(REVIEWS_TAG, { expire: 0 });
         return json(r, r.ok ? 200 : 404);
       }
       default:

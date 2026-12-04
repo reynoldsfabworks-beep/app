@@ -174,19 +174,33 @@ offering discounts for reviews and asking only happy customers.
 
 **What the site does.**
 
-- There are no reviews, ratings, testimonials, customer counts, "years of
-  experience", awards, "licensed and insured" badges or guarantees anywhere
-  on the site.
-- The review list in `config/business.ts` is empty. A test fails the build if
-  page copy invents any of these claims.
+- No ratings, testimonials, customer counts, "years of experience", awards,
+  "licensed and insured" badges or guarantees are written into the site. A
+  test fails the build if page copy invents any of these claims.
+- Reviews appear only once you add them on the owner page (`/admin`,
+  **Reviews**). Each one needs a ticked box saying it is a real review from
+  a real customer, copied as they wrote it, shown with their OK. The home
+  page shows them newest first, with the date and where each came from.
+- There is **no star average** anywhere, on the page or in the structured
+  data. An average of reviews you picked yourself could mislead, and Google
+  does not show stars for a business's own reviews of itself anyway.
+- The privacy policy says reviews are shown with the customer's agreement and
+  taken down when they ask.
 - The about page invites "an honest review, good or bad".
 
 **Your part:**
 
 - Only add real reviews, copied word for word from where customers posted
-  them.
+  them, or from a text or email they sent you.
+- Ask the customer before you put their review on the site, and use their
+  name the way they want it shown. Keep the text or email where they said
+  yes.
+- Do not pick only the glowing ones. If you add reviews, add the mixed ones
+  too, and never remove one because it is negative. Removing one because the
+  customer asked, or because it is fake or abusive, is fine.
 - Ask every customer for a review, not just the happy ones.
-- Never offer anything in return for a review.
+- Never offer anything in return for a review, and never write one for a
+  customer, even with their OK.
 
 **Promises.** I removed lines like "on time", "we leave your place clean" and
 "no surprises", because I could not confirm them. If they are true and you
@@ -441,4 +455,5 @@ personally, is the party to each job.
 - [ ] Keep `ADMIN_PASSWORD` private, and delete old booking emails on the quote schedule (section 16)
 - [x] Exact LLC name: Reynolds Fabworks LLC (section 17)
 - [ ] Keep the LLC's yearly filings current (section 17)
+- [ ] Only real reviews on the site, each with the customer's OK, and never remove one for being negative (section 7)
 - [ ] Keep proof of your Encon Electronics training (section 14)

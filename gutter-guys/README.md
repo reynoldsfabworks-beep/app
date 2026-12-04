@@ -1,20 +1,24 @@
 # Gutter Guys website
 
-The website for **Gutter Guys, Newark gutter cleaning**: gutter cleaning and
-gutter care for homes across the San Francisco Bay Area.
+The website for **Gutter Guys, Bay Area gutter cleaning**: gutter cleaning
+and gutter care for homes across the San Francisco Bay Area, run by
+Reynolds Fabworks LLC from Newark.
 
 Built with Next.js (App Router), TypeScript and Tailwind CSS. Every public
-page is prerendered as static HTML. The only server code is the quote form's
-`/api/quote` route.
+page is prerendered as static HTML. Server code: the quote form, the quote
+visit calendar and the owner page (`src/app/api/`).
 
+- **How to change the site later: [docs/EDITING.md](./docs/EDITING.md)**
 - What still needs your input: [TODO.md](./TODO.md)
+- Turn on the calendar and reviews: [docs/BOOKING_SETUP.md](./docs/BOOKING_SETUP.md)
 - What to do around launch: [docs/LAUNCH_CHECKLIST.md](./docs/LAUNCH_CHECKLIST.md)
 
 ## Where things live
 
 | To change | Edit |
 | --- | --- |
-| Name, phone, email, hours, base city, license, insurance, reviews, profiles, prices | `config/business.ts` |
+| Name, phone, email, hours, base city, license, insurance, profiles, prices, booking hours | `config/business.ts` |
+| Customer reviews | The owner page, `/admin`, **Reviews** (no code) |
 | Which services you offer | `config/services.ts` (`enabled: true/false`) |
 | Counties and cities | `config/areas.ts` (drives pages, schema, the picker and the sitemap) |
 | Job photos and the before/after slider | `config/photos.ts` and `public/photos/` |
@@ -75,8 +79,11 @@ npm start
 The repository holds other code at its root, so this app lives in the
 `gutter-guys/` folder. Vercel needs to be told that.
 
-1. Push this branch to GitHub and merge it into the branch you deploy from
-   (usually `main`).
+1. Pick the branch Vercel builds the live site from. This repository's
+   default branch holds a different app, so after importing, open
+   **Settings > Git** and set **Production Branch** to the branch with this
+   site (now `claude/ecstatic-hypatia-xa6trm`), or merge this branch into
+   the one you deploy from.
 2. In Vercel, choose **Add New > Project**, then **Import** the
    `reynoldsfabworks-beep/app` repository.
 3. On the configure screen:
@@ -101,11 +108,11 @@ Vercel's current pricing before you pick.
 | Name | Required | Value |
 | --- | --- | --- |
 | `SITE_URL` | Yes | `https://thegutter-guys.com` (apex, https, no trailing slash) |
-| `RESEND_API_KEY` | For the quote form | API key from Resend |
-| `QUOTE_TO_EMAIL` | For the quote form | The inbox that should get quote requests |
-| `QUOTE_FROM_EMAIL` | For the quote form | e.g. `Gutter Guys <quotes@thegutter-guys.com>`, on a domain verified in Resend |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | For the booking calendar | Added by Vercel when you connect Upstash for Redis; see `docs/BOOKING_SETUP.md` |
-| `ADMIN_PASSWORD` | For the booking calendar | Your password for `/admin`, 12+ characters (mark it Sensitive) |
+| `RESEND_API_KEY` | For email (quote form and calendar) | API key from Resend |
+| `QUOTE_TO_EMAIL` | Optional | Where quote requests go. Default: the `email` in `config/business.ts` |
+| `QUOTE_FROM_EMAIL` | Optional | Sender, e.g. `Gutter Guys <quotes@thegutter-guys.com>`, on a domain verified in Resend. Needed only to email customers their confirmations. Default: Resend's test sender, which can only email you |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | For the calendar and reviews | Added by Vercel when you connect Upstash for Redis; see `docs/BOOKING_SETUP.md` |
+| `ADMIN_PASSWORD` | For the calendar and reviews | Your password for `/admin`, 12+ characters (mark it Sensitive) |
 | `BOOKING_LINK_SECRET` | Optional | Long random text that signs customers' cancel links |
 | `OLD_DOMAINS` | If you had an old domain | e.g. `old-name.com,www.old-name.com` |
 | `GOOGLE_SITE_VERIFICATION` | Optional | The `content` value of Google's HTML tag |
@@ -169,19 +176,30 @@ file for each booking, and `/admin` (password protected) lists every visit
 and lets you cancel visits and block time off.
 
 It goes live when `booking.enabled` is true and the database,
-`ADMIN_PASSWORD` and Resend email are set. Until then the live site shows
-the quote request form instead, and preview builds show the calendar and
-owner page with sample data. Setup, step by step: `docs/BOOKING_SETUP.md`.
+`ADMIN_PASSWORD` and `RESEND_API_KEY` are set. Until then the live site shows
+the quote request form instead, `/admin` shows a checklist of what is left,
+and preview builds show the calendar and owner page with sample data.
+Setup, step by step: `docs/BOOKING_SETUP.md`.
+
+The owner page also has a **Reviews** tab for adding real customer reviews
+to the home page. They are kept in the same database and show on the site
+right away, without a redeploy.
 
 ## Quote form email (Resend)
 
-1. Create a Resend account and add your domain under **Domains**.
-2. Add the DNS records Resend shows (copy them exactly) at your registrar,
-   then wait for Resend to verify the domain.
-3. Create an API key with sending access.
-4. Put it in `RESEND_API_KEY` on Vercel, along with `QUOTE_TO_EMAIL` and
-   `QUOTE_FROM_EMAIL`, and redeploy.
-5. Send a test request from the live `/quote` page.
+1. Create a free Resend account **with the business email**
+   (thegutterguys@gmail.com).
+2. Create an API key with sending access.
+3. Put it in `RESEND_API_KEY` on Vercel and redeploy. Quote requests now
+   reach the business email.
+4. Send a test request from the live `/quote` page.
+
+Optional, later: to email customers too (booking confirmations), add
+thegutter-guys.com under **Domains** in Resend, add the DNS records it shows
+at your registrar (copy them exactly), wait for it to verify, then set
+`QUOTE_FROM_EMAIL` to `Gutter Guys <quotes@thegutter-guys.com>` and
+redeploy. Until then the site sends from Resend's test address, which can
+only email the account owner.
 
 The form checks every field on the server, has a hidden spam trap, allows 5
 requests per visitor per 10 minutes, and accepts up to 3 photos (they are
@@ -208,6 +226,12 @@ in place.
 - `/sitemap.xml` lists every indexable page with its last-changed date, taken
   from `src/content/dates.ts` and each guide's `dateModified`. When you change
   a page's wording, update the matching date there.
-- `/llms.txt` gives AI tools a plain-text summary of the business and links.
+- `/llms.txt` gives AI tools a plain-text summary of the business: facts,
+  prices, how to hire, services, every city served and common questions.
+- Each page has a keywords list (`src/content/keywords.ts`): the site-wide
+  phrases, plus the city, county or service on those pages.
+- The structured data lists each service with its price and per-square-foot
+  rates, and each review on the home page as its own Review, never a star
+  average.
 - Every page has JSON-LD structured data: the business, the website, and,
   where they apply, services, FAQs, breadcrumbs and articles.

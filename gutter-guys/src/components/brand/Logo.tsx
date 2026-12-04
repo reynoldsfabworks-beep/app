@@ -93,7 +93,7 @@ export function Logo({
         </span>
       )}
       <span className="sr-only">
-        {business.name}, {business.baseCity} gutter cleaning, home page
+        {business.name}, home page
       </span>
     </Link>
   );

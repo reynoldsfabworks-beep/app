@@ -17,6 +17,7 @@ import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
 import { getFaqsById } from "@/content/faq";
 import { getGuide } from "@/content/guides";
+import { serviceKeywords } from "@/content/keywords";
 import { serviceContent } from "@/content/services";
 import { faqSchema, serviceSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -50,6 +51,7 @@ export async function generateMetadata({
     title: data.content.title,
     description: data.content.description,
     path: `/services/${data.service.slug}`,
+    keywords: serviceKeywords(data.service),
   });
 }
 

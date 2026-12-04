@@ -6,9 +6,7 @@ import {
   ClockIcon,
   MapIcon,
   PhoneIcon,
-  PinIcon,
   ShieldIcon,
-  StarIcon,
 } from "@/components/ui/icons";
 import { CallLink } from "@/components/ui/CallLink";
 import { formatHours } from "@/lib/hours";
@@ -22,11 +20,8 @@ type Fact = { icon: ReactNode; text: ReactNode };
 export function trustFacts(): Fact[] {
   const core = counties.filter((c) => c.tier === "core").length;
   const nearby = counties.length - core;
+  // No base city here: Jacob wants the region first (Dec 2026).
   const facts: Fact[] = [
-    {
-      icon: <PinIcon className="size-5" />,
-      text: `Based in ${business.baseCity}, ${business.state}`,
-    },
     {
       icon: <MapIcon className="size-5" />,
       text: `${core === 9 ? "All 9" : core} Bay Area counties${nearby > 0 ? ` + ${nearby} nearby` : ""}`,
@@ -53,15 +48,8 @@ export function trustFacts(): Fact[] {
       icon: <CalendarIcon className="size-5" />,
       text: `Since ${business.foundedYear}`,
     });
-  if (business.reviews.length > 0) {
-    const avg =
-      business.reviews.reduce((s, r) => s + r.rating, 0) /
-      business.reviews.length;
-    facts.push({
-      icon: <StarIcon className="size-5" />,
-      text: `${avg.toFixed(1)} out of 5 from ${business.reviews.length} review${business.reviews.length === 1 ? "" : "s"}`,
-    });
-  }
+  // No star average: the site shows reviews the owner picks, so an average
+  // of them could overstate the rating (FTC review rule). See the reviews section.
   facts.push({
     icon: <PhoneIcon className="size-5" />,
     text: (

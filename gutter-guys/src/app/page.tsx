@@ -1,25 +1,23 @@
 import Link from "next/link";
 import { business } from "@config/business";
+import { counties } from "@config/areas";
 import { FaqList } from "@/components/content/FaqList";
 import { HowItWorks } from "@/components/home/HowItWorks";
+import { ReviewsSection } from "@/components/home/Reviews";
 import { ServicesGrid } from "@/components/home/ServicesGrid";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { WhereWeWork } from "@/components/tools/AreaLinks";
 import { QuickQuoteCard } from "@/components/tools/QuickQuote";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
 import { getFaqsById } from "@/content/faq";
-import {
-  gutterSigns,
-  homeCopy,
-  howItWorks,
-  pages,
-  whyChooseUs,
-} from "@/content/pages";
+import { homeCopy, howItWorks, pages, whyChooseUs } from "@/content/pages";
+import { countyPath } from "@/lib/areas";
 import { quoteVisitsOnline } from "@/lib/bookingStatus";
+import { showPlaceholders } from "@/lib/site";
+import { publicReviews } from "@/lib/publicReviews";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -27,17 +25,30 @@ const copy = pages.home;
 
 export const metadata = pageMetadata(copy);
 
-export default function HomePage() {
-  const why = whyChooseUs();
-  const faqs = getFaqsById([
-    "cost",
-    "quote-visit",
-    "how-often",
-    "best-time",
-    "areas",
-    "photos",
-    "if-not-cleaned",
-  ]);
+/**
+ * The home page, kept short: who we are, what we do, what customers say,
+ * how it works, price and area, a few questions, then call or book.
+ */
+export default async function HomePage() {
+  const reviews = await publicReviews();
+  // Hours and insurance are already in the quick facts strip.
+  const why = whyChooseUs()
+    .filter(
+      (w) =>
+        w.title !== "Open 24 hours" && w.title !== business.insurance?.short,
+    )
+    .slice(0, 4);
+  const faqs = getFaqsById(["cost", "quote-visit", "how-often", "areas"]);
+  const coreCounties = counties.filter((c) => c.tier === "core");
+
+  // Alternate white and off-white down the page, whatever is shown.
+  const tones = ["white", "off-white"] as const;
+  let n = 0;
+  const nextTone = () => tones[n++ % 2];
+  const servicesTone = nextTone();
+  // The reviews section is hidden on the live site until there is one.
+  const reviewsTone =
+    reviews.length > 0 || showPlaceholders ? nextTone() : "white";
 
   return (
     <>
@@ -47,23 +58,21 @@ export default function HomePage() {
         aria-labelledby="hero-heading"
         className="surface-dark relative overflow-hidden bg-navy text-white"
       >
-        {/* On phones the quote card sits right under the headline; on wide
-            screens it moves to the right of both text blocks. */}
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20 lg:grid-cols-[1.35fr_1fr] lg:gap-x-10 lg:gap-y-0">
-          <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
-            <p className="text-sm font-semibold tracking-[0.14em] text-steel-light uppercase">
-              {business.tagline} · {business.region}
-            </p>
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20 lg:grid-cols-[1.3fr_1fr]">
+          <div>
             <h1
               id="hero-heading"
-              className="mt-4 text-[2.6rem] leading-[1.02] sm:text-6xl"
+              className="text-[2.6rem] leading-[1.02] sm:text-6xl"
             >
               <span className="text-sky">{business.name},</span>{" "}
-              {business.baseCity} gutter cleaning
+              {homeCopy.heroLine}
             </h1>
             <p className="mt-5 max-w-xl font-display text-xl text-white sm:text-2xl">
               {homeCopy.valueProp}
             </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <CallButton location="hero" className="text-lg" />
+            </div>
           </div>
           <QuickQuoteCard
             id="hero-quote"
@@ -74,30 +83,33 @@ export default function HomePage() {
             }
             intro={
               quoteVisitsOnline()
-                ? "Start with your ZIP code, then pick a day and time. We come out, look at your gutters and give you a price."
-                : "Start with your ZIP code. You get a price before any work starts."
+                ? "Enter your ZIP code, then pick a day and time."
+                : "Enter your ZIP code to start. You get a price before any work starts."
             }
             service="gutter-cleaning"
-            className="mx-auto w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center"
+            className="mx-auto w-full max-w-md lg:justify-self-end"
           />
-          <div className="lg:col-start-1 lg:row-start-2">
-            <p
-              className="max-w-xl text-lg text-steel-light lg:mt-4"
-              data-answer
-            >
-              {copy.answer}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <CallButton location="hero" className="text-lg" />
-            </div>
-          </div>
         </div>
       </section>
 
       <TrustStrip />
 
+      <Section
+        id="services"
+        heading={homeCopy.servicesHeading}
+        tone={servicesTone}
+      >
+        <ServicesGrid withHandyman />
+      </Section>
+
+      <ReviewsSection reviews={reviews} tone={reviewsTone} />
+
+      <Section id="how" heading={homeCopy.howHeading} tone={nextTone()}>
+        <HowItWorks steps={howItWorks} />
+      </Section>
+
       {why.length > 0 ? (
-        <Section id="why" heading={homeCopy.whyHeading}>
+        <Section id="why" heading={homeCopy.whyHeading} tone={nextTone()}>
           <ul className="grid gap-x-10 gap-y-6 md:grid-cols-2">
             {why.map((item) => (
               <li key={item.title} className="flex gap-4">
@@ -117,88 +129,46 @@ export default function HomePage() {
       ) : null}
 
       <Section
-        id="services"
-        heading={homeCopy.servicesHeading}
-        intro="Everything your gutters need to carry winter rain off the roof and away from the house."
-        tone="off-white"
+        id="cost-area"
+        heading={homeCopy.costAreaHeading}
+        tone={nextTone()}
       >
-        <ServicesGrid withHandyman />
-      </Section>
-
-      <Section
-        id="signs"
-        heading={gutterSigns.heading}
-        intro={gutterSigns.intro}
-      >
-        <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+        <div className="grid gap-10 md:grid-cols-2">
           <div>
-            <ol className="grid gap-3 sm:grid-cols-2">
-              {gutterSigns.items.map((sign, i) => (
-                <li
-                  key={sign}
-                  className="flex gap-3 rounded-card border border-line bg-white p-4"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="font-display text-2xl leading-none text-navy"
-                  >
-                    {i + 1}
-                  </span>
-                  <span>{sign}</span>
-                </li>
+            <h3 className="text-2xl">{homeCopy.costHeading}</h3>
+            <p className="mt-3 text-lg">{homeCopy.costBody}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <QuoteButton />
+              <Link href="/pricing" className="font-semibold underline">
+                See prices
+              </Link>
+            </div>
+          </div>
+          <div>
+            <h3 className="text-2xl">{homeCopy.areasHeading}</h3>
+            <p className="mt-3 text-lg" data-answer>
+              {copy.answer}
+            </p>
+            <p className="mt-4">
+              {coreCounties.map((c, i) => (
+                <span key={c.slug}>
+                  <Link href={countyPath(c)} className="underline">
+                    {c.name.replace(/ County$/, "")}
+                  </Link>
+                  {i < coreCounties.length - 1 ? " · " : ""}
+                </span>
               ))}
-            </ol>
-            <p className="mt-5">
-              <Link
-                href={`/guides/${gutterSigns.guideSlug}`}
-                className="font-semibold text-navy underline"
-              >
-                More signs, and how to check safely from the ground
+            </p>
+            <p className="mt-4">
+              <Link href="/service-areas" className="font-semibold underline">
+                All cities we serve
               </Link>
             </p>
           </div>
-          <QuickQuoteCard
-            id="signs-quote"
-            heading="Seeing any of these?"
-            headingLevel="h3"
-            intro="Get your gutters cleaned before the next storm. Enter your ZIP code to start."
-            service="gutter-cleaning"
-          />
         </div>
       </Section>
 
-      <Section
-        id="how"
-        heading={homeCopy.howHeading}
-        intro="Three steps, no runaround."
-        tone="off-white"
-      >
-        <HowItWorks steps={howItWorks} />
-      </Section>
-
-      <Section
-        id="cost"
-        heading={homeCopy.costHeading}
-        intro={homeCopy.costBody}
-      >
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <QuoteButton />
-          <Link href="/pricing" className="font-semibold text-navy underline">
-            What affects the price
-          </Link>
-        </div>
-      </Section>
-
-      <Section
-        id="areas"
-        heading={homeCopy.areasHeading}
-        intro={pages.serviceAreas.answer}
-        tone="off-white"
-      >
-        <WhereWeWork />
-      </Section>
-
-      <Section id="faq" heading={homeCopy.faqHeading}>
+      <Section id="faq" heading={homeCopy.faqHeading} tone={nextTone()}>
         <FaqList items={faqs} />
         <p className="mt-6">
           <Link href="/faq" className="font-semibold underline">

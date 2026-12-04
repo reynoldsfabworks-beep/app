@@ -57,16 +57,22 @@ const offerNouns = [
 ];
 const offerList = formatList(offerNouns);
 
-/** "Gutter Guys, Newark gutter cleaning": the brand always travels with its place and service. */
-export const brandLine = `${business.name}, ${city} gutter cleaning`;
-export const brandTitle = `${business.name}, ${city} Gutter Cleaning`;
+/** "Bay Area", from the region in config. */
+const area = business.region.replace(/^San Francisco /, "");
+
+/**
+ * "Gutter Guys, Bay Area gutter cleaning": the brand always travels with its
+ * area and service. Jacob asked for the region, not the base city (Dec 2026).
+ */
+export const brandLine = `${business.name}, ${area} gutter cleaning`;
+export const brandTitle = `${business.name}, ${area} Gutter Cleaning`;
 
 export const pages = {
   home: {
     path: "/",
-    title: `${brandTitle} | Serving the SF Bay Area`,
+    title: `${business.name} | ${area} Gutter Cleaning, Gutter Guards & Handyman`,
     absoluteTitle: true,
-    description: `${brandLine} and home care for the San Francisco Bay Area. Gutters cleared before the rain. Call ${phone} or get a quote.`,
+    description: `Gutter cleaning, gutter guards, downspouts, gutter repair and handyman work across the ${business.region}. ${business.freeQuotes ? "Free quotes. " : ""}Call or text ${phone}.`,
     heading: brandLine,
     answer: `${business.name}, based in ${city}, CA, handles gutter cleaning and other home care needs for homes across the San Francisco Bay Area and nearby counties. We offer ${offerList}. Call ${phone} or request a quote with a few photos.`,
   },
@@ -163,11 +169,11 @@ export const pages = {
   },
   admin: {
     path: "/admin",
-    title: "Owner Calendar",
-    description: `The ${business.name} owner's calendar of quote visits and time off.`,
-    heading: "Your calendar",
+    title: "Owner Page",
+    description: `The ${business.name} owner's page: quote visits, time off and customer reviews.`,
+    heading: "Your owner page",
     answer:
-      "Every quote visit customers book, with their details. Block time off here so customers cannot book it.",
+      "Every quote visit customers book, with their details. Block time off so customers cannot book it, and add real customer reviews to the home page.",
   },
   quoteSent: {
     path: "/quote/sent",
@@ -215,6 +221,9 @@ export const pages = {
 
 /** Home page section headings and short copy. */
 export const homeCopy = {
+  /** The rest of the home page H1, after the brand name. */
+  heroLine: `${area} gutter cleaning`,
+  costAreaHeading: "Prices and where we work",
   valueProp:
     "Clear gutters before the rain, and a hand with other home care needs.",
   servicesHeading: `What can ${business.name} do for your home?`,

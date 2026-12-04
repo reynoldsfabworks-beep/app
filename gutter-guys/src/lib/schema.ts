@@ -6,7 +6,9 @@
  *   Organization subtype) with a stable @id that every page refers to.
  * - Service-area business: locality only, never a street address.
  * - Hours, email, legal name, sameAs, priceRange only when provided.
- * - AggregateRating / Review only from real reviews in config.
+ * - No star average: individual Review nodes sit next to the reviews shown
+ *   on the home page (components/home/Reviews.tsx), never a hand-picked average.
+ * - Prices on offers only when the owner has published them.
  */
 import { business, type Business } from "@config/business";
 import { counties, type AreaCounty } from "@config/areas";
@@ -20,6 +22,7 @@ import type { FaqItem } from "@/content/faq";
 import type { Guide } from "@/content/guides";
 import { brandLine } from "@/content/pages";
 import { allCities, type CityWithCounty } from "./areas";
+import { guardEstimate } from "./estimate";
 import { formatMoney } from "./format";
 import { absoluteUrl, logoPath, siteUrl } from "./site";
 
@@ -71,7 +74,6 @@ export function businessSchema(b: Business = business): JsonLd {
     "@type": "HomeAndConstructionBusiness",
     "@id": businessId,
     name: b.name,
-    alternateName: `${b.name} ${b.baseCity}`,
     description: `${brandLine}: gutter cleaning, gutter services and handyman work for homes across the ${b.region} and nearby counties.`,
     slogan: b.tagline,
     url: absoluteUrl("/"),
@@ -89,14 +91,18 @@ export function businessSchema(b: Business = business): JsonLd {
       "@type": "OfferCatalog",
       name: "Gutter and home care services",
       itemListElement: [
-        ...enabledServices.map((s) => ({
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: s.name,
-            url: absoluteUrl(`/services/${s.slug}`),
-          },
-        })),
+        ...enabledServices.map((s) => {
+          const price = offerPrice(s.slug, b);
+          return {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: s.name,
+              url: absoluteUrl(`/services/${s.slug}`),
+            },
+            ...(price ? { priceSpecification: price } : {}),
+          };
+        }),
         ...(handyman.enabled
           ? [
               {
@@ -112,10 +118,11 @@ export function businessSchema(b: Business = business): JsonLd {
       ],
     },
     knowsAbout: [
-      "Gutter cleaning",
-      "Downspouts",
+      ...enabledServices.map((s) => s.name),
       "Rain gutters",
-      "Gutter guards",
+      "Downspouts",
+      "Clogged gutters",
+      "Gutter maintenance",
       "Winter storm preparation",
       ...(handyman.enabled ? handymanTasks.map((t) => t.name) : []),
     ],
@@ -142,29 +149,79 @@ export function businessSchema(b: Business = business): JsonLd {
       closes: h.closes,
     }));
   }
-  if (b.reviews.length > 0) {
-    const total = b.reviews.reduce((sum, r) => sum + r.rating, 0);
-    node.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: Number((total / b.reviews.length).toFixed(1)),
-      reviewCount: b.reviews.length,
-      bestRating: 5,
-      worstRating: 1,
-    };
-    node.review = b.reviews.map((r) => ({
-      "@type": "Review",
-      author: { "@type": "Person", name: r.author },
-      datePublished: r.date,
-      reviewBody: r.body,
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: r.rating,
-        bestRating: 5,
-        worstRating: 1,
-      },
-    }));
-  }
   return node;
+}
+
+const STORY_LABEL = {
+  1: "one story",
+  2: "two stories",
+  3: "three or more stories",
+} as const;
+
+/**
+ * What a service costs, for its offer: the starting price, then the rate per
+ * square foot of the home by stories. The same numbers as the prices page.
+ * Nothing when prices are not published or the service is quoted on site.
+ */
+export function offerPrice(
+  slug: string,
+  b: Business = business,
+): JsonLd[] | null {
+  const p = b.pricing;
+  if (!p.published) return null;
+  const perSqFt = (rates: Record<1 | 2 | 3, number>, what: string) =>
+    ([1, 2, 3] as const).map((stories) => ({
+      "@type": "UnitPriceSpecification",
+      price: rates[stories],
+      priceCurrency: "USD",
+      unitText: `per square foot of the home, ${STORY_LABEL[stories]}, ${what}`,
+    }));
+  if (slug === "gutter-cleaning")
+    return [
+      {
+        "@type": "PriceSpecification",
+        minPrice: p.minimumJob,
+        priceCurrency: "USD",
+      },
+      ...perSqFt(p.perSqFt, "gutter cleaning"),
+    ];
+  if (slug === "gutter-guard-installation" && p.guards) {
+    const lowest = Math.min(
+      ...p.homeSizes.flatMap((h) =>
+        ([1, 2, 3] as const).map(
+          (stories) =>
+            guardEstimate(p, { stories, size: { kind: "home", id: h.id } })
+              ?.total[0] ?? Infinity,
+        ),
+      ),
+    );
+    return [
+      ...(Number.isFinite(lowest)
+        ? [
+            {
+              "@type": "PriceSpecification",
+              minPrice: lowest,
+              priceCurrency: "USD",
+            },
+          ]
+        : []),
+      ...perSqFt(
+        p.guards.perSqFt,
+        "gutter guards installed, cleaning included",
+      ),
+    ];
+  }
+  const addOn = p.addOns[slug as keyof typeof p.addOns];
+  if (addOn)
+    return [
+      {
+        "@type": "UnitPriceSpecification",
+        price: addOn.price,
+        priceCurrency: "USD",
+        unitText: `per ${addOn.unit}`,
+      },
+    ];
+  return null;
 }
 
 export function websiteSchema(b: Business = business): JsonLd {
@@ -172,7 +229,6 @@ export function websiteSchema(b: Business = business): JsonLd {
     "@type": "WebSite",
     "@id": websiteId,
     name: b.name,
-    alternateName: `${b.name} ${b.baseCity}`,
     url: absoluteUrl("/"),
     inLanguage: "en-US",
     publisher: { "@id": businessId },

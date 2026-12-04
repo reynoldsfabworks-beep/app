@@ -6,6 +6,8 @@ money is marked; decide on those yourself.
 ## 1. Deploy and domain
 
 - [ ] Project imported in Vercel with **Root Directory** `gutter-guys`.
+- [ ] **Settings > Git > Production Branch** set to the branch with this
+      site (the repository's default branch is a different app).
 - [ ] Vercel plan chosen. Hobby is for non-commercial use, so a business
       site generally needs a paid plan. **(costs money)**
 - [ ] `SITE_URL` set to `https://thegutter-guys.com` and redeployed.
@@ -21,11 +23,14 @@ money is marked; decide on those yourself.
 - [ ] Home, a service page, a county page, a city page, a guide and `/quote`
       load on your phone.
 - [ ] The phone number dials when tapped (header, sticky bottom bar, footer).
-- [ ] Send a test quote request with a photo; it arrives in `QUOTE_TO_EMAIL`.
+- [ ] Send a test quote request with a photo; it arrives at
+      thegutterguys@gmail.com.
 - [ ] Quote visit calendar (once the database, `ADMIN_PASSWORD` and email
       are set, see `docs/BOOKING_SETUP.md`): book a test visit on `/quote`,
       get the email with the calendar file, find it on `/admin`, block and
       unblock an hour, then cancel the visit.
+- [ ] Add your first real review on `/admin`, **Reviews**, and see it on the
+      home page.
 - [ ] `/robots.txt`, `/sitemap.xml` and `/llms.txt` show your real domain,
       not `localhost` or `vercel.app`.
 - [ ] No placeholder prices, photo slots or Google link boxes on the live

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { linkSecret } from "./adminAuth";
 import { bookingLive, bookingEnvPresent } from "./bookingStatus";
 import {
+  canEmailCustomers,
   emailConfig,
   isEmailConfigured,
   ownerAddresses,
@@ -41,6 +42,9 @@ function makeDeps(env: Record<string, string | undefined>): Deps | null {
     newId,
     notify: async (m) => {
       if (!isEmailConfigured(email)) return false;
+      // Resend's test sender reaches only the owner; customers still see
+      // their confirmation and cancel link on screen.
+      if (m.to !== "owner" && !canEmailCustomers(email)) return false;
       try {
         await sendEmail(email, {
           to: m.to === "owner" ? ownerAddresses(email) : [m.to],
