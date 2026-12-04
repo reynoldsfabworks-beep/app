@@ -355,9 +355,20 @@ fine as small jobs. These ones have their own rules:
   for pay. Check each city's rules before advertising hauling as its own
   service. Hauling debris from your own job is usually allowed. Take
   e-waste, paint, batteries and tires only to facilities that accept them.
-- **Lawn care.** Applying weed killer or other pesticides for pay needs a
-  license from the Department of Pesticide Regulation. Mowing and cleanup
-  don't.
+- **Yard care and landscaping** (its own page). Mowing, trimming, weeding
+  by hand, mulch and leaf cleanup need no license. Applying weed killer or
+  other pesticides for pay needs a license from the Department of Pesticide
+  Regulation, so the page says spraying is not included. New landscape
+  installs, irrigation and hardscape over $1,000 need a C-27 landscaping
+  license; the page leaves those out too.
+- **Leaf blowers.** Many Bay Area cities limit the hours blowers can run,
+  and some ban gas-powered blowers outright (Palo Alto, for one). Check
+  each city where you work. New gas-powered blowers and mowers can no
+  longer be sold in California, though ones you already own can still be
+  used.
+- **Hauling leaves and clippings.** Taking away green waste from your own
+  job is usually fine, but read the junk removal note below: some cities
+  give one company the right to haul for pay.
 
 Added December 4, 2026:
 
@@ -384,9 +395,12 @@ Added December 4, 2026:
 - **Trash can cleaning.** Water from washing bins is dirty and must never
   reach a storm drain. Collect it, or send it to a sanitary sewer drain with
   the owner's OK. Check each city's rules before you advertise it widely.
-- **Driveway stain removal.** Degreasers and oily runoff are exactly what
-  storm drain rules target. Block the drain, collect the runoff and use
-  products made for concrete.
+- **Driveways and concrete** (pressure washing, stain removal, sealing;
+  its own page). Degreasers and oily runoff are exactly what storm drain
+  rules target: block the drain, collect the runoff and use products made
+  for concrete. Sealcoating is on the $1,000 license list above. The page
+  says repairing cracked concrete and pouring new concrete or asphalt are
+  not included, because those need a license.
 - **Dog waste pickup.** Bag it and put it in the customer's garbage cart,
   never the green waste or compost cart, and never a storm drain. Clean
   your tools and shoes between yards so you do not carry dog diseases from

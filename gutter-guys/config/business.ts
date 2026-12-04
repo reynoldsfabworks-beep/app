@@ -415,6 +415,8 @@ export const business: Business = {
       "dryer-vent-cleaning",
       "soft-washing",
       "solar-panel-cleaning",
+      "driveway-and-concrete-cleaning",
+      "yard-care-and-landscaping",
     ],
   },
 };

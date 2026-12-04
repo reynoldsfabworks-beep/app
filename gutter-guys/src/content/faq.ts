@@ -164,6 +164,24 @@ export function getFaqs(): FaqItem[] {
           ],
         }
       : null,
+    enabled("driveway-and-concrete-cleaning")
+      ? {
+          id: "driveway-how-often",
+          question: "How often should a driveway be pressure washed?",
+          answer: [
+            "About once a year for most Bay Area driveways, often in spring after the rainy season leaves moss and grime behind. Shady spots, areas under trees and places where cars drip oil may need it more often. Sealing after a cleaning helps it stay clean longer.",
+          ],
+        }
+      : null,
+    enabled("yard-care-and-landscaping")
+      ? {
+          id: "yard-waste",
+          question: "What happens to the leaves and clippings?",
+          answer: [
+            "Your choice. We can mulch leaves into the lawn, bag everything for your green waste cart, or haul it away. Tell us what you prefer when you book.",
+          ],
+        }
+      : null,
     {
       id: "if-not-cleaned",
       question: "What happens if gutters are not cleaned?",

@@ -38,6 +38,7 @@ export function siteKeywords(): string[] {
     "overflowing gutters",
     ...services,
     ...services.map((s) => `${s} ${area}`),
+    ...enabledServices.flatMap((s) => s.keywords ?? []),
     ...counties
       .filter((c) => c.tier === "core")
       .map((c) => `gutter cleaning ${c.name}`),
@@ -62,8 +63,9 @@ export function placeKeywords(place: string): string[] {
     ...(offers("downspout-flushing") ? [`downspout cleaning ${place}`] : []),
     ...(offers("gutter-repair") ? [`gutter repair ${place}`] : []),
     ...enabledServices
-      .filter((s) => s.group === "home")
-      .map((s) => `${s.noun} ${place}`),
+      .filter((s) => s.group !== "gutters")
+      .flatMap((s) => [s.noun, ...(s.keywords ?? [])])
+      .map((k) => `${k} ${place}`),
     business.name,
   ]);
 }
@@ -75,6 +77,7 @@ export function serviceKeywords(service: ServiceConfig): string[] {
     `${service.noun} near me`,
     `${service.noun} ${area}`,
     `${service.noun} cost`,
+    ...(service.keywords ?? []).flatMap((k) => [k, `${k} ${area}`]),
     business.name,
   ]);
 }

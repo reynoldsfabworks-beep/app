@@ -100,7 +100,7 @@ export default async function HomePage() {
         heading={homeCopy.servicesHeading}
         tone={servicesTone}
       >
-        <ServicesGrid only={homePageServices} withHandyman />
+        <ServicesGrid only={homePageServices} withHandyman wide />
         <p className="mt-6">
           <Link href="/services" className="font-semibold underline">
             See all services

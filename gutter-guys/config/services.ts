@@ -25,9 +25,18 @@ export type ServiceConfig = {
     | "toolbox"
     | "vent"
     | "spray"
-    | "solar";
-  /** Gutter work, or other cleaning around the home. Groups the services page. */
-  group: "gutters" | "home";
+    | "solar"
+    | "driveway"
+    | "leaf";
+  /**
+   * Groups the services page: gutter work, driveways and concrete, or other
+   * cleaning around the home.
+   */
+  group: "gutters" | "concrete" | "yard" | "home";
+  /** A shorter name for lists of everything offered, e.g. "dryer vents". */
+  short?: string;
+  /** Extra search phrases for this service, e.g. "pressure washing". */
+  keywords?: string[];
 };
 
 export const services: ServiceConfig[] = [
@@ -83,6 +92,7 @@ export const services: ServiceConfig[] = [
     slug: "dryer-vent-cleaning",
     name: "Dryer Vent Cleaning",
     noun: "dryer vent cleaning",
+    short: "dryer vents",
     enabled: true,
     summary: "Lint cleared from the vent duct so your dryer can breathe.",
     icon: "vent",
@@ -101,10 +111,51 @@ export const services: ServiceConfig[] = [
     slug: "solar-panel-cleaning",
     name: "Solar Panel Cleaning",
     noun: "solar panel cleaning",
+    short: "solar panels",
     enabled: true,
     summary: "Dust, pollen and bird droppings washed off your panels.",
     icon: "solar",
     group: "home",
+  },
+  // Its own section on the services page (Jacob, Dec 4, 2026).
+  {
+    slug: "driveway-and-concrete-cleaning",
+    name: "Driveway and Concrete Cleaning",
+    noun: "driveway and concrete cleaning",
+    short: "driveways and concrete",
+    enabled: true,
+    summary:
+      "Pressure washing, oil and rust stain removal, and sealing for driveways, walkways and patios.",
+    icon: "driveway",
+    group: "concrete",
+    keywords: [
+      "pressure washing",
+      "driveway cleaning",
+      "concrete cleaning",
+      "oil stain removal",
+      "driveway sealcoating",
+    ],
+  },
+  // Its own section on the services page (Jacob, Dec 4, 2026).
+  {
+    slug: "yard-care-and-landscaping",
+    name: "Yard Care and Landscaping",
+    noun: "yard care and landscaping",
+    short: "yard care",
+    enabled: true,
+    summary:
+      "Mowing, trimming, weeding, fresh mulch, and leaf blowing and removal.",
+    icon: "leaf",
+    group: "yard",
+    keywords: [
+      "landscaping",
+      "lawn mowing",
+      "yard cleanup",
+      "leaf removal",
+      "leaf cleanup",
+      "weed pulling",
+      "mulching",
+    ],
   },
 ];
 
@@ -120,6 +171,8 @@ export const homePageServices = [
   "dryer-vent-cleaning",
   "soft-washing",
   "solar-panel-cleaning",
+  "driveway-and-concrete-cleaning",
+  "yard-care-and-landscaping",
 ];
 
 export type HandymanTask = {
@@ -146,7 +199,7 @@ export const handyman = {
   name: "Handyman Work",
   noun: "handyman work",
   summary:
-    "Repairs, pressure washing, trash cans, yard work, dog waste pickup, lighting, gates and more.",
+    "Repairs, trash can cleaning, dog waste pickup, stump grinding, lighting, gates and more.",
   icon: "toolbox" as const,
   groups: [
     {
@@ -169,25 +222,14 @@ export const handyman = {
           name: "Welding repairs",
           description: "Welding repairs on metal around the home and yard.",
         },
-        {
-          name: "Driveway coating and sealcoating",
-          description: "Coating and sealing to protect your driveway.",
-        },
       ],
     },
     {
       name: "Outside cleaning",
       tasks: [
-        // Soft washing (houses and fences) and solar panel cleaning have
-        // their own pages now, in the list above.
-        {
-          name: "Pressure washing",
-          description: "Driveways, walkways, patios and other hard surfaces.",
-        },
-        {
-          name: "Driveway stain removal",
-          description: "Oil, rust and tire marks lifted off concrete.",
-        },
+        // Soft washing, solar panels and driveway and concrete work
+        // (pressure washing, stain removal, sealcoating) have their own
+        // pages now, in the list above.
         {
           name: "Trash can cleaning",
           description: "Garbage, recycling and green bins washed out.",
@@ -197,10 +239,6 @@ export const handyman = {
     {
       name: "Yard work",
       tasks: [
-        {
-          name: "Lawn care and yard work",
-          description: "Mowing, cleanup and general yard work.",
-        },
         {
           name: "Stump grinding",
           description: "Tree stumps ground down below the surface.",

@@ -178,6 +178,20 @@ export const SolarIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const DrivewayIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 3 4 21M15 3l5 18" />
+    <path d="M12 5v2M12 10.5v3M12 17v4" />
+  </Icon>
+);
+
+export const LeafIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 20c0-9 6-15 15-16-.5 9.5-6.5 15-15 16z" />
+    <path d="M4 21l10-10" />
+  </Icon>
+);
+
 const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.Element> = {
   gutter: GutterIcon,
   downspout: DownspoutIcon,
@@ -188,6 +202,8 @@ const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.El
   vent: VentIcon,
   spray: SprayIcon,
   solar: SolarIcon,
+  driveway: DrivewayIcon,
+  leaf: LeafIcon,
 };
 
 export function ServiceIcon({ name, ...p }: IconProps & { name: ServiceConfig["icon"] }) {

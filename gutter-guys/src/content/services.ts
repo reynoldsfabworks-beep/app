@@ -604,4 +604,148 @@ export const serviceContent: Record<string, ServiceContent> = {
       body: "Book a solar panel cleaning. Calling is the quickest way to get on the schedule.",
     },
   },
+  "driveway-and-concrete-cleaning": {
+    heading: "Driveway and concrete cleaning",
+    title: "Driveway and Concrete Cleaning in the Bay Area",
+    description: `Pressure washing for Bay Area driveways, walkways and patios, plus oil, rust and tire mark removal and sealing. Call ${business.phone.display}.`,
+    answer:
+      "Driveway and concrete cleaning means pressure washing the dirt, moss and grime off driveways, walkways, patios and steps, and treating stains like oil, rust and tire marks. A clean slab looks newer and is less slippery when wet, and sealing it afterward helps it shrug off the next spill.",
+    includes: [
+      "Pressure washing driveways, walkways, patios and steps",
+      "Treating oil, rust and tire mark stains",
+      "Washing moss and grime out of cracks and joints",
+      "Sealing a concrete driveway or sealcoating an asphalt one, if you want it",
+      "Keeping wash water and cleaners out of the street and storm drains",
+    ],
+    excludes: [
+      "Repairing or replacing cracked concrete",
+      "Pouring new concrete or laying new asphalt",
+    ],
+    signs: [
+      "Oil drips or rust marks where cars park",
+      "Dark, dingy concrete, or green moss on the shady side",
+      "Walkways or steps that get slippery when wet",
+      "An asphalt driveway that has faded to gray",
+      "You are getting the house ready to sell",
+    ],
+    steps: [
+      {
+        title: "Look at the surface",
+        body: "Concrete, pavers and asphalt each need a different pressure and cleaner, so we check what you have and which stains bother you most.",
+      },
+      {
+        title: "Treat and wash",
+        body: "Stains are treated first, then the surface is pressure washed in even passes to avoid stripes.",
+      },
+      {
+        title: "Rinse, then seal if you want",
+        body: "Everything is rinsed. If you chose sealing, it goes on once the surface is dry.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Can old oil stains come out?",
+        blocks: [
+          p(
+            "Fresh oil comes out best. Older stains that have soaked deep into the concrete usually fade a lot but can leave a shadow, and rust marks from sprinklers or fertilizer need their own cleaner. We will tell you what to expect for your stains before we start.",
+          ),
+        ],
+      },
+      {
+        heading: "Should I seal my driveway after cleaning?",
+        blocks: [
+          p(
+            "It is optional, but it helps. On concrete, a sealer soaks in or forms a thin coat, so oil and water bead up instead of sinking in. On asphalt, a sealcoat brings back the dark color and protects the surface from sun and oil. Both need redoing every few years.",
+          ),
+        ],
+      },
+      {
+        heading: "Is pressure washing safe for concrete?",
+        blocks: [
+          p(
+            "For most concrete, yes, with the right nozzle held at a steady distance. Too much pressure up close can etch the surface or leave stripes, and pavers can lose the sand between them, which then needs topping up. Siding, stucco and wood fences get a gentler soft wash instead.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["driveway-how-often", "quote"],
+    guides: [],
+    cta: {
+      heading: "Driveway looking tired?",
+      body: "Book a driveway and concrete cleaning. Calling is the quickest way to get on the schedule.",
+    },
+  },
+  "yard-care-and-landscaping": {
+    heading: "Yard care and basic landscaping",
+    title: "Yard Care, Leaf Removal and Landscaping in the Bay Area",
+    description: `Basic landscaping for Bay Area homes: mowing, trimming, weeding, fresh mulch, and leaf blowing and removal. Call ${business.phone.display}.`,
+    answer:
+      "Yard care and basic landscaping covers the regular jobs that keep a yard tidy: mowing, trimming, pulling weeds, spreading fresh mulch, and blowing, mulching or hauling away fallen leaves. In the Bay Area, a fall leaf cleanup pairs well with a gutter cleaning, since the same trees fill both.",
+    includes: [
+      "Mowing lawns and trimming the edges",
+      "Trimming shrubs, hedges and overgrown edges",
+      "Pulling weeds by hand from beds, walkways and gravel",
+      "Spreading fresh mulch in garden beds",
+      "Blowing leaves off lawns, beds, patios and driveways",
+      "Mulching leaves into the lawn, or bagging and removing them",
+    ],
+    excludes: [
+      "Spraying weed killer or other pesticides",
+      "Tree removal and tall tree trimming",
+      "New landscape installs, irrigation and hardscape",
+    ],
+    signs: [
+      "The lawn is getting ahead of you",
+      "Weeds are coming up through beds, cracks and gravel",
+      "Bare, dry soil in beds that could use mulch",
+      "Leaves are piling up on the lawn, patio or driveway",
+      "You want the yard looking sharp for guests or a sale",
+    ],
+    steps: [
+      {
+        title: "Walk the yard",
+        body: "We go over what you want done and what to leave alone, like favorite plants or a wild corner.",
+      },
+      {
+        title: "Do the work",
+        body: "Mowing, trimming, weeding, mulch and leaves, in the order that makes the least mess.",
+      },
+      {
+        title: "Clean up",
+        body: "Clippings and leaves are blown off hard surfaces, then bagged, mulched or hauled away, as you prefer.",
+      },
+    ],
+    sections: [
+      {
+        heading: "When should leaves be cleaned up in the Bay Area?",
+        blocks: [
+          p(
+            "Most Bay Area trees drop their leaves from October through December, though some, like sycamores and liquidambars, keep going into January. One cleanup after most leaves have fallen, timed with a gutter cleaning, works for many yards. Under big trees, two or three visits keep leaves from smothering the lawn and clogging drains.",
+          ),
+        ],
+      },
+      {
+        heading: "Is it better to mulch leaves or remove them?",
+        blocks: [
+          p(
+            "A thin layer of leaves can be mulched into the lawn with the mower, which feeds the soil. Thick piles, wet mats and leaves on beds, patios and walkways are better removed, since they smother grass, stay slippery and wash into gutters and storm drains.",
+          ),
+        ],
+      },
+      {
+        heading: "How much mulch do garden beds need?",
+        blocks: [
+          p(
+            "Two to three inches is the usual rule for beds. Mulch holds moisture in through the dry season, keeps weeds down and keeps the soil cooler. Keep it a few inches back from tree trunks and the walls of the house. In fire-prone areas, use gravel or other noncombustible cover within five feet of the house instead of wood mulch.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["yard-waste", "quote"],
+    guides: [],
+    cta: {
+      heading: "Time for a yard cleanup?",
+      body: "Book yard care or a leaf cleanup. Calling is the quickest way to get on the schedule.",
+    },
+  },
 };

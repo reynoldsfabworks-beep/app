@@ -172,8 +172,12 @@ export default async function ServicePage({
       >
         <ServicesGrid
           exclude={service.slug}
-          group={service.group}
-          withHandyman={service.group === "home"}
+          group={
+            service.group === "gutters"
+              ? "gutters"
+              : ["concrete", "yard", "home"]
+          }
+          withHandyman={service.group !== "gutters"}
         />
         {guides.length > 0 ? (
           <ul className="mt-8 grid gap-2">

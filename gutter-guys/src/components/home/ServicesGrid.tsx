@@ -4,30 +4,34 @@ import { ArrowIcon, ServiceIcon } from "@/components/ui/icons";
 
 /**
  * One card per enabled service, plus a handyman card when asked for. `only`
- * picks and orders the services; `group` keeps one group (gutters or home).
+ * picks and orders the services; `group` keeps one group or several; `wide`
+ * fits four cards in a row on large screens.
  */
 export function ServicesGrid({
   exclude,
   only,
   group,
   withHandyman = false,
+  wide = false,
 }: {
   exclude?: string;
   only?: string[];
-  group?: ServiceConfig["group"];
+  group?: ServiceConfig["group"] | ServiceConfig["group"][];
   withHandyman?: boolean;
+  wide?: boolean;
 }) {
+  const groups = group === undefined ? null : Array.isArray(group) ? group : [group];
   const picked = only
     ? only.map((slug) => enabledServices.find((s) => s.slug === slug)).filter((s) => s !== undefined)
     : enabledServices;
   const services = [
     ...picked
-      .filter((s) => s.slug !== exclude && (!group || s.group === group))
+      .filter((s) => s.slug !== exclude && (!groups || groups.includes(s.group)))
       .map((s) => ({ ...s, href: `/services/${s.slug}` })),
     ...(withHandyman && handyman.enabled ? [{ ...handyman, href: `/services#${handyman.slug}` }] : []),
   ];
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={`grid gap-4 sm:grid-cols-2 ${wide ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {services.map((s) => (
         <li key={s.slug}>
           <Link

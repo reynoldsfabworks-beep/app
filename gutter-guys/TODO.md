@@ -15,8 +15,11 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    Read section 1 of `docs/LEGAL_REVIEW.md` about repair and handyman ads.
 4. **Services.** Done: you confirmed all five gutter services. Added on
    Dec 4, 2026, each with its own page: dryer vent cleaning, soft washing
-   (houses and fences) and solar panel cleaning. Driveway stain removal,
-   trash can cleaning and dog waste pickup are in the handyman list. To stop
+   (houses and fences), solar panel cleaning, driveway and concrete
+   cleaning (pressure washing, stain removal and sealing), and yard care
+   and landscaping (mowing, trimming, weeding, mulch, leaves). Driveways
+   and yard care each have their own section on the services page. Trash
+   can cleaning and dog waste pickup are in the handyman list. To stop
    offering one, set `enabled: false` in `config/services.ts` (or delete
    its handyman line). Its page, links, schema and FAQ answers go away with
    it. **Send the rest of your list** when your phone is charged.
@@ -27,8 +30,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 6. **What each service includes.** Read the "What does it include?" lists and
    the three "How it works" steps in `src/content/services.ts`, and the three
    home-page steps (`howItWorks` in `src/content/pages.ts`). Keep only what
-   you actually do. Read the three new pages first (dryer vents, soft
-   washing, solar panels): they describe how the job is done.
+   you actually do. Read the five new pages first (dryer vents, soft
+   washing, solar panels, driveways and concrete, yard care): they
+   describe how the job is done.
 7. **Quote form email.** Make a free Resend account with
    thegutterguys@gmail.com and add its API key in Vercel as `RESEND_API_KEY`.
    That is the only setting needed: emails go to thegutterguys@gmail.com.
