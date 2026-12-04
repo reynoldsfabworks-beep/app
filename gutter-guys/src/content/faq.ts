@@ -9,7 +9,9 @@ import { counties } from "@config/areas";
 import {
   formatList,
   formatMoney,
+  guardStartingPrice,
   pricesVisible,
+  rateLine,
   startingPrice,
 } from "@/lib/format";
 import { quoteVisitsOnline } from "@/lib/bookingStatus";
@@ -125,6 +127,7 @@ export function getFaqs(): FaqItem[] {
           ],
         }
       : null,
+    guardCostFaq(),
     enabled("downspout-flushing")
       ? {
           id: "downspout-flushing",
@@ -171,6 +174,20 @@ export function getFaqsById(ids: string[]): FaqItem[] {
 
 function enabled(slug: string): boolean {
   return enabledServices.some((s) => s.slug === slug);
+}
+
+/** Only when gutter guards are offered and priced on the site. */
+function guardCostFaq(): FaqItem | null {
+  const from = guardStartingPrice();
+  const guards = business.pricing.guards;
+  if (from === null || !guards) return null;
+  return {
+    id: "guard-cost",
+    question: "How much do gutter guards cost?",
+    answer: [
+      `Gutter guards with ${business.name} start at ${formatMoney(from)}, with the gutters cleaned before they go on. Like a cleaning, they are priced by the size of your home: ${rateLine(guards.perSqFt)}. ${visits ? "We confirm the guard type and exact price at the quote visit." : "We confirm the guard type and exact price before any work starts."}`,
+    ],
+  };
 }
 
 function costFaq(): FaqItem {

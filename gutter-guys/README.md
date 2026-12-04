@@ -100,10 +100,10 @@ Vercel's current pricing before you pick.
 
 | Name | Required | Value |
 | --- | --- | --- |
-| `SITE_URL` | Yes | `https://your-domain.com` (apex, https, no trailing slash) |
+| `SITE_URL` | Yes | `https://thegutter-guys.com` (apex, https, no trailing slash) |
 | `RESEND_API_KEY` | For the quote form | API key from Resend |
 | `QUOTE_TO_EMAIL` | For the quote form | The inbox that should get quote requests |
-| `QUOTE_FROM_EMAIL` | For the quote form | e.g. `Gutter Guys <quotes@your-domain.com>`, on a domain verified in Resend |
+| `QUOTE_FROM_EMAIL` | For the quote form | e.g. `Gutter Guys <quotes@thegutter-guys.com>`, on a domain verified in Resend |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | For the booking calendar | Added by Vercel when you connect Upstash for Redis; see `docs/BOOKING_SETUP.md` |
 | `ADMIN_PASSWORD` | For the booking calendar | Your password for `/admin`, 12+ characters (mark it Sensitive) |
 | `BOOKING_LINK_SECRET` | Optional | Long random text that signs customers' cancel links |
@@ -116,9 +116,9 @@ Vercel's current pricing before you pick.
 ### Connect your domain
 
 1. In the Vercel project, open **Settings > Domains**.
-2. Add your apex domain, e.g. `your-domain.com`.
-3. Add `www.your-domain.com` too. Set it to **redirect** to
-   `your-domain.com`, and pick **301 Moved Permanently** as the status code.
+2. Add your apex domain, e.g. `thegutter-guys.com`.
+3. Add `www.thegutter-guys.com` too. Set it to **redirect** to
+   `thegutter-guys.com`, and pick **301 Moved Permanently** as the status code.
    The site also redirects www to the apex on its own, as a backup.
 4. Vercel then shows the DNS records each domain needs. At your domain
    registrar's DNS settings, add:
@@ -133,7 +133,7 @@ Vercel's current pricing before you pick.
    TXT records alone; your email depends on them.
 6. Wait until Vercel shows both domains as valid. It issues the HTTPS
    certificate on its own. DNS changes can take from minutes to a few hours.
-7. Set `SITE_URL` to `https://your-domain.com` and redeploy.
+7. Set `SITE_URL` to `https://thegutter-guys.com` and redeploy.
 
 ### Redirect an old domain
 
@@ -193,7 +193,7 @@ the form except Resend's error status code if a send fails.
 After each production deploy that changes pages:
 
 ```bash
-SITE_URL=https://your-domain.com npm run indexnow
+SITE_URL=https://thegutter-guys.com npm run indexnow
 ```
 
 It reads the live sitemap and sends every URL to IndexNow (used by Bing and

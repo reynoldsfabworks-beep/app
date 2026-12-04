@@ -10,6 +10,8 @@ import {
   localParts,
   openSlots,
   slotsByDay,
+  timeRange,
+  wholeDay,
   zonedTimeToUtc,
 } from "@/lib/booking";
 import { blockSchema, visitSchema } from "@/lib/bookingSchema";
@@ -166,6 +168,15 @@ describe("open times", () => {
     expect(formatWindow(at("11:00"), TZ)).toBe("11 am to 1 pm");
     expect(formatWindow(at("12:00"), TZ)).toBe("12 to 2 pm");
     expect(formatWindow(at("08:30"), TZ)).toBe("8:30 to 10:30 am");
+    expect(formatWindow(at("05:00"), TZ)).toBe("5 to 7 am");
+    expect(formatWindow(at("21:00"), TZ)).toBe("9 to 11 pm");
+    expect(formatWindow(at("22:00"), TZ)).toBe("10 pm to midnight");
+  });
+
+  it("blocks time up to midnight", () => {
+    const r = timeRange("2026-12-09", "20:00", "24:00", TZ);
+    expect(r.end).toBe(wholeDay("2026-12-09", TZ).end);
+    expect(r.end - r.start).toBe(4 * 60 * 60 * 1000);
   });
 
   it("groups by day in order", () => {
@@ -290,6 +301,22 @@ describe("quote visit form rules", () => {
         note: "Dentist",
       }).success,
     ).toBe(true);
+    expect(
+      blockSchema.safeParse({
+        from: "2026-12-09",
+        allDay: false,
+        start: "21:00",
+        end: "24:00",
+      }).success,
+    ).toBe(true);
+    expect(
+      blockSchema.safeParse({
+        from: "2026-12-09",
+        allDay: false,
+        start: "24:00",
+        end: "24:00",
+      }).success,
+    ).toBe(false);
   });
 });
 

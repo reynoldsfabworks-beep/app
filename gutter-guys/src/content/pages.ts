@@ -15,6 +15,7 @@ import {
   capitalize,
   formatList,
   formatMoney,
+  guardStartingPrice,
   pricesVisible,
   startingPrice,
 } from "@/lib/format";
@@ -35,6 +36,8 @@ const callOrText = business.phone.texts ? "Call or text" : "Call";
 const free = business.freeQuotes ? "free " : "";
 /** Customers book quote visits on the calendar (or try it in a preview). */
 const visits = quoteVisitsOnline();
+/** Lowest gutter guard price when guards are priced on the site. */
+const guardsFrom = guardStartingPrice();
 /** "two-hour" from the booking rules. */
 const windowWords = (() => {
   const hours = (business.booking?.arrivalWindowMinutes ?? 120) / 60;
@@ -87,11 +90,20 @@ export const pages = {
   },
   pricing: {
     path: "/pricing",
-    title: "Gutter Cleaning Prices",
-    description: `What gutter cleaning costs with ${business.name}: priced by your home's square footage and stories, plus debris and access. Call ${phone}.`,
-    heading: "Gutter cleaning prices",
+    title:
+      guardsFrom === null
+        ? "Gutter Cleaning Prices"
+        : "Gutter Cleaning and Gutter Guard Prices",
+    description:
+      guardsFrom === null
+        ? `What gutter cleaning costs with ${business.name}: priced by your home's square footage and stories, plus debris and access. Call ${phone}.`
+        : `What gutter cleaning and gutter guards cost with ${business.name}: priced by your home's square footage and stories. Call ${phone}.`,
+    heading:
+      guardsFrom === null
+        ? "Gutter cleaning prices"
+        : "Gutter cleaning and gutter guard prices",
     answer: pricesVisible()
-      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}. The price is set by your home's size in square feet and how many stories it has, with heavy debris or hard access adding to it. ${visits ? `Book a ${free}quote visit and we will give you the exact price for your home.` : "Request a quote for your exact price."}`
+      ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}${guardsFrom === null ? "" : `, and gutter guards start at ${formatMoney(guardsFrom)} with a cleaning first`}. The price is set by your home's size in square feet and how many stories it has, with heavy debris or hard access adding to it. ${visits ? `Book a ${free}quote visit and we will give you the exact price for your home.` : "Request a quote for your exact price."}`
       : `${business.name} prices gutter cleaning by the size of your home in square feet and how many stories it has. Heavy debris and gutters that are hard to reach can add to the price. ${
           visits
             ? `Call ${phone} or book a ${free}quote visit, and we will come out and give you a price for your home.`

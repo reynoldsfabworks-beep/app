@@ -112,12 +112,12 @@ export type Business = {
 };
 
 /**
- * Price ranges for /pricing and structured data. Quotes happen at a visit,
- * so prices stay off the site unless you choose to publish them.
+ * Prices for /pricing and structured data. The exact price is still
+ * confirmed at the free quote visit.
  *
- * `published: false` keeps every number off the live (production) site.
- * Local and preview builds show them with a "placeholder prices" label so you
- * can check the tools. Replace the numbers, then set `published: true`.
+ * `published: false` keeps every number off the live (production) site;
+ * local and preview builds then show them with a "placeholder prices" label.
+ * `published: true` shows them everywhere.
  */
 /**
  * Free quote visits booked online. Bookings are kept in the site's own
@@ -168,6 +168,18 @@ export type Pricing = {
       defaultQty?: number;
     }
   >;
+  /**
+   * Gutter guard installation, priced per square foot of the home's living
+   * area like a cleaning. The price includes cleaning the gutters first.
+   * Leave out to quote guards only at the visit.
+   */
+  guards?: {
+    perSqFt: Record<1 | 2 | 3, number>;
+    /** Smallest total for a guard job. */
+    minimumJob: number;
+    /** What the price covers, shown under the guard price table. */
+    note?: string;
+  };
   /** Services priced only after seeing the home or photos. */
   quotedOnSite: string[];
 };
@@ -175,9 +187,9 @@ export type Pricing = {
 export const business: Business = {
   name: "Gutter Guys",
 
-  // Jacob: the business is an LLC (Dec 2026). TODO(owner): confirm this is
-  // the exact name on the Secretary of State filing.
-  legalName: "Gutter Guys LLC",
+  // Jacob (Dec 4, 2026): the name on the LLC filing. The site shows
+  // "Reynolds Fabworks LLC, doing business as Gutter Guys".
+  legalName: "Reynolds Fabworks LLC",
 
   // TODO(owner): confirm the city you are based in. Used in titles, H1s and
   // structured data as "Gutter Guys, <city> gutter cleaning".
@@ -223,7 +235,28 @@ export const business: Business = {
       "Saturday",
       "Sunday",
     ],
-    startTimes: ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00"],
+    // Jacob (Dec 4, 2026): arrival windows can start any hour from 5 am to
+    // 10 pm; the last window is 10 pm to midnight.
+    startTimes: [
+      "05:00",
+      "06:00",
+      "07:00",
+      "08:00",
+      "09:00",
+      "10:00",
+      "11:00",
+      "12:00",
+      "13:00",
+      "14:00",
+      "15:00",
+      "16:00",
+      "17:00",
+      "18:00",
+      "19:00",
+      "20:00",
+      "21:00",
+      "22:00",
+    ],
     arrivalWindowMinutes: 120,
     visitMinutes: 30,
     bufferMinutes: 60,
@@ -333,15 +366,17 @@ export const business: Business = {
   // TODO(owner, optional): final logo files in /public/brand.
   logoFiles: {},
 
+  // Jacob prices by the square foot of the home. Rates set Dec 4, 2026 from
+  // Bay Area price research; change any number and redeploy. Set
+  // `published: false` to take every price off the live site.
   pricing: {
-    // TODO(owner): replace every number below with your real prices, then set true.
-    published: false,
-    minimumJob: 150, // TODO(owner): placeholder
-    // Jacob prices by the square foot of the home (Dec 2026).
+    published: true,
+    minimumJob: 150,
+    // Gutter cleaning, dollars per sq ft of the home, by stories.
     perSqFt: {
-      1: 0.1, // TODO(owner): placeholder, dollars per sq ft, one story
-      2: 0.13, // TODO(owner): placeholder, dollars per sq ft, two stories
-      3: 0.17, // TODO(owner): placeholder, dollars per sq ft, three stories
+      1: 0.11,
+      2: 0.13,
+      3: 0.16,
     },
     homeSizes: [
       { id: "small", label: "Under 1,500 sq ft", sqft: [1000, 1500] },
@@ -355,13 +390,24 @@ export const business: Business = {
         unit: "downspout",
         price: 15,
         defaultQty: 4,
-      }, // TODO(owner): placeholder
+      },
       "roof-edge-debris-removal": {
         label: "Roof-edge debris removal",
         unit: "home",
         price: 75,
-      }, // TODO(owner): placeholder
+      },
     },
-    quotedOnSite: ["gutter-repair", "gutter-guard-installation"],
+    // Gutter guards, dollars per sq ft of the home, by stories. About $8.50
+    // per foot of gutter on a typical home, cleaning included.
+    guards: {
+      perSqFt: {
+        1: 0.85,
+        2: 1.0,
+        3: 1.2,
+      },
+      minimumJob: 400,
+      note: "Includes cleaning the gutters first. Prices are for standard screen or mesh guards. We choose the type with you at the quote visit.",
+    },
+    quotedOnSite: ["gutter-repair"],
   },
 };

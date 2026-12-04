@@ -8,11 +8,11 @@ money is marked; decide on those yourself.
 - [ ] Project imported in Vercel with **Root Directory** `gutter-guys`.
 - [ ] Vercel plan chosen. Hobby is for non-commercial use, so a business
       site generally needs a paid plan. **(costs money)**
-- [ ] `SITE_URL` set to `https://your-domain.com` and redeployed.
+- [ ] `SITE_URL` set to `https://thegutter-guys.com` and redeployed.
 - [ ] Apex A record and `www` CNAME added at the registrar, with values copied
       exactly from Vercel's Domains screen. Both domains show as valid.
-- [ ] `https://www.your-domain.com/any-page` redirects with a 301 to
-      `https://your-domain.com/any-page`.
+- [ ] `https://www.thegutter-guys.com/any-page` redirects with a 301 to
+      `https://thegutter-guys.com/any-page`.
 - [ ] Old domain (if any) added to the project and redirecting with a 301.
 - [ ] Web Analytics and Speed Insights enabled in the Vercel project.
 
@@ -42,7 +42,7 @@ money is marked; decide on those yourself.
 - [ ] **Search Console**: add a *Domain* property (verified with a DNS TXT
       record at your registrar), or a *URL prefix* property verified by
       putting the HTML tag's `content` value in `GOOGLE_SITE_VERIFICATION`.
-- [ ] Submit `https://your-domain.com/sitemap.xml` under **Sitemaps**.
+- [ ] Submit `https://thegutter-guys.com/sitemap.xml` under **Sitemaps**.
 - [ ] Use **URL Inspection > Request indexing** for the home page and your
       most important city pages.
 - [ ] **Rich Results Test** (search.google.com/test/rich-results) on the home
@@ -60,7 +60,7 @@ money is marked; decide on those yourself.
 - [ ] **Bing Webmaster Tools**: sign in and *Import from Google Search
       Console*, or verify with `BING_SITE_VERIFICATION`.
 - [ ] Submit the sitemap there too.
-- [ ] Run `SITE_URL=https://your-domain.com npm run indexnow`, and again after
+- [ ] Run `SITE_URL=https://thegutter-guys.com npm run indexnow`, and again after
       each deploy that changes pages.
 - [ ] **Bing Places for Business**: create or import the listing with the same
       name and phone.

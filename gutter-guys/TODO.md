@@ -5,8 +5,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 
 ## Before launch
 
-1. **Domain.** Buy or confirm the domain, connect it in Vercel (see README),
-   and set `SITE_URL=https://your-domain.com` in Vercel.
+1. **Domain.** Yours is **thegutter-guys.com**. Connect it in Vercel (see
+   README, "Connect your domain"), then set
+   `SITE_URL=https://thegutter-guys.com` in Vercel and redeploy.
 2. **Base city.** The site assumes **Newark**. It appears in every title, the
    home H1 and the structured data ("Gutter Guys, Newark gutter cleaning").
    Change `baseCity` in `config/business.ts` if that is wrong.
@@ -29,11 +30,13 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    asks people to call.
 8. **Email address.** Done: thegutterguys@gmail.com. Use it as
    `QUOTE_TO_EMAIL` in Vercel too, so quote requests land there.
-9. **Legal name.** Set to "Gutter Guys LLC" from what you told me. Check it
-   matches the exact name on your LLC filing with the California Secretary
-   of State (including any comma or "L.L.C."). If the registered name is
-   different, change `legalName`; the site then says "doing business as
-   Gutter Guys", and you may need a Fictitious Business Name statement.
+9. **Legal name.** Done: "Reynolds Fabworks LLC", the name on your LLC
+   filing. The footer, contact page and terms now say "Reynolds Fabworks
+   LLC, doing business as Gutter Guys". Because you trade as "Gutter Guys",
+   which differs from the LLC's name, California requires a **Fictitious
+   Business Name statement** for "Gutter Guys" with the Alameda County
+   Clerk-Recorder, plus a newspaper notice. See section 3 of
+   `docs/LEGAL_REVIEW.md`. **(small filing and newspaper fees)**
 10. **Hours.** Done: open 24 hours, 7 days a week, call or text.
 11. **Legal pages.** Have a California lawyer read the privacy policy, terms,
     cookie policy and accessibility statement (`src/content/legal.ts`) and
@@ -49,13 +52,14 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 
 ## Prices
 
-14. Prices are now by the square foot of the home, as you charge. Replace the
-    placeholder numbers under `pricing` in `config/business.ts`: minimum job,
-    the per-square-foot rate for 1, 2 and 3+ stories, and the add-on prices.
-    Then set `published: true` if you want the price table on the pricing
-    page. Until you do, the live site shows no prices anywhere and asks
-    people to book a free quote visit, and the structured data has no price
-    range. Quotes are given in person, so publishing prices is optional.
+14. Done: prices are published, by the square foot of the home. Gutter
+    cleaning is $0.11, $0.13 and $0.16 per sq ft for 1, 2 and 3+ stories
+    ($150 minimum), downspout flushing $15 each, roof-edge debris removal
+    $75. Gutter guards are $0.85, $1.00 and $1.20 per sq ft ($400 minimum),
+    with a cleaning first. All of it is under `pricing` in
+    `config/business.ts`; change any number and redeploy. To take every
+    price off the live site, set `published: false`. Gutter repair is still
+    quoted after you see the job.
 
 ## Quote visit calendar
 
@@ -63,8 +67,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     Vercel, set `ADMIN_PASSWORD`, and set up Resend email (item 7). About 10
     minutes; follow `docs/BOOKING_SETUP.md`. Then sign in at `/admin`.
     Booking hours are in `booking` in `config/business.ts` (now: every day,
-    arrival windows starting 8 am to 2 pm, 24 hours' notice, 30-minute
-    visits with an hour of travel after each).
+    two-hour arrival windows starting every hour from 5 am to 10 pm, so
+    the last is 10 pm to midnight; 24 hours' notice; 30-minute visits with
+    an hour of travel after each).
 16. **Customer confirmation emails** need your own domain verified in Resend
     (item 1). Until then, only you get booking emails, and customers get
     their confirmation on screen.

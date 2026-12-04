@@ -109,6 +109,8 @@ export function addDays(date: string, days: number): string {
 const SLOT_ID = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/;
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** An end time: any TIME_RE time, or "24:00" for midnight at the end of the day. */
+export const END_TIME_RE = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
 
 /** Minutes each visit holds in the calendar: the visit plus travel time. */
 export const heldMinutes = (b: Booking) => b.visitMinutes + b.bufferMinutes;
@@ -169,7 +171,7 @@ export function wholeDay(date: string, timeZone: string): Interval {
   };
 }
 
-/** A local time range on one day, e.g. 09:00 to 13:30. */
+/** A local time range on one day, e.g. 09:00 to 13:30. "24:00" ends at midnight. */
 export function timeRange(
   date: string,
   from: string,
@@ -178,7 +180,10 @@ export function timeRange(
 ): Interval {
   return {
     start: zonedTimeToUtc(date, from, timeZone),
-    end: zonedTimeToUtc(date, to, timeZone),
+    end:
+      to === "24:00"
+        ? zonedTimeToUtc(addDays(date, 1), "00:00", timeZone)
+        : zonedTimeToUtc(date, to, timeZone),
   };
 }
 
@@ -189,7 +194,7 @@ export function formatClock(time: string): string {
   return `${h12}${m ? `:${pad(m)}` : ""} ${h < 12 ? "am" : "pm"}`;
 }
 
-/** "8 to 10 am", "11 am to 1 pm" */
+/** "8 to 10 am", "11 am to 1 pm", "10 pm to midnight" */
 export function formatWindow(
   slot: Pick<Slot, "start" | "arrivalEnd">,
   timeZone: string,
@@ -197,6 +202,7 @@ export function formatWindow(
   const from = localParts(slot.start, timeZone).time;
   const to = localParts(slot.arrivalEnd, timeZone).time;
   const a = formatClock(from);
+  if (to === "00:00") return `${a} to midnight`;
   const b = formatClock(to);
   const sameHalf =
     Number(from.slice(0, 2)) < 12 === Number(to.slice(0, 2)) < 12;

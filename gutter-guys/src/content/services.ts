@@ -254,7 +254,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
       {
         title: "Choose a guard",
-        body: "We walk through the options and their trade-offs, and quote the job after seeing the home or photos.",
+        body: "We walk through the options and their trade-offs, and confirm the exact price at the quote visit.",
       },
       {
         title: "Clean, then install",
@@ -310,7 +310,7 @@ export const serviceContent: Record<string, ServiceContent> = {
         ],
       },
     ],
-    faqIds: ["gutter-guards", "how-often"],
+    faqIds: ["gutter-guards", "guard-cost", "how-often"],
     guides: ["are-gutter-guards-worth-it"],
   },
 

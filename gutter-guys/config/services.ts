@@ -102,7 +102,8 @@ export const handyman = {
         },
         {
           name: "Gate repair and maintenance",
-          description: "Gates and gate openers of all kinds. Trained by Econ.",
+          description:
+            "Gates and gate openers of all kinds. Trained by Encon Electronics.",
         },
         {
           name: "Garage door repair and maintenance",

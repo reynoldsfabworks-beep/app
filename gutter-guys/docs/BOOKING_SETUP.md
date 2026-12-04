@@ -14,7 +14,7 @@ Customers book a free quote visit on the quote page themselves:
    gave an email, they get the same by email (once step 4 below is done).
 
 Your own calendar page is **`/admin`** on your site (for example
-`https://your-domain.com/admin`). Sign in with your owner password to:
+`https://thegutter-guys.com/admin`). Sign in with your owner password to:
 
 - see every upcoming quote visit with the customer's name, phone, address,
   what they want quoted and their notes, with Call, Text and Map buttons;
@@ -83,7 +83,8 @@ Booking emails use the same Resend settings as the quote form:
 
 - **You** get every booking and cancellation as soon as these are set.
 - **Customers** get their confirmation email only once your own domain is
-  verified in Resend and `QUOTE_FROM_EMAIL` uses it. Until then they still
+  verified in Resend and `QUOTE_FROM_EMAIL` uses it, for example
+  `Gutter Guys <quotes@thegutter-guys.com>`. Until then they still
   see the confirmation, calendar file and cancel link on screen.
 
 Booking goes live only when email works, so a booking can never reach the
@@ -109,7 +110,7 @@ In `config/business.ts`, under `booking`:
 | Setting | Now | Meaning |
 | --- | --- | --- |
 | `days` | every day | Days people can book a visit |
-| `startTimes` | 8 am to 2 pm, every hour | When arrival windows start |
+| `startTimes` | 5 am to 10 pm, every hour | When arrival windows start (the last is 10 pm to midnight) |
 | `arrivalWindowMinutes` | 120 | So a visit says "8 to 10 am" |
 | `visitMinutes` | 30 | How long a quote visit takes |
 | `bufferMinutes` | 60 | Travel time kept free after each visit |

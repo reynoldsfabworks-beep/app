@@ -11,7 +11,12 @@ import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { getFaqsById } from "@/content/faq";
 import { getGuide } from "@/content/guides";
 import { pages } from "@/content/pages";
-import { formatMoney, pricesVisible } from "@/lib/format";
+import {
+  formatMoney,
+  guardStartingPrice,
+  pricesVisible,
+  rateLine,
+} from "@/lib/format";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -25,7 +30,13 @@ export default function PricingPage() {
   const factors = getGuide("gutter-cleaning-cost-bay-area")?.sections.find(
     (s) => s.heading.startsWith("What affects"),
   );
-  const faqs = getFaqsById(["cost", "quote", "photos"]);
+  const guardsFrom = guardStartingPrice();
+  const guards = guardsFrom === null ? undefined : pricing.guards;
+  const faqs = getFaqsById(["cost", "guard-cost", "quote", "photos"]);
+  // Alternate white and off-white down the page.
+  const tones = ["white", "off-white"] as const;
+  let n = 0;
+  const nextTone = () => tones[n++ % 2];
   const addOns = Object.entries(pricing.addOns).filter(([slug]) =>
     enabledServices.some((s) => s.slug === slug),
   );
@@ -50,8 +61,13 @@ export default function PricingPage() {
           id="ranges"
           heading="What does gutter cleaning cost?"
           intro="Typical ranges for a standard cleaning. Your quote may be higher or lower after we see the home."
+          tone={nextTone()}
         >
           <PriceTable />
+          <p className="mt-4 max-w-3xl">
+            Priced at {rateLine(pricing.perSqFt)}, with a{" "}
+            {formatMoney(pricing.minimumJob)} minimum.
+          </p>
           {addOns.length > 0 || onSite.length > 0 ? (
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {addOns.map(([slug, a]) => (
@@ -76,11 +92,27 @@ export default function PricingPage() {
         </Section>
       ) : null}
 
+      {guards ? (
+        <Section
+          id="guards"
+          heading="What do gutter guards cost?"
+          intro={`Gutter guards start at ${formatMoney(guardsFrom ?? guards.minimumJob)} and are priced by home size and stories, like a cleaning.`}
+          tone={nextTone()}
+        >
+          <PriceTable kind="guards" />
+          <p className="mt-4 max-w-3xl">
+            Priced at {rateLine(guards.perSqFt)}. Small jobs have a{" "}
+            {formatMoney(guards.minimumJob)} minimum.
+            {guards.note ? ` ${guards.note}` : null}
+          </p>
+        </Section>
+      ) : null}
+
       {factors ? (
         <Section
           id="factors"
           heading="What affects the price?"
-          tone={showPrices ? "off-white" : "white"}
+          tone={nextTone()}
         >
           <div className="prose-gg max-w-3xl">
             {factors.blocks.map((b, i) => (
@@ -90,11 +122,7 @@ export default function PricingPage() {
         </Section>
       ) : null}
 
-      <Section
-        id="faq"
-        heading="Pricing questions"
-        tone={showPrices && factors ? "white" : "off-white"}
-      >
+      <Section id="faq" heading="Pricing questions" tone={nextTone()}>
         <FaqList items={faqs} />
       </Section>
 

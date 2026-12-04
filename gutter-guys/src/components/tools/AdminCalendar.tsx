@@ -13,12 +13,20 @@ const navyButton =
 const outlineButton =
   "inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-navy px-5 py-2 font-semibold text-navy hover:bg-navy hover:text-white disabled:opacity-70";
 
-/** Times for blocking part of a day, every half hour from 6 am to 9 pm. */
-const TIMES = Array.from({ length: 31 }, (_, i) => {
-  const m = 6 * 60 + i * 30;
-  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-});
+/**
+ * Times for blocking part of a day, every half hour: "From" runs 5 am to
+ * 11:30 pm and "Until" 5:30 am to midnight ("24:00"), matching the booking
+ * hours (arrival windows start 5 am to 10 pm).
+ */
+const halfHours = (fromMinutes: number, count: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const m = fromMinutes + i * 30;
+    return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  });
+const FROM_TIMES = halfHours(5 * 60, 38);
+const UNTIL_TIMES = halfHours(5 * 60 + 30, 38);
 const timeLabel = (t: string) => {
+  if (t === "24:00") return "midnight";
   const [h, m] = t.split(":").map(Number);
   return `${h % 12 === 0 ? 12 : h % 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
 };
@@ -615,7 +623,7 @@ function TimeOffForm({
               onChange={(e) => setStart(e.target.value)}
               className={inputClass}
             >
-              {TIMES.map((t) => (
+              {FROM_TIMES.map((t) => (
                 <option key={t} value={t}>
                   {timeLabel(t)}
                 </option>
@@ -632,7 +640,7 @@ function TimeOffForm({
               onChange={(e) => setEnd(e.target.value)}
               className={inputClass}
             >
-              {TIMES.map((t) => (
+              {UNTIL_TIMES.map((t) => (
                 <option key={t} value={t}>
                   {timeLabel(t)}
                 </option>

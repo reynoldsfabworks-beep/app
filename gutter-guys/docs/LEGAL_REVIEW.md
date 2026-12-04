@@ -83,11 +83,14 @@ same thing without the overlap. It is a one-line change to `tagline` in
 
 ## 3. Business name
 
-- **Fictitious business name (DBA).** If you trade as "Gutter Guys" and that
-  is not your legal name or your registered LLC/corporation name, California
-  requires a Fictitious Business Name statement with the county clerk
-  (Alameda County, if Newark is your base) within 40 days of starting, and a
-  newspaper notice (B&P Code 17910 and following).
+- **Fictitious business name (DBA): needed.** Your LLC is registered as
+  "Reynolds Fabworks LLC" and trades as "Gutter Guys", so California
+  requires a Fictitious Business Name statement for "Gutter Guys" with the
+  Alameda County Clerk-Recorder (Newark is your base) within 40 days of
+  starting to use the name, then a notice in a local newspaper once a week
+  for four weeks, and proof of publication filed with the county (B&P Code
+  17910 and following). The statement lasts five years. Banks often ask for
+  it before opening an account in the "Gutter Guys" name.
 - **Trademark.** "Gutter Guys" is used by many gutter companies across the
   country, and some may hold a registered trademark. Search the USPTO
   trademark database (tmsearch.uspto.gov) and the California Secretary of
@@ -268,6 +271,16 @@ badly.
 **Your part.** Ask your lawyer whether you want a written job agreement or
 estimate template. It's required for licensed jobs over $500.
 
+**Published prices (Dec 2026).** The pricing page now shows your
+per-square-foot rates and "starts at" prices for gutter cleaning and gutter
+guards. California's false advertising law (B&P Code 17500) and the FTC's
+bait advertising guides expect advertised prices to be real: charge them
+for a standard job, and don't advertise a starting price you rarely
+charge. When a job costs more (heavy debris, steep roof, a premium guard),
+say so and give the new price **before** starting, as the site promises.
+To pull every price off the site, set `published: false` in
+`config/business.ts`.
+
 ## 13. Giving back and hiring
 
 The About page says Gutter Guys gives back through donations and charity and
@@ -333,13 +346,12 @@ fine as small jobs. These ones have their own rules:
   don't.
 - **Stump grinding.** Call 811 (DigAlert) before grinding, so buried gas,
   water and power lines get marked.
-- **"Trained by Econ."** The gate service now says this instead of
-  "LiftMaster certified". Saying you were trained is fine if it's true. Use
-  the trainer's or program's exact name and spelling, keep proof of the
-  training (a certificate or a receipt), and don't use their logo without
-  permission. If Econ is a brand name, it may be a trademark: naming it to
-  describe your training is fine, but don't suggest you are part of them or
-  endorsed by them.
+- **"Trained by Encon Electronics."** The gate service says this instead
+  of "LiftMaster certified". Saying you were trained is fine if it's true.
+  Keep proof of the training (a certificate or a receipt), and don't use
+  their logo without permission. Encon Electronics is a company name and
+  may be a trademark: naming it to describe your training is fine, but
+  don't suggest you are part of them or endorsed by them.
 - **Your insurance.** General liability policies cover listed kinds of
   work. Ask your agent to confirm in writing that yours covers every
   service on the site. Welding, auto repair, tree and stump work, solar
@@ -362,7 +374,7 @@ Honor it every time someone asks within those 3 days.
 ## 16. Free quote visits booked online
 
 Customers book a free quote visit on the site's own calendar; there are no
-online prices or payments. The terms are in `src/content/legal.ts` (the
+online payments, and the prices on the site are guides (section 12). The terms are in `src/content/legal.ts` (the
 "What if I book a quote visit online?" section of the terms) and the
 privacy policy covers the booking data. Points to know:
 
@@ -396,13 +408,15 @@ privacy policy covers the booking data. Points to know:
 
 ## 17. Your LLC
 
-The site names "Gutter Guys LLC" in the footer, the contact page and the
-terms. Check the exact name on your Articles of Organization. An LLC owes
+The site names "Reynolds Fabworks LLC, doing business as Gutter Guys" in
+the footer, the contact page and the terms, from the name on your LLC
+filing. An LLC owes
 California's annual franchise tax and files a Statement of Information every
 two years; missing these can suspend the LLC, which weakens the liability
-protection. Sign contracts and quotes in the LLC's name ("Gutter Guys LLC,
-by Jacob Reynolds, Manager or Member"), and keep business money in an LLC
-bank account, so the LLC, not you personally, is the party to each job.
+protection. Sign contracts and quotes in the LLC's name ("Reynolds
+Fabworks LLC dba Gutter Guys, by Jacob Reynolds, Manager or Member"), and
+keep business money in an LLC bank account, so the LLC, not you
+personally, is the party to each job.
 
 ---
 
@@ -410,7 +424,7 @@ bank account, so the LLC, not you personally, is the party to each job.
 
 - [x] Decide on license wording (section 1): no license, nothing said. Revisit if you keep advertising repair and handyman work
 - [ ] Decide: keep "home care" or switch to "home maintenance" (section 2)
-- [ ] File a Fictitious Business Name statement, if needed (section 3)
+- [ ] File a Fictitious Business Name statement for "Gutter Guys" in Alameda County, and publish the notice (section 3)
 - [ ] Run a trademark search on "Gutter Guys" (section 3)
 - [ ] Get city business licenses where you work (section 3)
 - [ ] Confirm the 12-month quote retention, and set a reminder to delete (section 4)
@@ -425,5 +439,6 @@ bank account, so the LLC, not you personally, is the party to each job.
 - [x] Add a time limit to the re-clean promise (section 15): 3 days
 - [x] Read and confirm the booking terms: free cancellation, the late-arrival promise, weather moves (section 16)
 - [ ] Keep `ADMIN_PASSWORD` private, and delete old booking emails on the quote schedule (section 16)
-- [ ] Confirm the exact LLC name, and keep its yearly filings current (section 17)
-- [ ] Keep proof of your Econ training, and confirm the name and spelling (section 14)
+- [x] Exact LLC name: Reynolds Fabworks LLC (section 17)
+- [ ] Keep the LLC's yearly filings current (section 17)
+- [ ] Keep proof of your Encon Electronics training (section 14)

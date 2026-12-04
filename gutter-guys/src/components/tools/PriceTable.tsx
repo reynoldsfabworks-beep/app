@@ -1,30 +1,54 @@
 import { business } from "@config/business";
-import { estimate } from "@/lib/estimate";
+import { estimate, guardEstimate } from "@/lib/estimate";
 import {
   formatMoney,
   pricesArePlaceholders,
   pricesVisible,
 } from "@/lib/format";
 
+const copy = {
+  cleaning: {
+    label: "Typical gutter cleaning prices",
+    caption: "Typical gutter cleaning prices by home size",
+  },
+  guards: {
+    label: "Typical gutter guard prices",
+    caption: "Typical gutter guard installation prices by home size",
+  },
+};
+
 /**
- * Typical gutter cleaning ranges by home size and stories, computed from the
- * pricing in config/business.ts. Renders nothing on the live site until real
- * prices are published.
+ * Typical price ranges by home size and stories for a gutter cleaning or for
+ * gutter guards, computed from the pricing in config/business.ts. Renders
+ * nothing on the live site until real prices are published.
  */
-export function PriceTable() {
+export function PriceTable({
+  kind = "cleaning",
+}: {
+  kind?: "cleaning" | "guards";
+}) {
   if (!pricesVisible()) return null;
   const pricing = business.pricing;
+  if (kind === "guards" && !pricing.guards) return null;
   const stories = [1, 2, 3] as const;
+  const price = (s: (typeof stories)[number], id: string) =>
+    kind === "guards"
+      ? guardEstimate(pricing, { stories: s, size: { kind: "home", id } })
+      : estimate(pricing, {
+          stories: s,
+          size: { kind: "home", id },
+          addOns: {},
+        });
   return (
     <div className="grid gap-3">
       <div
         className="table-wrap"
         role="region"
-        aria-label="Typical gutter cleaning prices"
+        aria-label={copy[kind].label}
         tabIndex={0}
       >
         <table>
-          <caption>Typical gutter cleaning prices by home size</caption>
+          <caption>{copy[kind].caption}</caption>
           <thead>
             <tr>
               <th scope="col">Home size</th>
@@ -42,11 +66,7 @@ export function PriceTable() {
               <tr key={h.id}>
                 <th scope="row">{h.label}</th>
                 {stories.map((s) => {
-                  const r = estimate(pricing, {
-                    stories: s,
-                    size: { kind: "home", id: h.id },
-                    addOns: {},
-                  });
+                  const r = price(s, h.id);
                   return (
                     <td key={s}>
                       {r

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { business, type Pricing } from "@config/business";
-import { estimate } from "@/lib/estimate";
+import { estimate, guardEstimate } from "@/lib/estimate";
 import { formatHours } from "@/lib/hours";
 import { formatList, pricesVisible } from "@/lib/format";
 import {
@@ -81,6 +81,28 @@ describe("estimate", () => {
         size: { kind: "home", id: "nope" },
         addOns: {},
       }),
+    ).toBeNull();
+  });
+
+  it("prices gutter guards per square foot with their own minimum", () => {
+    const withGuards: Pricing = {
+      ...pricing,
+      guards: { perSqFt: { 1: 0.8, 2: 1, 3: 1.2 }, minimumJob: 400 },
+    };
+    expect(
+      guardEstimate(withGuards, {
+        stories: 2,
+        size: { kind: "home", id: "m" },
+      })?.total,
+    ).toEqual([1000, 2000]);
+    const small = guardEstimate(withGuards, {
+      stories: 1,
+      size: { kind: "sqft", sqft: 450 },
+    });
+    expect(small?.total).toEqual([400, 400]);
+    expect(small?.minimumApplied).toBe(true);
+    expect(
+      guardEstimate(pricing, { stories: 1, size: { kind: "home", id: "m" } }),
     ).toBeNull();
   });
 

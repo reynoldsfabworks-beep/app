@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { serviceOptions } from "./quoteSchema";
-import { DATE_RE, TIME_RE } from "./booking";
+import { DATE_RE, END_TIME_RE, TIME_RE } from "./booking";
 
 /** What a quote visit can be for: every offered service, plus "Not sure yet". */
 export const visitServiceOptions = serviceOptions;
@@ -99,7 +99,7 @@ export const blockSchema = z
     to: z.string().regex(DATE_RE, "Please pick an end date.").optional(),
     allDay: z.boolean(),
     start: z.string().regex(TIME_RE).optional(),
-    end: z.string().regex(TIME_RE).optional(),
+    end: z.string().regex(END_TIME_RE).optional(),
     note: z
       .string()
       .trim()
