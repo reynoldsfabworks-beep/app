@@ -4,6 +4,7 @@ import { ArrowIcon } from "@/components/ui/icons";
 import { NextOpening } from "./NextOpening";
 import { bookingMode } from "@/lib/bookingStatus";
 import { jobsOnline } from "@/lib/cta";
+import type { JobChoice } from "@/lib/heroChoices";
 import { isAlwaysOpen } from "@/lib/hours";
 
 /**
@@ -134,15 +135,6 @@ export function RatherTalk({
     </p>
   );
 }
-
-/** One job in the quick price form's picker. */
-export type JobChoice = {
-  label: string;
-  /** Service slug for the quote form; "" for no service. */
-  service: string;
-  /** Offer id for the booking form; leave out for no offer. */
-  offer?: string;
-};
 
 /** A white card with a heading, the ZIP form and a call line. */
 export function QuickQuoteCard({

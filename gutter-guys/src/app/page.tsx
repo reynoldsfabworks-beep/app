@@ -2,12 +2,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { business } from "@config/business";
 import { counties } from "@config/areas";
-import { offers } from "@config/offers";
-import {
-  enabledServices,
-  getService,
-  homePageServices,
-} from "@config/services";
+import { homePageServices } from "@config/services";
 import { WaysToSave } from "@/components/content/WaysToSave";
 import { FaqList } from "@/components/content/FaqList";
 import { HowItWorks } from "@/components/home/HowItWorks";
@@ -17,25 +12,20 @@ import { TrustStrip } from "@/components/home/TrustStrip";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { QuickQuoteCard, type JobChoice } from "@/components/tools/QuickQuote";
+import { QuickQuoteCard } from "@/components/tools/QuickQuote";
 import { CallButton, QuoteButton, TextButton } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
 import { getFaqsById } from "@/content/faq";
 import { homeCopy, howItWorks, pages, whyChooseUs } from "@/content/pages";
-import {
-  homeSeasonFor,
-  jobChipLabels,
-  type HomeSeason,
-} from "@/content/seasonal";
+import { homeSeasonFor } from "@/content/seasonal";
 import { countyPath } from "@/lib/areas";
 import { jobsOnline } from "@/lib/cta";
-import { getOffer, dollars, offersFor } from "@/lib/jobPrice";
+import { heroChoices, heroPrices } from "@/lib/heroChoices";
 import { bayAreaMonth } from "@/lib/season";
 import { showPlaceholders } from "@/lib/site";
 import { publicReviews } from "@/lib/publicReviews";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
-import { startingPriceFor } from "@/lib/startingPrice";
 
 const copy = pages.home;
 
@@ -46,46 +36,6 @@ async function currentMonth(): Promise<number> {
   "use cache";
   cacheLife("days");
   return bayAreaMonth(new Date());
-}
-
-/** The season's job, then the next two featured jobs, then "Something else". */
-function heroChoices(season: HomeSeason): JobChoice[] {
-  const first = getOffer(season.offer)?.service;
-  const slugs = [...new Set([first ?? "", ...season.featured])]
-    .filter(
-      (s) =>
-        jobChipLabels[s] &&
-        enabledServices.some((e) => e.slug === s) &&
-        offersFor(s).length > 0,
-    )
-    .slice(0, 3);
-  return [
-    ...slugs.map((s) => ({
-      label: jobChipLabels[s],
-      service: s,
-      // The season's own offer, else the service's main offer, as ctaFor picks it.
-      offer:
-        s === first
-          ? season.offer
-          : (offers.find((o) => o.service === s) ?? offersFor(s)[0]).id,
-    })),
-    { label: "Something else", service: "" },
-  ];
-}
-
-/** "Gutter cleaning from $150 and window cleaning from $129.", or "". */
-function heroPrices(choices: JobChoice[]): string {
-  const parts = choices
-    .filter((c) => c.service)
-    .slice(0, 2)
-    .flatMap((c) => {
-      const from = startingPriceFor(c.service);
-      const noun = getService(c.service)?.noun;
-      return from && noun ? [`${noun} from ${dollars(from)}`] : [];
-    });
-  if (parts.length === 0) return "";
-  const text = parts.join(" and ");
-  return `${text[0].toUpperCase()}${text.slice(1)}.`;
 }
 
 /**
