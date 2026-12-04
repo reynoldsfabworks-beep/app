@@ -16,6 +16,7 @@ import {
   priceLines,
   priceText,
   quoteJob,
+  sameVisitExtras,
   serviceFromPrice,
   type JobInput,
 } from "@/lib/jobPrice";
@@ -406,5 +407,34 @@ describe("quote visits stay near the base", () => {
       }),
     );
     expect(r).toEqual({ ok: false, error: "outside_visit_zone" });
+  });
+});
+
+describe("same-visit extras", () => {
+  it("lists the cheaper add-ons for a gutter cleaning, priced from config", () => {
+    const gutter = offers.find((o) => o.id === "gutter-cleaning")!;
+    const windows = gutter.extras.find(
+      (e) => e.id === "windows-outside-same-visit",
+    )!;
+    expect(sameVisitExtras(gutter)).toContainEqual({
+      name: "Outside window cleaning",
+      price: `${priceText(windows.price)} a window`,
+    });
+  });
+
+  it("each same-visit price is below the job on its own", () => {
+    const outside = offers.find((o) => o.id === "window-cleaning-outside")!;
+    const gutter = offers.find((o) => o.id === "gutter-cleaning")!;
+    const windows = gutter.extras.find(
+      (e) => e.id === "windows-outside-same-visit",
+    )!;
+    expect(outside.measure.kind).toBe("count");
+    if (outside.measure.kind === "count")
+      expect(windows.price).toBeLessThan(outside.measure.each);
+  });
+
+  it("is empty for a job with none", () => {
+    const solar = offers.find((o) => o.service === "solar-panel-cleaning")!;
+    expect(sameVisitExtras(solar)).toEqual([]);
   });
 });

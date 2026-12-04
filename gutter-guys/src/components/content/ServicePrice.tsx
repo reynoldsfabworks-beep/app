@@ -1,17 +1,35 @@
 import Link from "next/link";
 import { business } from "@config/business";
 import { jobsOnline } from "@/lib/cta";
-import { formatMoney, guardStartingPrice, pricesVisible } from "@/lib/format";
-import { dollars, fromPrice, offersFor } from "@/lib/jobPrice";
+import {
+  formatList,
+  formatMoney,
+  guardStartingPrice,
+  pricesVisible,
+} from "@/lib/format";
+import { dollars, fromPrice, offersFor, sameVisitExtras } from "@/lib/jobPrice";
 import { workPromise } from "@/lib/workPromise";
+import type { Offer } from "@config/offers";
 
 type Row = {
   name: string;
   from: string;
   note: string;
+  /** "Same visit: dryer vent cleaning for $99 and ..." */
+  sameVisit?: string;
   href: string;
   cta: string;
 };
+
+/** "Same visit: dryer vent cleaning for $99 and ...", or undefined. */
+function sameVisitLine(offer: Offer): string | undefined {
+  const list = sameVisitExtras(offer).map(
+    (e) => `${e.name.toLowerCase()} for ${e.price}`,
+  );
+  return list.length > 0
+    ? `Add at the same visit: ${formatList(list)}.`
+    : undefined;
+}
 
 /** The price lines for a service page; empty when prices are off or it has none. */
 function priceRows(slug: string): Row[] {
@@ -24,6 +42,7 @@ function priceRows(slug: string): Row[] {
     name: o.name,
     from: `From ${dollars(fromPrice(o))}`,
     note: o.blurb,
+    sameVisit: sameVisitLine(o),
     href: book(o.id),
     cta,
   }));
@@ -73,6 +92,7 @@ export function ServicePrice({ slug }: { slug: string }) {
               <span className="font-display text-xl text-navy">{r.from}</span>
             </p>
             {r.note ? <p className="mt-1 text-muted">{r.note}</p> : null}
+            {r.sameVisit ? <p className="mt-1">{r.sameVisit}</p> : null}
             <p className="mt-1">
               <Link href={r.href} className="font-semibold underline">
                 {r.cta}

@@ -1,7 +1,7 @@
 import { neighborDiscount, offers } from "@config/offers";
 import { CheckIcon } from "@/components/ui/icons";
 import { jobsOnline } from "@/lib/cta";
-import { dollars, priceText } from "@/lib/jobPrice";
+import { dollars, sameVisitExtras } from "@/lib/jobPrice";
 import { formatList } from "@/lib/format";
 
 const pct = (factor: number) => `${Math.round((1 - factor) * 100)}%`;
@@ -32,9 +32,7 @@ export function WaysToSave({
   // Extras that cost less on the same visit, e.g. windows with a gutter cleaning.
   const sameVisit = new Map<string, { price: string; jobs: string[] }>();
   for (const o of offers)
-    for (const e of o.extras.filter((x) => x.id.endsWith("-same-visit"))) {
-      const name = e.label.replace(/, same visit$/, "");
-      const price = `${priceText(e.price)}${e.per ? ` a ${e.per.unit}` : ""}`;
+    for (const { name, price } of sameVisitExtras(o)) {
       const entry = sameVisit.get(name) ?? { price, jobs: [] };
       entry.jobs.push(o.name.toLowerCase());
       sameVisit.set(name, entry);

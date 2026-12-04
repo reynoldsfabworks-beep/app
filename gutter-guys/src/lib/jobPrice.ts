@@ -327,6 +327,20 @@ export function formatMinutes(minutes: number): string {
 export const priceText = (n: number) =>
   Number.isInteger(n) ? dollars(n) : `$${n.toFixed(2)}`;
 
+/**
+ * Extras that cost less when added to this job (ids ending in -same-visit),
+ * e.g. { name: "Outside window cleaning", price: "$6 a window" }.
+ */
+export const sameVisitExtras = (
+  offer: Offer,
+): { name: string; price: string }[] =>
+  offer.extras
+    .filter((e) => e.id.endsWith("-same-visit"))
+    .map((e) => ({
+      name: e.label.replace(/, same visit$/, ""),
+      price: `${priceText(e.price)}${e.per ? ` a ${e.per.unit}` : ""}`,
+    }));
+
 /** "$1,234" */
 export const dollars = (n: number) =>
   `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US")}`;
