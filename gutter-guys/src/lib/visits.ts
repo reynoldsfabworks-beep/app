@@ -3,8 +3,10 @@ import { business, type Booking } from "@config/business";
 import { homeZones } from "@config/offers";
 import {
   addDays,
+  addMonths,
   buildIcs,
   candidateSlots,
+  DATE_RE,
   datesBetween,
   findSlot,
   formatClock,
@@ -29,6 +31,7 @@ import {
 import { dollars, formatMinutes, getOffer } from "./jobPrice";
 import type { DayEntry, PlanRecord, Store, VisitRecord } from "./store";
 import { absoluteUrl } from "./site";
+import { ownerReferrals, undoReferrals, type OwnerReferral } from "./referrals";
 import { zipZone } from "./zipZones";
 
 /**
@@ -55,10 +58,10 @@ export type Deps = {
   notify: (m: Notice) => Promise<boolean>;
   now: () => number;
   /** Random id for a visit ("v_...") or time off ("b_..."). */
-  newId: (prefix: "v" | "b") => string;
+  newId: (prefix: "v" | "b" | "r") => string;
 };
 
-export const newId = (prefix: "v" | "b") =>
+export const newId = (prefix: "v" | "b" | "r") =>
   `${prefix}_${randomBytes(10).toString("hex")}`;
 
 export const settings = (): Booking => {
@@ -446,6 +449,7 @@ async function removeVisit(
   await deps.store.removeEntry(visit.date, visit.id);
   await deps.store.deleteVisit(visit.id);
   await deps.store.removeReminder(visit.id);
+  await undoReferrals(deps.store, visit.job, visit.phone);
   const when = `${formatDay(visit.date)}, ${formatWindow(visit, b.timeZone)}`;
   const what = visit.job ? visit.job.name : "Free quote visit";
   if (by === "customer") {
@@ -680,7 +684,24 @@ export type OwnerCalendar = {
   dueAgain: OwnerReminder[];
   /** How many more are waiting for later months. */
   dueLater: number;
+  /** Customers with referral credits to use. */
+  referrals: OwnerReferral[];
+  /** This month at a glance. */
+  month: OwnerMonth;
 };
+
+export type OwnerMonth = {
+  /** "December 2026" */
+  label: string;
+  /** Jobs booked online for this month, and what they add up to. */
+  jobs: number;
+  booked: number;
+  /** What the active repeat plans bring in, on average, each month. */
+  plansMonthly: number;
+};
+
+/** Average visits a month for a plan that repeats every `weeks` weeks. */
+const perMonth = (weeks: number) => 52 / weeks / 12;
 
 /** A due-again reminder shows on the owner page this many days early. */
 export const REMIND_AHEAD_DAYS = 21;
@@ -721,11 +742,12 @@ async function dueReminders(
 export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
   const b = settings();
   const today = localParts(deps.now(), b.timeZone).date;
-  const [days, past, plans, reminders] = await Promise.all([
+  const [days, past, plans, reminders, referrals] = await Promise.all([
     busyOn(deps.store, today, addDays(today, OWNER_DAYS_AHEAD)),
     busyOn(deps.store, addDays(today, -b.keepDays), addDays(today, -1)),
     deps.store.listPlans(),
     dueReminders(deps, today),
+    ownerReferrals(deps.store, deps.now()),
   ]);
   const visitIds = [...Object.values(days), ...Object.values(past)].flatMap(
     (d) =>
@@ -819,7 +841,64 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
         since: formatDay(p.firstDate),
       })),
     ...reminders,
+    referrals,
+    month: monthSummary(today, [...records.values()], plans),
   };
+}
+
+/** Jobs booked for this calendar month and the plans' monthly value. */
+function monthSummary(
+  today: string,
+  visits: VisitRecord[],
+  plans: PlanRecord[],
+): OwnerMonth {
+  const thisMonth = visits.filter(
+    (v) => v.job && v.date.slice(0, 7) === today.slice(0, 7),
+  );
+  return {
+    label: formatMonth(today),
+    jobs: thisMonth.length,
+    booked: thisMonth.reduce((sum, v) => sum + (v.job?.total ?? 0), 0),
+    plansMonthly: Math.round(
+      plans.reduce((sum, p) => sum + p.perVisit * perMonth(p.everyWeeks), 0),
+    ),
+  };
+}
+
+/**
+ * Owner adds a customer who asked in person or by phone for a text when a
+ * job is due again. Same list as the booking form's box.
+ */
+export async function ownerAddReminder(
+  deps: Deps,
+  input: { name?: unknown; phone?: unknown; offer?: unknown; date?: unknown },
+): Promise<{ ok: true; dueMonth: string } | { ok: false; message: string }> {
+  const name = String(input.name ?? "").trim();
+  const phone = String(input.phone ?? "").trim();
+  const date = String(input.date ?? "");
+  const offer = getOffer(String(input.offer ?? ""));
+  if (!name || name.length > 100)
+    return { ok: false, message: "Please enter the customer's name." };
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 11 || phone.length > 30)
+    return { ok: false, message: "Please enter a 10-digit phone number." };
+  if (!offer?.remindMonths)
+    return { ok: false, message: "Please pick the job." };
+  if (!DATE_RE.test(date) || Number.isNaN(Date.parse(date)))
+    return { ok: false, message: "Please pick the day of the job." };
+  const due = addMonths(date, offer.remindMonths);
+  await deps.store.putReminder({
+    // Same id format as a booked visit, so the list treats them alike.
+    id: deps.newId("v"),
+    offer: offer.id,
+    job: offer.name,
+    name,
+    phone,
+    lastDate: date,
+    due,
+    createdAt: deps.now(),
+  });
+  return { ok: true, dueMonth: formatMonth(due) };
 }
 
 /** Owner sent a due-again text (or the customer said no): the reminder is deleted. */

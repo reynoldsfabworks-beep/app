@@ -6,7 +6,7 @@ import { brandLine, pages } from "@/content/pages";
 import { serviceContent } from "@/content/services";
 import { allCities, cityPath, countyPath } from "./areas";
 import { formatHours } from "./hours";
-import { neighborDiscount, offers, tripFees } from "@config/offers";
+import { neighborDiscount, offers, referral, tripFees } from "@config/offers";
 import { dollars, fromPrice, priceLines } from "./jobPrice";
 import { zoneMiles } from "./zipZones";
 import { quoteVisitsOnline } from "./bookingStatus";
@@ -79,6 +79,11 @@ export function buildLlmsTxt(): string {
         ...(neighborDiscount > 0
           ? [
               `- Neighbor deal: ${dollars(neighborDiscount)} off each home when neighbors in the same ZIP code book the same day`,
+            ]
+          : []),
+        ...(referral
+          ? [
+              `- Friend referral: ${referral.friendPercent}% off a friend's first job booked with a customer's link, and ${referral.referrerPercent}% off the customer's next job`,
             ]
           : []),
         `- Full price list: ${absoluteUrl("/pricing")}`,

@@ -16,6 +16,10 @@ Go to `https://thegutter-guys.com/admin` on your phone and sign in.
 | Tell a customer you are coming | **On my way** under the job (opens a text) |
 | Drive the day's jobs in order | **Route for the day** next to the date (opens Google Maps) |
 | Rebook customers who asked for a reminder | **Due again**, **Send text**, then **Sent** (shows from 3 weeks before the job is due) |
+| Add a customer who asked in person for a reminder | **Due again**, **Add a customer who asked you in person** |
+| Thank a customer, send the total and how to pay | **Job done** under the job (opens a text) |
+| Use a referral credit on a job booked by phone | **Referral credits**, take 10% off, tap **Used one** |
+| See the month at a glance | The line under the heading: jobs booked online this month and what repeat plans bring in |
 | Stop a customer's repeat plan | **Repeat plans**, **Stop plan** |
 | Ask for a Google review | **Recent jobs**, **Ask for a review** (opens a text) |
 | Take time off, or block a job you booked by phone | **Block time off** |
@@ -59,6 +63,8 @@ what is between quotes or after a colon, and keep the commas.
 | Window screens, tracks, upper stories, skylights | `gutter-guys/config/offers.ts` | `windowExtras`, and `screens` and `tracks` in the two window offers |
 | "Before we come" line in the booking email and on the booked screen | `gutter-guys/config/offers.ts` | `prep` on each job |
 | How long until a job is due again (the optional reminder box on the booking form) | `gutter-guys/config/offers.ts` | `remindMonths` on each job; leave it out for no box |
+| Friend referral percentages, or turn referrals off | `gutter-guys/config/offers.ts` | `referral` (`null` turns it off) |
+| How customers pay you, in the "Job done" text | `gutter-guys/config/business.ts` | `paymentNote` |
 | Latest time an online job must finish | `gutter-guys/config/offers.ts` | `jobsDoneBy` (now `"18:00"`, 6 pm) |
 | Booking hours and notice | `gutter-guys/config/business.ts` | `booking` |
 | Google, Yelp, Facebook links | `gutter-guys/config/business.ts` | `profiles`, `googleReviewUrl` |

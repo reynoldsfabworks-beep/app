@@ -18,7 +18,7 @@ import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { formatHours } from "@/lib/hours";
 import { workPromiseFaq } from "@/lib/workPromise";
 import { zoneMiles } from "@/lib/zipZones";
-import { neighborDiscount, tripFees } from "@config/offers";
+import { neighborDiscount, referral, tripFees } from "@config/offers";
 
 export type FaqItem = {
   id: string;
@@ -153,7 +153,7 @@ export function getFaqs(): FaqItem[] {
           id: "save",
           question: "Are there plans or discounts?",
           answer: [
-            `Yes. Repeat plans cost less per visit, such as gutter cleaning twice a year or trash cans every 4 weeks, and you can stop a plan any time with the link on your confirmation. Plans that come more often than twice a year are for homes within ${zoneMiles[0]} miles of ${business.baseCity}. The rainy-season package bundles a gutter cleaning with downspout flushing and roof-edge debris removal for less.${neighborDiscount > 0 ? ` When a neighbor in your ZIP code books the same day with your link, you each get ${formatMoney(neighborDiscount)} off.` : ""}`,
+            `Yes. Repeat plans cost less per visit, such as gutter cleaning twice a year or trash cans every 4 weeks, and you can stop a plan any time with the link on your confirmation. Plans that come more often than twice a year are for homes within ${zoneMiles[0]} miles of ${business.baseCity}. The rainy-season package bundles a gutter cleaning with downspout flushing and roof-edge debris removal for less.${neighborDiscount > 0 ? ` When a neighbor in your ZIP code books the same day with your link, you each get ${formatMoney(neighborDiscount)} off.` : ""}${referral ? ` A friend who books with your referral link gets ${referral.friendPercent}% off, and you get ${referral.referrerPercent}% off your next job.` : ""}`,
           ],
         }
       : null,

@@ -1,4 +1,4 @@
-import { neighborDiscount, offers } from "@config/offers";
+import { neighborDiscount, offers, referral } from "@config/offers";
 import { CheckIcon } from "@/components/ui/icons";
 import { jobsOnline } from "@/lib/cta";
 import { dollars, sameVisitExtras } from "@/lib/jobPrice";
@@ -53,6 +53,10 @@ export function WaysToSave({
   if (neighborDiscount > 0)
     items.push(
       `Neighbor deal: when a neighbor in your ZIP code books the same day with your link, you each get ${dollars(neighborDiscount)} off.`,
+    );
+  if (referral)
+    items.push(
+      `Friend referral: a friend who books with your link gets ${referral.friendPercent}% off, and you get ${referral.referrerPercent}% off your next job.`,
     );
   if (items.length === 0) return null;
   return (

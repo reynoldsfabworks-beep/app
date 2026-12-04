@@ -7,6 +7,7 @@ import {
   jobsDoneBy,
   neighborDiscount,
   offers,
+  referral,
   tripFees,
   type Offer,
 } from "@config/offers";
@@ -96,7 +97,10 @@ type Booked = {
     total: number;
     length: string;
     plan?: { label: string; perVisit: number };
+    savings?: { label: string; amount: number }[];
   };
+  /** The customer's own referral code, for their share link. */
+  refCode?: string;
   /** "December 2027", when they asked for a due-again text. */
   remindAround?: string;
   emailed: boolean;
@@ -183,6 +187,8 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
   const [input, setInput] = useState<JobInput>({ offer: "", extras: {} });
   const [zip, setZip] = useState("");
   const [neighbor, setNeighbor] = useState("");
+  /** A friend's referral code from ?ref=. */
+  const [friendRef, setFriendRef] = useState("");
   const [slots, setSlots] = useState<SlotState>({ status: "idle", list: [] });
   const [day, setDay] = useState("");
   const [slotId, setSlotId] = useState("");
@@ -213,7 +219,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
         )
       : false;
 
-  // Read ?offer=, ?service=, ?location= and ?neighbor= once.
+  // Read ?offer=, ?service=, ?location=, ?neighbor= and ?ref= once.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const o = offerFromUrl(params);
@@ -223,6 +229,8 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
     if (/^\d{5}(-\d{4})?$/.test(place)) setZip(place.slice(0, 5));
     const n = params.get("neighbor")?.trim() ?? "";
     if (/^v_[0-9a-f]{20}\.[A-Za-z0-9_-]{16}$/.test(n)) setNeighbor(n);
+    const r = params.get("ref")?.trim() ?? "";
+    if (/^r_[0-9a-f]{20}$/.test(r)) setFriendRef(r);
   }, []);
 
   const loadSlots = useCallback(
@@ -326,6 +334,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
       },
       slot: slotId,
       neighbor,
+      ref: friendRef,
       name: text("name"),
       phone: text("phone"),
       email: text("email").trim(),
@@ -360,10 +369,15 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
         window: "",
       };
       const months = quote.offer.remindMonths;
+      const friendOff =
+        friendRef && referral
+          ? Math.round((quote.total * referral.friendPercent) / 100)
+          : 0;
       setBooked({
         token: "",
         neighbor: null,
         slot,
+        ...(referral ? { refCode: `r_${"0".repeat(20)}` } : {}),
         ...(d.remind === "yes" && months && !quote.plan && slot.date
           ? { remindAround: formatMonth(addMonths(slot.date, months)) }
           : {}),
@@ -373,10 +387,13 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
           size: quote.size,
           lines: quote.lines,
           tripFee: quote.tripFee,
-          total: quote.total,
+          total: quote.total - friendOff,
           length: formatMinutes(quote.minutes),
           ...(quote.plan
             ? { plan: { label: quote.plan.label, perVisit: quote.total } }
+            : {}),
+          ...(friendOff
+            ? { savings: [{ label: "Friend referral", amount: friendOff }] }
             : {}),
         },
         emailed: false,
@@ -513,6 +530,13 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
           </div>
         ) : null}
       </div>
+
+      {friendRef && referral ? (
+        <p className="rounded-lg border-2 border-navy bg-white p-4">
+          <strong>Friend referral:</strong> you get {referral.friendPercent}%
+          off this job. It comes off your total when you book.
+        </p>
+      ) : null}
 
       {neighbor && neighborDiscount > 0 ? (
         <p className="rounded-lg border-2 border-navy bg-white p-4">
@@ -1344,6 +1368,14 @@ function BookedPanel({
   prep?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const [refCopied, setRefCopied] = useState(false);
+  const refUrl =
+    booked.refCode && referral
+      ? `${window.location.origin}/book?ref=${booked.refCode}`
+      : "";
+  const refText = referral
+    ? `I use ${business.name} for my home. Book with my link and you get ${referral.friendPercent}% off your first job: ${refUrl}`
+    : "";
   const ics = buildIcs({
     uid: booked.ics.uid,
     start: booked.ics.start,
@@ -1387,6 +1419,11 @@ function BookedPanel({
           {booked.job.tripFee
             ? ` (includes a ${dollars(booked.job.tripFee)} trip fee)`
             : ""}
+          {booked.job.savings?.map((s) => (
+            <span key={s.label} className="block text-base text-steel">
+              {s.label}: {dollars(s.amount)} off
+            </span>
+          ))}
         </dd>
         {booked.job.plan ? (
           <>
@@ -1462,6 +1499,38 @@ function BookedPanel({
               className="inline-flex min-h-12 items-center rounded-lg border-2 border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
             >
               {copied ? "Link copied" : "Copy the link"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {refUrl && referral ? (
+        <div className="mt-6 rounded-lg bg-off-white p-4">
+          <h3 className="font-display text-xl">
+            Give {referral.friendPercent}%, get {referral.referrerPercent}%
+          </h3>
+          <p className="mt-2">
+            Send your link to a friend. They get {referral.friendPercent}% off
+            their first job, and you get {referral.referrerPercent}% off your
+            next one for each friend who books.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <a
+              href={`sms:?&body=${encodeURIComponent(refText)}`}
+              className="inline-flex min-h-12 items-center rounded-lg bg-navy px-5 font-semibold text-white no-underline hover:bg-navy-soft"
+            >
+              Text it to a friend
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard
+                  ?.writeText(refUrl)
+                  .then(() => setRefCopied(true))
+                  .catch(() => undefined);
+              }}
+              className="inline-flex min-h-12 items-center rounded-lg border-2 border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
+            >
+              {refCopied ? "Link copied" : "Copy my link"}
             </button>
           </div>
         </div>

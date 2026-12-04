@@ -13,6 +13,9 @@ import { randomBytes } from "node:crypto";
  *   gg:rl:<key>     rate limit counters
  *   gg:reviews      hash of customer reviews the owner added (never expire)
  *   gg:plans        hash of active repeat plans (deleted when a plan stops)
+ *   gg:refs         hash of referral links: first name, phone and credits
+ *                   (deleted a year after the customer's last booking or
+ *                   referral)
  *   gg:remind       hash of "remind me when it's due again" requests, kept
  *                   only for customers who ticked that box (deleted once the
  *                   owner sends the reminder, or a while after it was due)
@@ -45,6 +48,29 @@ export type JobDetails = {
   plan?: { id: string; label: string; everyWeeks: number };
   /** Dollars off from the neighbor deal, once a neighbor booked the same day. */
   neighborOff?: number;
+  /** Dollars off because a friend's referral link was used, and whose. */
+  referralOff?: number;
+  referredBy?: string;
+  /** Dollars off from the customer's own referral credit. */
+  creditOff?: number;
+};
+
+/**
+ * A customer's referral link and the credits it has earned: one credit
+ * (a discount on their next job) for each friend who booked with it.
+ */
+export type ReferralRecord = {
+  /** "r_" plus 20 hex digits; the link is /book?ref=<code>. */
+  code: string;
+  name: string;
+  phone: string;
+  /** Unused credits. */
+  credits: number;
+  /** Friends who booked with the link. */
+  friends: number;
+  /** Last booking or referral, for deleting old records. */
+  lastActive: number;
+  createdAt: number;
 };
 
 /** A repeat plan: the first visit is booked normally, the rest repeat from it. */
@@ -166,6 +192,11 @@ export interface Store {
   putPlan(p: PlanRecord): Promise<void>;
   /** True when the plan was there. */
   removePlan(id: string): Promise<boolean>;
+  /** Every referral link. */
+  listReferrals(): Promise<ReferralRecord[]>;
+  getReferral(code: string): Promise<ReferralRecord | null>;
+  putReferral(r: ReferralRecord): Promise<void>;
+  removeReferral(code: string): Promise<boolean>;
   /** Every "remind me when it's due again" request. */
   listReminders(): Promise<ReminderRecord[]>;
   putReminder(r: ReminderRecord): Promise<void>;
@@ -287,6 +318,13 @@ const isReminder = (r: unknown): r is ReminderRecord =>
   typeof (r as ReminderRecord).phone === "string" &&
   typeof (r as ReminderRecord).due === "string" &&
   typeof (r as ReminderRecord).lastDate === "string";
+
+const isReferral = (r: unknown): r is ReferralRecord =>
+  typeof r === "object" &&
+  r !== null &&
+  typeof (r as ReferralRecord).code === "string" &&
+  typeof (r as ReferralRecord).phone === "string" &&
+  typeof (r as ReferralRecord).credits === "number";
 
 const secs = (ms: number) => Math.ceil(ms / 1000);
 
@@ -416,6 +454,28 @@ export function redisStore(cfg: StoreConfig): Store {
     async removePlan(id) {
       return Number(await run(cfg, ["HDEL", "gg:plans", id])) > 0;
     },
+    async listReferrals() {
+      const flat = await run(cfg, ["HGETALL", "gg:refs"]);
+      const list = Array.isArray(flat) ? flat : [];
+      const out: ReferralRecord[] = [];
+      for (let j = 1; j < list.length; j += 2) {
+        const r = parse<ReferralRecord>(list[j]);
+        if (isReferral(r)) out.push(r);
+      }
+      return out;
+    },
+    async getReferral(code) {
+      const r = parse<ReferralRecord>(
+        await run(cfg, ["HGET", "gg:refs", code]),
+      );
+      return isReferral(r) ? r : null;
+    },
+    async putReferral(r) {
+      await run(cfg, ["HSET", "gg:refs", r.code, JSON.stringify(r)]);
+    },
+    async removeReferral(code) {
+      return Number(await run(cfg, ["HDEL", "gg:refs", code])) > 0;
+    },
     async listReminders() {
       const flat = await run(cfg, ["HGETALL", "gg:remind"]);
       const list = Array.isArray(flat) ? flat : [];
@@ -449,6 +509,7 @@ export function memoryStore(): Store & {
   const reviews = new Map<string, StoredReview>();
   const plans = new Map<string, PlanRecord>();
   const reminders = new Map<string, ReminderRecord>();
+  const referrals = new Map<string, ReferralRecord>();
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
   return {
     dump: () => ({ days, visits }),
@@ -519,6 +580,19 @@ export function memoryStore(): Store & {
     },
     async listReminders() {
       return [...reminders.values()].map(clone);
+    },
+    async listReferrals() {
+      return [...referrals.values()].map(clone);
+    },
+    async getReferral(code) {
+      const r = referrals.get(code);
+      return r ? clone(r) : null;
+    },
+    async putReferral(r) {
+      referrals.set(r.code, clone(r));
+    },
+    async removeReferral(code) {
+      return referrals.delete(code);
     },
     async putReminder(r) {
       reminders.set(r.id, clone(r));

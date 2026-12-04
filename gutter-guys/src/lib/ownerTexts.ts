@@ -68,6 +68,23 @@ export const dueAgainText = (v: {
 }): string =>
   `Hi ${firstName(v.name)}, ${fromLine()}. You asked me to let you know when your ${v.job.toLowerCase()} is due again, and it's about that time. You can pick a day here: ${v.link} Or just reply and I'll set it up. If you'd rather not, no problem, I won't text again.`;
 
+/**
+ * Sent when the job is finished: thanks, the total, how to pay (when set in
+ * config) and the review link (when set). Never offers anything for a review.
+ */
+export function jobDoneText(v: { name: string; total?: number }): string {
+  return [
+    `Hi ${firstName(v.name)}, ${fromLine()}. All done, thank you! I'll send your before and after photos.`,
+    v.total ? `Your total is $${v.total.toLocaleString("en-US")}.` : "",
+    business.paymentNote ? `You can pay by ${business.paymentNote}.` : "",
+    business.googleReviewUrl
+      ? `If you were happy with the job, a quick Google review would help my small business a lot: ${business.googleReviewUrl}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /** The review request, with the Google review link from config. */
 export const reviewText = (name: string): string =>
   `Hi ${firstName(name)}, thank you for choosing ${business.name}! If you have a minute, a Google review would help a lot: ${business.googleReviewUrl}`;

@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { business } from "@config/business";
+import { offers, referral } from "@config/offers";
 import { addDays, formatDay, formatMonth, localParts } from "@/lib/booking";
 import { dollars } from "@/lib/jobPrice";
 import {
   dueAgainText,
+  jobDoneText,
   onMyWayText,
   reminderText,
   reviewText,
@@ -17,11 +19,13 @@ import type {
   OwnerBlock,
   OwnerCalendar,
   OwnerDay,
+  OwnerMonth,
   OwnerPlan,
   OwnerReminder,
   OwnerRepeat,
   OwnerVisit,
 } from "@/lib/visits";
+import type { OwnerReferral } from "@/lib/referrals";
 import { AdminReviews } from "./AdminReviews";
 import {
   cardClass,
@@ -174,7 +178,30 @@ function sample(): OwnerCalendar {
       bookUrl: `${window.location.origin}/book?offer=window-cleaning`,
     },
   ];
-  return { days, recent, plans, dueAgain, dueLater: 3 };
+  const referrals: OwnerReferral[] = [
+    {
+      code: `r_${"0".repeat(20)}`,
+      name: "Referral Customer",
+      phone: "(510) 555-0103",
+      credits: 1,
+      friends: 1,
+    },
+  ];
+  const month: OwnerMonth = {
+    label: formatMonth(today),
+    jobs: 3,
+    booked: 742,
+    plansMonthly: 38,
+  };
+  return {
+    days,
+    recent,
+    plans,
+    dueAgain,
+    dueLater: 3,
+    referrals,
+    month,
+  };
 }
 
 /**
@@ -191,6 +218,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
   const [plans, setPlans] = useState<OwnerPlan[]>([]);
   const [dueAgain, setDueAgain] = useState<OwnerReminder[]>([]);
   const [dueLater, setDueLater] = useState(0);
+  const [referrals, setReferrals] = useState<OwnerReferral[]>([]);
+  const [month, setMonth] = useState<OwnerMonth | null>(null);
   const [message, setMessage] = useState("");
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -206,6 +235,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
       setPlans(s.plans);
       setDueAgain(s.dueAgain);
       setDueLater(s.dueLater);
+      setReferrals(s.referrals);
+      setMonth(s.month);
       setPhase("ready");
       return;
     }
@@ -224,6 +255,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
     setPlans(r.body.plans ?? []);
     setDueAgain(r.body.dueAgain ?? []);
     setDueLater(r.body.dueLater ?? 0);
+    setReferrals(r.body.referrals ?? []);
+    setMonth(r.body.month ?? null);
     setPhase("ready");
   }, [demo]);
 
@@ -323,6 +356,49 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
         : "That reminder could not be removed. Try Refresh.",
     );
     await load();
+  }
+
+  async function spendCredit(r: OwnerReferral) {
+    if (demo) {
+      setReferrals((all) =>
+        all
+          .map((x) =>
+            x.code === r.code ? { ...x, credits: x.credits - 1 } : x,
+          )
+          .filter((x) => x.credits > 0),
+      );
+      setMessage("Preview only: nothing was changed.");
+      return;
+    }
+    const res = await ownerApi("useCredit", { code: r.code });
+    if (res.status === 401) return setPhase("signed-out");
+    setMessage(
+      res.body.ok
+        ? `Used one referral credit for ${r.name}.`
+        : "That credit could not be used. Try Refresh.",
+    );
+    await load();
+  }
+
+  async function addReminder(input: {
+    name: string;
+    phone: string;
+    offer: string;
+    date: string;
+  }): Promise<string> {
+    if (demo) return "Preview only: nobody was added.";
+    const res = await ownerApi<{ dueMonth?: string; message?: string }>(
+      "addReminder",
+      input,
+    );
+    if (res.status === 401) {
+      setPhase("signed-out");
+      return "";
+    }
+    if (!res.body.ok)
+      return res.body.message ?? "Could not add them. Try again.";
+    await load();
+    return `Added ${input.name}. They will show here before ${res.body.dueMonth}.`;
   }
 
   async function unblock(b: OwnerBlock) {
@@ -461,6 +537,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
             </button>
           </div>
 
+          {month ? <MonthLine m={month} /> : null}
+
           <p className="min-h-6 font-semibold" role="status">
             {message}
           </p>
@@ -510,7 +588,13 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
             due={dueAgain}
             later={dueLater}
             onDone={reminderDone}
+            onAdd={addReminder}
             headingId={id("due")}
+          />
+          <ReferralList
+            referrals={referrals}
+            onUse={spendCredit}
+            headingId={id("referrals")}
           />
           <PlansList plans={plans} onStop={stopPlan} headingId={id("plans")} />
           <RecentList recent={recent} headingId={id("recent")} />
@@ -566,6 +650,7 @@ function ReadyTexts({
   when,
   job,
   prep,
+  total,
 }: {
   name: string;
   phone: string;
@@ -573,6 +658,8 @@ function ReadyTexts({
   when: string;
   job: string;
   prep?: string;
+  /** The job's price, for the "Job done" text. */
+  total?: number;
 }) {
   const reminder = reminderText({
     name,
@@ -591,6 +678,12 @@ function ReadyTexts({
         className="font-semibold underline"
       >
         On my way
+      </a>
+      <a
+        href={smsHref(phone, jobDoneText({ name, total }))}
+        className="font-semibold underline"
+      >
+        Job done
       </a>
     </>
   );
@@ -668,6 +761,7 @@ function VisitItem({
           when={v.when}
           job={v.job ? v.job.name : "quote visit"}
           prep={v.job?.prep}
+          total={v.job?.total}
         />
         {v.email ? (
           <a href={`mailto:${v.email}`} className="font-semibold underline">
@@ -751,6 +845,7 @@ function RepeatItem({ r }: { r: OwnerRepeat }) {
           when={r.when}
           job={r.job ?? "visit"}
           prep={r.prep}
+          total={r.total}
         />
       </p>
     </li>
@@ -832,15 +927,21 @@ function DueAgainList({
   due,
   later,
   onDone,
+  onAdd,
   headingId,
 }: {
   due: OwnerReminder[];
   later: number;
   onDone: (r: OwnerReminder) => Promise<void>;
+  onAdd: (input: {
+    name: string;
+    phone: string;
+    offer: string;
+    date: string;
+  }) => Promise<string>;
   headingId: string;
 }) {
   const [busy, setBusy] = useState("");
-  if (due.length === 0 && later === 0) return null;
   const laterLine =
     later > 0
       ? `${later} more ${later === 1 ? "is" : "are"} waiting for later months.`
@@ -856,7 +957,9 @@ function DueAgainList({
         once, and never anyone who did not ask.
       </p>
       {due.length === 0 ? (
-        <p className="mt-4">Nobody is due yet. {laterLine}</p>
+        <p className="mt-4">
+          Nobody is due yet.{laterLine ? ` ${laterLine}` : ""}
+        </p>
       ) : (
         <>
           <ul className="mt-4 grid gap-4">
@@ -902,6 +1005,180 @@ function DueAgainList({
           {laterLine ? <p className="mt-3 text-muted">{laterLine}</p> : null}
         </>
       )}
+      <AddReminderForm onAdd={onAdd} />
+    </section>
+  );
+}
+
+/** Add a customer who asked in person or by phone for a due-again text. */
+function AddReminderForm({
+  onAdd,
+}: {
+  onAdd: (input: {
+    name: string;
+    phone: string;
+    offer: string;
+    date: string;
+  }) => Promise<string>;
+}) {
+  const uid = useId();
+  const id = (n: string) => `${uid}-${n}`;
+  const choices = offers.filter((o) => o.remindMonths);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <details className="mt-5 rounded-lg border-2 border-line p-4">
+      <summary className="cursor-pointer font-semibold">
+        Add a customer who asked you in person
+      </summary>
+      <p className="mt-2 text-muted">
+        Only add people who said yes to a reminder text.
+      </p>
+      <form
+        className="mt-3 grid gap-4 sm:grid-cols-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          const form = e.currentTarget;
+          setBusy(true);
+          const text = await onAdd({
+            name: String(f.get("name") ?? ""),
+            phone: String(f.get("phone") ?? ""),
+            offer: String(f.get("offer") ?? ""),
+            date: String(f.get("date") ?? ""),
+          });
+          setBusy(false);
+          setNote(text);
+          if (text.startsWith("Added")) form.reset();
+        }}
+      >
+        <div>
+          <label htmlFor={id("name")} className="font-semibold">
+            Name
+          </label>
+          <input
+            id={id("name")}
+            name="name"
+            autoComplete="off"
+            required
+            maxLength={100}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor={id("phone")} className="font-semibold">
+            Phone
+          </label>
+          <input
+            id={id("phone")}
+            name="phone"
+            type="tel"
+            autoComplete="off"
+            required
+            maxLength={30}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor={id("offer")} className="font-semibold">
+            Job
+          </label>
+          <select id={id("offer")} name="offer" className={inputClass}>
+            {choices.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={id("date")} className="font-semibold">
+            Day of the job
+          </label>
+          <input
+            id={id("date")}
+            name="date"
+            type="date"
+            required
+            defaultValue={todayLocal()}
+            className={inputClass}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+          <button type="submit" disabled={busy} className={navyButton}>
+            Add to Due again
+          </button>
+          <p role="status" className="font-semibold">
+            {note}
+          </p>
+        </div>
+      </form>
+    </details>
+  );
+}
+
+/** This month's booked jobs and what the repeat plans bring in. */
+function MonthLine({ m }: { m: OwnerMonth }) {
+  return (
+    <p className="text-lg">
+      <span className="font-semibold">{m.label}:</span> {m.jobs} online{" "}
+      {m.jobs === 1 ? "job" : "jobs"}, {dollars(m.booked)} booked
+      {m.plansMonthly > 0
+        ? `. Repeat plans bring in about ${dollars(m.plansMonthly)} a month`
+        : ""}
+      .
+    </p>
+  );
+}
+
+/** Customers who earned referral credits, to use on jobs booked by phone. */
+function ReferralList({
+  referrals,
+  onUse,
+  headingId,
+}: {
+  referrals: OwnerReferral[];
+  onUse: (r: OwnerReferral) => Promise<void>;
+  headingId: string;
+}) {
+  const [busy, setBusy] = useState("");
+  if (!referral || referrals.length === 0) return null;
+  return (
+    <section aria-labelledby={headingId} className={cardClass}>
+      <h2 id={headingId} className="text-2xl">
+        Referral credits ({referrals.length})
+      </h2>
+      <p className="mt-2 text-muted">
+        Each credit is {referral.referrerPercent}% off one job. Online bookings
+        use it by themselves. If they book by phone, take{" "}
+        {referral.referrerPercent}% off and tap Used one.
+      </p>
+      <ul className="mt-4 grid gap-3">
+        {referrals.map((r) => (
+          <li
+            key={r.code}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-line p-4"
+          >
+            <span>
+              <span className="font-semibold">{r.name}</span> · {r.phone} ·{" "}
+              {r.credits} {r.credits === 1 ? "credit" : "credits"} ({r.friends}{" "}
+              {r.friends === 1 ? "friend" : "friends"} booked)
+            </span>
+            <button
+              type="button"
+              disabled={busy === r.code}
+              onClick={async () => {
+                setBusy(r.code);
+                await onUse(r);
+                setBusy("");
+              }}
+              className={outlineButton}
+            >
+              Used one<span className="sr-only"> for {r.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -101,6 +101,11 @@ export type Business = {
   };
   /** Link that opens your Google "write a review" box. Empty hides the review buttons. */
   googleReviewUrl: string;
+  /**
+   * How customers can pay, for the "Job done" text on the owner page, e.g.
+   * "Zelle or Venmo to (510) 371-4872, or cash". Empty leaves it out.
+   */
+  paymentNote: string;
   /** True when you are NOT licensed by the CSLB, so the site states it (Cal. Bus. & Prof. Code 7027.2). */
   notLicensedDisclosure: boolean;
   reviews: Review[];
@@ -383,6 +388,10 @@ export const business: Business = {
   // TODO(owner): the "Write a review" link from your Google Business Profile
   // (in the profile, choose "Ask for reviews" and copy the link).
   googleReviewUrl: "",
+
+  // TODO(owner): how customers pay you, for the "Job done" text on /admin,
+  // e.g. "Zelle or Venmo to (510) 371-4872, or cash".
+  paymentNote: "",
 
   // Set to true to show "Gutter Guys is not licensed by the California
   // Contractors State License Board." Off by Jacob's choice (Dec 2026); see

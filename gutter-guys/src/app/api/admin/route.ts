@@ -27,8 +27,10 @@ import {
   reviewSchema,
 } from "@/lib/reviews";
 import { storeConfig } from "@/lib/store";
+import { ownerUseCredit } from "@/lib/referrals";
 import {
   addTimeOff,
+  ownerAddReminder,
   ownerCalendar,
   ownerCancel,
   ownerReminderDone,
@@ -99,6 +101,14 @@ export async function POST(request: Request) {
     switch (body.action) {
       case "list":
         return json({ ok: true, ...(await ownerCalendar(deps)) });
+      case "addReminder": {
+        const r = await ownerAddReminder(deps, body);
+        return json(r, r.ok ? 200 : 400);
+      }
+      case "useCredit": {
+        const r = await ownerUseCredit(deps.store, String(body.code ?? ""));
+        return json(r, r.ok ? 200 : 404);
+      }
       case "reminderDone": {
         const r = await ownerReminderDone(deps, String(body.id ?? ""));
         return json(r, r.ok ? 200 : 404);

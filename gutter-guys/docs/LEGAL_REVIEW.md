@@ -231,6 +231,19 @@ offering discounts for reviews and asking only happy customers.
 - Ask the customer before you put their review on the site, and use their
   name the way they want it shown. Keep the text or email where they said
   yes.
+- **Never give a discount, credit, gift or anything else for a review,**
+  on Google, Yelp or anywhere. On December 4, 2026 you planned "10% off
+  for a Google review and a Yelp review". Claude did not build that:
+  Google removes reviews it finds were paid for with a discount and can
+  suspend the listing, Yelp forbids both asking for reviews and rewarding
+  them, and the FTC treats rewarded reviews as endorsements that must be
+  disclosed. Ask every customer for an honest Google review, for free.
+  Don't ask for Yelp reviews at all; just keep your Yelp page up to date.
+- The friend referral (10% off for the friend, 10% off your next job for
+  each friend who books) is fine: it rewards a booking, not a review. The
+  terms of use spell it out, and the privacy policy says what is kept for
+  it (name, phone and credits, deleted a year after the last booking or
+  referral).
 - Do not pick only the glowing ones. If you add reviews, add the mixed ones
   too, and never remove one because it is negative. Removing one because the
   customer asked, or because it is fake or abusive, is fine.

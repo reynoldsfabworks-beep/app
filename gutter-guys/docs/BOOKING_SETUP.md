@@ -154,6 +154,14 @@ to stay off the ladder in the dark.
   (unlocked gates, pets inside). Each day also shows what it adds up to and
   a **Route for the day** link that opens Google Maps through every stop.
 - **Leaving for a job:** tap **On my way** under it to text the customer.
+- **Job finished:** tap **Job done** under it. It opens a text with a
+  thank-you, the total, how to pay (once `paymentNote` is set in
+  `config/business.ts`) and your Google review link (once set).
+- **Referrals:** every customer who books online gets their own link in
+  the confirmation. A friend who books with it gets 10% off; the customer
+  gets 10% off their next job, which comes off by itself when they book
+  online with the same phone number. For a job booked by phone, look under
+  **Referral credits** on `/admin`, take 10% off, and tap **Used one**.
 - **Repeat business:** customers can tick "Text me when it's due again"
   when they book. About 3 weeks before the job is due, they show under
   **Due again** on `/admin`. Tap **Send text** (it opens a text with a

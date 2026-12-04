@@ -8,7 +8,7 @@
  * docs/LEGAL_REVIEW.md.
  */
 import { business } from "@config/business";
-import { neighborDiscount } from "@config/offers";
+import { neighborDiscount, referral } from "@config/offers";
 import { formatMoney, legalNameLine } from "@/lib/format";
 import { MAX_PHOTOS } from "@/lib/quoteSchema";
 import { workTermsText } from "@/lib/workPromise";
@@ -63,6 +63,9 @@ export const privacyPolicy: LegalDoc = {
           "If you tick the box asking us to text you when the job is due again, we also keep your name, phone number, the job and its date, so we can send that one text later. The box is optional and starts unticked.",
         ),
         p(
+          "When you book a job online, we also make you a referral link. We keep your name and phone number with it, and how many friends booked with it, so we can give you and them the referral discounts.",
+        ),
+        p(
           "If you save a price on the booking page without booking, we get your name, your phone number or email, your ZIP code, the price you saw and that you agreed to be contacted about it. We keep it like a quote request.",
         ),
         p(
@@ -91,6 +94,7 @@ export const privacyPolicy: LegalDoc = {
           "To reply to your request and give you a price",
           "To schedule and do the work, and follow up about that work",
           "To send one text when a job is due again, only if you asked for it when you booked",
+          "To give you and your friends referral discounts",
           "To keep the business and tax records the law requires",
           "To keep the website working and free of spam",
         ),
@@ -134,7 +138,7 @@ export const privacyPolicy: LegalDoc = {
       heading: "How long do we keep it?",
       blocks: [
         p(
-          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Bookings made online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the booking is cancelled. A repeat plan is kept while it runs and deleted when it is stopped. A "due again" reminder is deleted once we send it, if you cancel the booking, or about four months after it was due, whichever comes first. The email we get about each booking is kept and deleted like a quote request. Reviews stay on the site until you ask us to take yours down, and we do that right away.`,
+          `Quote requests that do not turn into a job are deleted within ${quoteRetentionMonths} months. If you become a customer, we keep job and billing records for as long as tax and business laws require, and then delete them. Bookings made online are deleted from our booking database automatically ${business.booking?.keepDays ?? 30} days after the visit, or right away if the booking is cancelled. A repeat plan is kept while it runs and deleted when it is stopped. A "due again" reminder is deleted once we send it, if you cancel the booking, or about four months after it was due, whichever comes first. Your referral link and its details are deleted a year after your last booking or referral. The email we get about each booking is kept and deleted like a quote request. Reviews stay on the site until you ask us to take yours down, and we do that right away.`,
         ),
       ],
     },
@@ -230,6 +234,23 @@ export const termsOfUse: LegalDoc = {
                 `When a neighbor in the same ZIP code books a job for the same day with your link, ${formatMoney(neighborDiscount)} comes off each of the two bookings.`,
                 "Each booking gets the discount once. It is not paid out as cash.",
                 "If one of the two bookings is cancelled, the other keeps its discount.",
+              ),
+            ],
+          },
+        ]
+      : []),
+    ...(referral
+      ? [
+          {
+            id: "referrals",
+            heading: "How do referrals work?",
+            blocks: [
+              ul(
+                "After you book a job online, you get your own referral link.",
+                `A friend who books a job online with your link gets ${referral.friendPercent}% off that job. Using your own link does not count.`,
+                `For each friend who books, you get ${referral.referrerPercent}% off your next job, one job per friend. It comes off when you book online with the same phone number, or tell us when you book by phone.`,
+                "Referral discounts are not paid out as cash. If your friend cancels, the discount it earned you is removed.",
+                "We never give discounts or anything else in return for reviews.",
               ),
             ],
           },

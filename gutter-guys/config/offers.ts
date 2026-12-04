@@ -714,5 +714,17 @@ export const plansEverywhereAtLeastWeeks = 26;
  */
 export const neighborDiscount = 20;
 
+/**
+ * Friend referral (Jacob, Dec 4, 2026). A friend who books a job online with
+ * a customer's referral link gets `friendPercent` off that job, and the
+ * customer gets `referrerPercent` off their next job for each friend who
+ * books. Never tie a discount to a review: Google, Yelp and the FTC forbid
+ * it. null turns referrals off.
+ */
+export const referral: {
+  friendPercent: number;
+  referrerPercent: number;
+} | null = { friendPercent: 10, referrerPercent: 10 };
+
 /** Online jobs must be done by this time ("HH:MM"), so work ends in daylight. */
 export const jobsDoneBy = "18:00";

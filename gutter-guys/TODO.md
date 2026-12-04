@@ -35,6 +35,13 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
   (`remindMonths` in `config/offers.ts`: 12 months for gutters, dryer
   vents, washing and driveways; 6 for windows and solar) and the rules in
   `docs/LEGAL_REVIEW.md` section 6.
+- **How customers pay you.** Fill in `paymentNote` in
+  `config/business.ts` (for example "Zelle or Venmo to (510) 371-4872, or
+  cash"). It goes in the **Job done** text on `/admin`. Until then the text
+  leaves it out.
+- **Friend referral is live on the branch:** 10% off for the friend, 10%
+  off your next job. The review discount you planned was not built (it
+  breaks Google's and Yelp's rules); see `docs/LEGAL_REVIEW.md` section 7.
 - **`docs/GOOGLE_PROFILE_KIT.md`**: set up your free Google Business
   Profile with paste-ready text. This is the biggest free source of leads.
 - **`docs/JOB_CHECKLIST.md`**: what to do on every job, with ready-to-send

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { business } from "@config/business";
-import { jobsDoneBy, neighborDiscount } from "@config/offers";
+import { jobsDoneBy, neighborDiscount, referral } from "@config/offers";
 import {
   addMonths,
   findSlot,
@@ -26,6 +26,7 @@ import type {
   VisitRecord,
 } from "./store";
 import { absoluteUrl } from "./site";
+import { applyReferrals, saveReferrals, type ReferralUse } from "./referrals";
 import {
   addressOf,
   dayBusy,
@@ -91,6 +92,8 @@ export type JobSummary = {
   total: number;
   length: string;
   plan?: { label: string; perVisit: number };
+  /** Discounts already taken off `total`: neighbor deal, referrals. */
+  savings?: { label: string; amount: number }[];
 };
 
 export type JobBookResult =
@@ -101,6 +104,8 @@ export type JobBookResult =
       slot: PublicSlot;
       address: string;
       job: JobSummary;
+      /** The customer's own referral code, for their share link. */
+      refCode?: string;
       /** "December 2027", when the customer asked for a due-again text. */
       remindAround?: string;
       emailed: boolean;
@@ -128,6 +133,21 @@ const toSummary = (j: JobDetails, perVisit?: number): JobSummary => ({
   ...(j.plan && perVisit !== undefined
     ? { plan: { label: j.plan.label, perVisit } }
     : {}),
+  ...(j.neighborOff || j.referralOff || j.creditOff
+    ? {
+        savings: [
+          ...(j.neighborOff
+            ? [{ label: "Neighbor deal", amount: j.neighborOff }]
+            : []),
+          ...(j.referralOff
+            ? [{ label: "Friend referral", amount: j.referralOff }]
+            : []),
+          ...(j.creditOff
+            ? [{ label: "Your referral credit", amount: j.creditOff }]
+            : []),
+        ],
+      }
+    : {}),
 });
 
 /** Plain-text price lines for emails. */
@@ -135,6 +155,8 @@ const priceLines = (j: JobDetails) => [
   ...j.lines.map((l) => `  ${l.label}: ${dollars(l.amount)}`),
   ...(j.tripFee ? [`  Trip fee: ${dollars(j.tripFee)}`] : []),
   ...(j.neighborOff ? [`  Neighbor deal: ${dollars(-j.neighborOff)}`] : []),
+  ...(j.referralOff ? [`  Friend referral: ${dollars(-j.referralOff)}`] : []),
+  ...(j.creditOff ? [`  Your referral credit: ${dollars(-j.creditOff)}`] : []),
   `  Total: ${dollars(j.total)}`,
 ];
 
@@ -163,6 +185,7 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
   let visit: VisitRecord;
   let plan: PlanRecord | null = null;
   let neighborNote = "";
+  let refs: ReferralUse = { referrer: null, own: null };
   try {
     if (openSlots([slot], await dayBusy(deps.store, slot.date)).length === 0)
       return { ok: false, error: "slot_taken" };
@@ -206,6 +229,9 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
         }
       }
     }
+
+    // Friend referral and the customer's own referral credit.
+    refs = await applyReferrals(deps.store, job, d);
 
     visit = {
       id,
@@ -263,6 +289,18 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
     await release();
   }
 
+  const own = await saveReferrals(
+    deps.store,
+    deps.now(),
+    () => deps.newId("r"),
+    { name: d.name, phone: d.phone },
+    refs,
+  );
+  const refLink = own ? absoluteUrl(`/book?ref=${own.code}`) : null;
+  const referralNote = refs.referrer
+    ? `Referred by ${refs.referrer.name} (${refs.referrer.phone}). They now have ${refs.referrer.credits} referral ${refs.referrer.credits === 1 ? "credit" : "credits"} for ${referral?.referrerPercent}% off their next job.`
+    : "";
+
   // "Text me when it's due again": only when ticked, only for jobs that come
   // due again, and not with a repeat plan (that is booked already).
   const months = q.offer.remindMonths;
@@ -313,6 +351,10 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
       "Price:",
       ...priceLines(job),
       ...(neighborNote ? ["", `Neighbor deal: ${neighborNote}`] : []),
+      ...(referralNote ? ["", `Referral: ${referralNote}`] : []),
+      ...(job.creditOff
+        ? ["", "Referral credit: this customer used one of their credits."]
+        : []),
       "",
       `Name:    ${visit.name}`,
       `Phone:   ${visit.phone}`,
@@ -360,6 +402,12 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
                 `Neighbor deal: send this link to a neighbor in your ZIP code. If they book a job for the same day, you each get ${dollars(neighborDiscount)} off: ${absoluteUrl(`/book?neighbor=${share}`)}`,
               ]
             : []),
+          ...(refLink && referral
+            ? [
+                "",
+                `Refer a friend: send them this link. They get ${referral.friendPercent}% off their first job, and you get ${referral.referrerPercent}% off your next one: ${refLink}`,
+              ]
+            : []),
           "",
           `To cancel${plan ? " or stop your plan" : ""}, use this link: ${absoluteUrl(`/quote/manage#${token}`)}`,
           `To change the time, ${verb} ${business.phone.display}.`,
@@ -380,6 +428,7 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
     slot: pub,
     address,
     job: toSummary(job, plan?.perVisit),
+    ...(own ? { refCode: own.code } : {}),
     ...(remindAround ? { remindAround } : {}),
     emailed,
     ics: {
