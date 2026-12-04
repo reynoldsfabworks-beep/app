@@ -109,7 +109,12 @@ same thing without the overlap. It is a one-line change to `tagline` in
   ads), ask a trademark lawyer whether to add something distinctive to the
   name, such as "Gutter Guys Bay Area". The site already says "Bay Area
   gutter cleaning" next to the name. Nothing on the site was changed for
-  this.
+  this. **Decided December 4, 2026:** you are keeping the name everywhere,
+  Marin included, since the Marin company's name is not a registered
+  trademark. Worth knowing: in the US a business that used a name first can
+  have rights to it in its own area without registering it, so if that
+  company ever contacts you about the name, talk to a lawyer before
+  replying.
 - **City business licenses.** Newark, and most Bay Area cities you work in,
   require a city business license or business tax registration. Some
   (Oakland, San Francisco, San Jose) require it even for out-of-town
@@ -639,7 +644,7 @@ with no quote. Points to know:
 - [ ] Decide: keep "home care" or switch to "home maintenance" (section 2)
 - [ ] File a Fictitious Business Name statement for "Gutter Guys" in Alameda County, and publish the notice (section 3)
 - [ ] Run a trademark search on "Gutter Guys" (section 3)
-- [ ] Ask a trademark lawyer about the older "The Gutter Guys" in Marin before advertising there (section 3)
+- [x] Decide about the older "The Gutter Guys" in Marin (section 3): keep the name everywhere
 - [ ] Get city business licenses where you work (section 3)
 - [x] Confirm the 12-month quote retention (section 4): confirmed
 - [ ] Set a reminder to delete quote emails older than 12 months (section 4)

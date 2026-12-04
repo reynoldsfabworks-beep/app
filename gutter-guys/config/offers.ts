@@ -107,6 +107,8 @@ export type Offer = {
   /**
    * Months until the job is usually due again, matching the service page's
    * "how often" answer. With it, the booking form offers an optional reminder.
+   * Jacob left the timing to Claude (Dec 4, 2026): 12 for gutters, dryer
+   * vents, washing and driveways; 6 for windows and solar panels.
    */
   remindMonths?: number;
   measure: Measure;

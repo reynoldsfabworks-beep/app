@@ -148,7 +148,7 @@ out.append(p)
 
 # Tagline, as on the magnet, letter-spaced.
 tag_cap, tag_base = 0.4, 6.35
-p, tag_w = text(barlow, "GUTTER CLEANING & HOME CARE", tag_cap, CX, tag_base, STEEL_LIGHT, tracking=0.16)
+p, tag_w = text(barlow, "GUTTERS · WINDOWS · HOME CARE", tag_cap, CX, tag_base, STEEL_LIGHT, tracking=0.16)
 out.append(p)
 
 # Website, new: sky on navy, same width as the tagline at most.

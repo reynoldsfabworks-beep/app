@@ -81,9 +81,10 @@ The repository holds other code at its root, so this app lives in the
 
 1. Pick the branch Vercel builds the live site from. This repository's
    default branch holds a different app, so after importing, open
-   **Settings > Git** and set **Production Branch** to the branch with this
-   site (now `claude/ecstatic-hypatia-xa6trm`), or merge this branch into
-   the one you deploy from.
+   **Settings > Environments > Production** (on older screens **Settings >
+   Git**) and set the production branch to the branch with this site (now
+   `claude/ecstatic-hypatia-xa6trm`). `GO_LIVE.md` has the whole thing in
+   order.
 2. In Vercel, choose **Add New > Project**, then **Import** the
    `reynoldsfabworks-beep/app` repository.
 3. On the configure screen:

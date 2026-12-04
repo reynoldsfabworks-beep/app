@@ -90,7 +90,9 @@ section 3 before advertising in Marin.
    real estate agents and move-outs (`/real-estate`) and one for
    storefront window cleaning (`/storefront-window-cleaning`). They use
    your normal prices; storefronts are quoted from photos.
-4. **Marin name question** above.
+4. **Marin name question: decided (December 4, 2026).** You are keeping
+   the name everywhere, Marin included. See `docs/LEGAL_REVIEW.md`
+   section 3.
 
 ## Sources
 

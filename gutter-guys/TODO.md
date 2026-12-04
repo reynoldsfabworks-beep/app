@@ -3,15 +3,19 @@
 Nothing below shows on the live site as "TODO". Each missing item simply
 hides itself until you fill it in. Most edits are in `config/business.ts`.
 
+**To go live, follow `GO_LIVE.md`** (Vercel, email, booking, domain).
+
 ## Start here: beating local competitors
 
 - **`docs/COMPETITORS.md`**: who you're up against, where you already beat
-  them, and the decisions (the re-clean promise, windows and landlords
-  are done; the Marin name question is still open).
+  them, and the decisions (all made: the re-clean promise, windows,
+  landlords, and keeping the name in Marin).
 - **Window cleaning prices.** Done: you approved them on Dec 4, 2026 ($11
   a window inside and out, smallest visit $149; $7 outside only, $129; $6
   added to a gutter cleaning; screens and tracks $3). Add a line about
-  windows to the truck magnet if you reprint it.
+  windows to the truck magnet if you reprint it. Done: the magnet files in
+  `print/truck-magnet/` now say "Gutters · Windows · Home care". Printing
+  is your call.
 - **Re-clean promise.** Done: 30 days (was 3), for anything missed. Change
   `reClean` in `config/business.ts` if you want a different length.
 - **Customers don't need to be home.** Done: the terms, FAQ and "Before we
@@ -33,8 +37,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
   a year." People who tick it show under **Due again** on `/admin` 3
   weeks before it's due, with the text ready to send. Check the intervals
   (`remindMonths` in `config/offers.ts`: 12 months for gutters, dryer
-  vents, washing and driveways; 6 for windows and solar) and the rules in
-  `docs/LEGAL_REVIEW.md` section 6.
+  vents, washing and driveways; 6 for windows and solar; you left the
+  timing to Claude, and these match the "how often" guides) and the rules
+  in `docs/LEGAL_REVIEW.md` section 6.
 - **How customers pay you.** Done: you take every way to pay. The **Job
   done** text says "cash, check, card, Zelle, Venmo, Cash App, PayPal or any
   other way that's easiest for you", and the site has a "How can I pay?"

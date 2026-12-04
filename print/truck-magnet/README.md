@@ -19,6 +19,9 @@ added.
 - **Bleed.** The background now runs 1/8 in past the edge, so no white line
   shows if the cut is a hair off.
 - **Web address.** `thegutter-guys.com` added in sky blue under the tagline.
+- **Windows (December 4, 2026).** The tagline now reads "Gutters · Windows ·
+  Home care" instead of "Gutter cleaning & home care", since window
+  cleaning is a main service.
 - **Corners.** Your file had rounded corners drawn in, with white showing at
   the corners. These are square, with the background to the edge. Ask the
   printer for **rounded corners** when you order (most vehicle magnet
