@@ -17,6 +17,13 @@ export type Stories = 1 | 2 | 3;
 /** Trash can cleaning: per can on its own, and per can added to a wash. */
 const trashCan = { each: 20, withWash: 10 };
 
+/**
+ * Window cleaning, per window: inside and out, outside only, and outside
+ * added to a gutter cleaning. Bay Area companies charge about $10 to $18 a
+ * window inside and out (Dec 2026, docs/PRICING.md).
+ */
+const windowPrice = { both: 11, outside: 7, withGutters: 6 };
+
 /** How the main part of a job is measured and priced. */
 export type Measure =
   /** By the home's living area and stories, like gutter cleaning. */
@@ -110,6 +117,34 @@ export type Offer = {
 
 const p = business.pricing;
 
+const windowExtras = {
+  upper: {
+    id: "upper-story",
+    label: "Windows on the second story or higher",
+    price: 3,
+    minutes: 3,
+    per: { unit: "window", units: "windows", max: 60, default: 8 },
+    hint: "The outside glass up high takes a taller ladder.",
+  },
+  skylights: {
+    id: "skylights",
+    label: "Skylights",
+    price: 15,
+    minutes: 10,
+    per: { unit: "skylight", units: "skylights", max: 10, default: 1 },
+  },
+} satisfies Record<string, Extra>;
+
+const windowPlans: Plan[] = [
+  { id: "twice-a-year", label: "Twice a year", everyWeeks: 26, factor: 0.9 },
+  {
+    id: "every-3-months",
+    label: "Every 3 months",
+    everyWeeks: 13,
+    factor: 0.85,
+  },
+];
+
 export const offers: Offer[] = [
   {
     id: "gutter-cleaning",
@@ -149,6 +184,14 @@ export const offers: Offer[] = [
         minutes: 50,
         hint: "$30 less than booking it on its own.",
       },
+      {
+        id: "windows-outside-same-visit",
+        label: "Outside window cleaning, same visit",
+        price: windowPrice.withGutters,
+        minutes: 4,
+        per: { unit: "window", units: "windows", max: 80, default: 20 },
+        hint: `Instead of $${windowPrice.outside} a window on its own. Count each window frame once.`,
+      },
     ],
     minimum: p.minimumJob,
     baseMinutes: 45,
@@ -165,6 +208,84 @@ export const offers: Offer[] = [
       extras: ["downspout-flushing", "roof-edge-debris-removal"],
       factor: 0.9,
     },
+  },
+  {
+    id: "window-cleaning",
+    name: "Window cleaning, inside and out",
+    service: "window-cleaning",
+    blurb:
+      "Priced per window. Count each window frame once; a sliding door counts as one.",
+    includes:
+      "The glass washed inside and out, frames and sills wiped, and photos when we finish.",
+    measure: {
+      kind: "count",
+      label: "Windows",
+      unit: "window",
+      units: "windows",
+      first: windowPrice.both,
+      each: windowPrice.both,
+      min: 5,
+      max: 80,
+      default: 20,
+      minutesEach: 8,
+    },
+    extras: [
+      {
+        id: "screens",
+        label: "Wash the screens",
+        price: 3,
+        minutes: 2,
+        per: { unit: "screen", units: "screens", max: 80, default: 10 },
+      },
+      {
+        id: "tracks",
+        label: "Clean the window tracks",
+        price: 3,
+        minutes: 3,
+        per: { unit: "track", units: "tracks", max: 80, default: 10 },
+        hint: "Dirt and dead bugs vacuumed out and the tracks wiped.",
+      },
+      windowExtras.upper,
+      windowExtras.skylights,
+    ],
+    minimum: 149,
+    baseMinutes: 20,
+    plans: windowPlans,
+  },
+  {
+    id: "window-cleaning-outside",
+    name: "Window cleaning, outside only",
+    service: "window-cleaning",
+    blurb:
+      "Priced per window. Count each window frame once; a sliding door counts as one.",
+    includes:
+      "The outside glass washed, frames and sills wiped, and photos when we finish.",
+    measure: {
+      kind: "count",
+      label: "Windows",
+      unit: "window",
+      units: "windows",
+      first: windowPrice.outside,
+      each: windowPrice.outside,
+      min: 5,
+      max: 80,
+      default: 20,
+      minutesEach: 4,
+    },
+    extras: [
+      {
+        id: "screens",
+        label: "Wash the screens",
+        price: 3,
+        minutes: 2,
+        per: { unit: "screen", units: "screens", max: 80, default: 10 },
+      },
+      windowExtras.upper,
+      windowExtras.skylights,
+    ],
+    minimum: 129,
+    baseMinutes: 20,
+    plans: windowPlans,
   },
   {
     id: "dryer-vent-cleaning",

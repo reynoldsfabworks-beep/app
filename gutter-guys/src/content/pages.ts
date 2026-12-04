@@ -83,6 +83,10 @@ const area = business.region.replace(/^San Francisco /, "");
  */
 export const brandLine = `${business.name}, ${area} gutter cleaning`;
 
+/** The same line for a service page: "Gutter Guys, Bay Area window cleaning". */
+export const serviceBrandLine = (noun: string) =>
+  `${business.name}, ${area} ${noun}`;
+
 export const pages = {
   home: {
     path: "/",
@@ -91,16 +95,16 @@ export const pages = {
     // Written short by hand to stay under 160 characters; update it if you
     // turn a service off.
     description: quoteVisitsOnline()
-      ? `Gutter cleaning from ${formatMoney(startingPrice())}, plus guards, dryer vents, soft washing, solar panels, driveways and yard care across the ${area}. Book online.`
-      : `Gutter cleaning and guards, dryer vents, soft washing, solar panels, driveways, yard care and handyman work across the ${area}. ${business.freeQuotes ? "Free quotes: " : "Call or text "}${phone}.`,
+      ? `Gutter cleaning from ${formatMoney(startingPrice())}, plus windows, guards, dryer vents, soft washing, solar panels, driveways and yard care across the ${area}. Book online.`
+      : `Gutter and window cleaning, guards, dryer vents, soft washing, solar panels, driveways and yard care across the ${area}. ${business.freeQuotes ? "Free quotes: " : "Call or text "}${phone}.`,
     heading: brandLine,
     answer: `${business.name}, based in ${city}, CA, handles gutter cleaning and other home care needs for homes across the San Francisco Bay Area and nearby counties. We offer ${offerList}. ${quoteVisitsOnline() ? `See your price and book online, or call or text ${phone}.` : `Call ${phone} or request a quote with a few photos.`}`,
   },
   services: {
     path: "/services",
-    title: "Services: Gutters, Dryer Vents, Soft Washing and More",
+    title: "Services: Gutters, Windows, Dryer Vents, Soft Washing and More",
     // Written short by hand to stay under 160 characters.
-    description: `Gutter cleaning, guards and repair, dryer vents, soft washing, solar panels, driveways, yard care and handyman work from ${business.name} in ${city}, CA.`,
+    description: `Gutter cleaning, guards and repair, windows, dryer vents, soft washing, solar panels, driveways, yard care and handyman work from ${business.name} in ${city}, CA.`,
     heading: "Services",
     answer: `${business.name} offers ${offerList} for homes across the San Francisco Bay Area. Most homes need a gutter cleaning once a year, in late fall before the heavy rain. ${
       handyman.enabled
@@ -118,7 +122,7 @@ export const pages = {
   pricing: {
     path: "/pricing",
     title: "Prices for Gutter Cleaning and Home Care",
-    description: `Starting prices from ${business.name} for gutter cleaning, dryer vents, soft washing, solar panels, driveways, yard care, trash cans and dog waste.`,
+    description: `Starting prices from ${business.name} for gutter and window cleaning, dryer vents, soft washing, solar panels, driveways, yard care, trash cans and dog waste.`,
     heading: "Prices",
     answer: pricesVisible()
       ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}, set by your home's size and stories. Every service below has a starting price${visits ? ", and online booking shows your exact price before you book" : ""}. Homes more than ${zoneMiles[0]} miles from ${city} pay a trip fee from ${formatMoney(tripFees[2])}. Plans, packages and neighbor bookings cost less.`
@@ -156,7 +160,7 @@ export const pages = {
   book: {
     path: "/book",
     title: "Book Online at a Set Price",
-    description: `See your price and book online with ${business.name}: gutter cleaning, dryer vents, soft washing, solar panels, driveways and yard care. No quote visit.`,
+    description: `See your price and book online with ${business.name}: gutter and window cleaning, dryer vents, soft washing, solar panels, driveways and yard care.`,
     heading: "See your price and book",
     answer: `Pick the job, enter a few details such as your home's size, and see your price right away. Then choose a day and a ${windowWords} arrival window. Nothing is due when you book. If the job matches what you entered, that is the price; if not, we tell you before we start and you can say no.`,
   },
@@ -207,9 +211,9 @@ export const pages = {
   guides: {
     path: "/guides",
     title: "Gutter and Home Care Guides for Bay Area Homeowners",
-    description: `Plain answers for Bay Area homes: gutter timing, clogs, storms, guards, downspouts and cost, plus dryer vents, soft washing and solar panels.`,
+    description: `Plain answers for Bay Area homes: gutter timing, clogs, storms, guards, downspouts and cost, plus windows, dryer vents, soft washing and solar panels.`,
     heading: "Guides",
-    answer: `Plain answers to the questions Bay Area homeowners ask: how often to clean gutters, how to spot a clog, whether gutter guards are worth it and what cleaning costs, plus how often to clean dryer vents and solar panels and when to soft wash. Written by ${business.name}, based in ${city}, CA.`,
+    answer: `Plain answers to the questions Bay Area homeowners ask: how often to clean gutters, how to spot a clog, whether gutter guards are worth it and what cleaning costs, plus how often to clean windows, dryer vents and solar panels and when to soft wash. Written by ${business.name}, based in ${city}, CA.`,
   },
   privacy: {
     path: "/privacy",

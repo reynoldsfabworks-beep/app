@@ -16,6 +16,8 @@ customer tells you within 3 days.
       makes a job unsafe, text the customer now to pick a new time.
 - [ ] Load the truck: ladder and stabilizer, gloves, scoop, bags or tarp,
       hose nozzle and downspout snake, blower, drop cloth, phone charged.
+- [ ] For a window job: squeegees, scrubbers, buckets, clean towels,
+      screen brush, shoe covers.
 - [ ] For a wash job: drain covers or berms, a wet-vac or pump to collect
       runoff, surface cleaner.
 
@@ -67,6 +69,20 @@ not after.
 - [ ] Early morning or evening only, never on hot glass.
 - [ ] Soft brush and plain water. No pressure washer, no soap unless the
       panel maker allows it. Never touch wiring.
+
+**Windows**
+
+- [ ] Towels or a drop cloth under inside windows; shoe covers or socks
+      indoors. Move nothing fragile yourself: ask the customer.
+- [ ] Never use a scraper on tempered glass (sliding doors, glass by doors
+      and tubs) or tinted or coated glass without asking first.
+- [ ] Screens out, brushed and washed, back in the right windows. Mark
+      them with painter's tape if they look alike.
+- [ ] Squeegee, then dry the edges with a clean towel. Check each window
+      from an angle in the light before you move on.
+- [ ] Point out foggy double panes, cracks or torn screens; don't promise
+      a cleaning will fix them.
+- [ ] Doing gutters the same day? Do the gutters first, then the windows.
 
 **Dryer vents**
 

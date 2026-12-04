@@ -43,9 +43,9 @@ export default function QuotePage() {
               <div className="rounded-card bg-white p-6 ring-1 ring-line">
                 <h2 className="text-xl">Want a price right now?</h2>
                 <p className="mt-3">
-                  Gutter cleaning, dryer vents, soft washing, solar panels,
-                  driveways, yard care, trash cans and dog waste have set
-                  prices.{" "}
+                  Gutter cleaning, windows, dryer vents, soft washing, solar
+                  panels, driveways, yard care, trash cans and dog waste have
+                  set prices.{" "}
                   <Link href="/book" className="font-semibold underline">
                     See your price and book
                   </Link>

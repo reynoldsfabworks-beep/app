@@ -13,6 +13,12 @@ const name = business.name;
 /** Jobs with a set price are priced and booked online. */
 const online = quoteVisitsOnline();
 
+/** The closing line for a service with a set price. */
+const bookBody = (job: string) =>
+  online
+    ? `See your price and book ${job} online in about a minute, or call ${business.phone.display}.`
+    : `Book ${job}. Calling is the quickest way to get on the schedule.`;
+
 export type ServiceContent = {
   /** Page H1. */
   heading: string;
@@ -417,6 +423,99 @@ export const serviceContent: Record<string, ServiceContent> = {
 
   // Added Dec 4, 2026. Jacob: read these lists and steps and change anything
   // that does not match how you do the job.
+  "window-cleaning": {
+    heading: "Window cleaning in the Bay Area",
+    title: "Window Cleaning in the Bay Area",
+    description: `Window cleaning for Bay Area homes: glass, frames and sills inside and out, plus screens, tracks and skylights. Call ${business.phone.display}.`,
+    answer:
+      "Window cleaning means washing the glass, frames and sills, inside, outside or both, so dust, pollen, road film and bird droppings come off. Bay Area windows collect grime through the long dry season, then the first rains streak it. Most homes need a cleaning once or twice a year, often in spring and early fall.",
+    includes: [
+      "Washing the glass of each window you book, inside and out or outside only",
+      "Wiping the frames and sills, and drying the edges so drips do not dry into spots",
+      "Screens washed and tracks vacuumed and wiped, if you add them",
+      "Towels down under inside windows to catch drips",
+      "Telling you about cracked glass, torn screens or foggy double panes we notice",
+    ],
+    excludes: [
+      "Hard water stains etched into the glass, paint overspray and old stickers (ask us; some need special treatment)",
+      "Fog or moisture between the panes of double-pane glass, which only a new seal or a new pane fixes",
+      "Windows we cannot reach safely, such as some glass over steep slopes",
+    ],
+    signs: [
+      "A film or haze you notice when the sun hits the glass",
+      "Pollen, dust or spider webs in the corners and on the screens",
+      "Streaks left by the first rains after a dry summer",
+      "Bird droppings or sprinkler spots on the glass",
+      "Moving in or out, selling the house or having people over",
+    ],
+    steps: [
+      {
+        title: online ? "Count your windows" : "Tell us about your windows",
+        body: online
+          ? "Count each window frame once, pick inside and out or outside only, and the price shows right away. Then pick a day and an arrival window."
+          : "Call or send the quote form with how many windows you have, how many stories, and whether you want inside, outside or both.",
+      },
+      {
+        title: "Wash and detail",
+        body: "Each pane is washed, squeegeed and detailed at the edges, then the frames and sills are wiped. Screens and tracks are cleaned if you added them.",
+      },
+      {
+        title: "Look it over",
+        body: "We look over the windows with you, or text you photos if you are out.",
+      },
+    ],
+    sections: [
+      {
+        heading: "How do you count windows?",
+        blocks: [
+          p(
+            "Count each window frame once, however many panes it has. A sliding glass door counts as one window, and so does a big picture window. French doors and windows with many small panes take longer, so mention them in the notes when you book and we will confirm the price before we start.",
+          ),
+        ],
+      },
+      {
+        heading: "Inside and out, or just the outside?",
+        blocks: [
+          p(
+            "The outside of the glass takes the most dirt: dust, pollen, spider webs, bird droppings and spray from sprinklers. The inside collects fingerprints, pet nose prints and a haze from cooking. Many people have the outside done twice a year and the inside once.",
+          ),
+        ],
+      },
+      {
+        heading: "Why do windows streak after cleaning?",
+        blocks: [
+          p(
+            "Streaks usually come from too much soap, dirty water or glass cleaned in hot sun, which dries the cleaner before it can be wiped off. Sprinkler water, which is hard in parts of the Bay Area, leaves white spots that ordinary cleaning may not lift. A squeegee and a clean, dry towel on the edges leave the glass clear.",
+          ),
+        ],
+      },
+      {
+        heading: "Can you clean second-story windows?",
+        blocks: [
+          p(
+            "Yes, where they can be reached safely from a ladder or with an extension pole. The outside of upper-story glass takes more setup, so it costs a little more per window. If a window cannot be reached safely, we tell you before we start and leave it out of the price.",
+          ),
+        ],
+      },
+      {
+        heading: "Should windows and gutters be cleaned on the same visit?",
+        blocks: [
+          p(
+            "It saves a second trip and a second ladder setup, so outside windows cost less when you add them to a gutter cleaning. The gutters are done first, so nothing that splashes down lands on clean glass.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["window-how-often", "quote"],
+    guides: [
+      "window-cleaning-cost-bay-area",
+      "how-often-to-clean-windows-bay-area",
+    ],
+    cta: {
+      heading: "Ready for clear windows?",
+      body: bookBody("a window cleaning"),
+    },
+  },
   "dryer-vent-cleaning": {
     heading: "Dryer vent cleaning in the Bay Area",
     title: "Dryer Vent Cleaning in the Bay Area",
@@ -485,7 +584,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     guides: ["how-often-to-clean-dryer-vents"],
     cta: {
       heading: "Dryer taking forever?",
-      body: "Book a dryer vent cleaning. Calling is the quickest way to get on the schedule.",
+      body: bookBody("a dryer vent cleaning"),
     },
   },
 
@@ -554,7 +653,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     guides: ["soft-washing-vs-pressure-washing"],
     cta: {
       heading: "Time for a fresh look?",
-      body: "Book a soft wash for your house or fence. Calling is the quickest way to get on the schedule.",
+      body: bookBody("a soft wash for your house or fence"),
     },
   },
 
@@ -621,10 +720,13 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
     ],
     faqIds: ["solar-how-often", "quote"],
-    guides: ["how-often-to-clean-solar-panels-bay-area"],
+    guides: [
+      "how-often-to-clean-solar-panels-bay-area",
+      "solar-panel-cleaning-cost-bay-area",
+    ],
     cta: {
       heading: "Ready for clean panels?",
-      body: "Book a solar panel cleaning. Calling is the quickest way to get on the schedule.",
+      body: bookBody("a solar panel cleaning"),
     },
   },
   "driveway-and-concrete-cleaning": {
@@ -695,7 +797,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     guides: ["soft-washing-vs-pressure-washing"],
     cta: {
       heading: "Driveway looking tired?",
-      body: "Book a driveway and concrete cleaning. Calling is the quickest way to get on the schedule.",
+      body: bookBody("a driveway and concrete cleaning"),
     },
   },
   "yard-care-and-landscaping": {
@@ -768,7 +870,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     guides: [],
     cta: {
       heading: "Time for a yard cleanup?",
-      body: "Book yard care or a leaf cleanup. Calling is the quickest way to get on the schedule.",
+      body: bookBody("lawn mowing or yard work"),
     },
   },
 };

@@ -26,6 +26,7 @@ export type ServiceConfig = {
     | "vent"
     | "spray"
     | "solar"
+    | "window"
     | "driveway"
     | "leaf";
   /**
@@ -88,6 +89,23 @@ export const services: ServiceConfig[] = [
     group: "gutters",
   },
   // Added Dec 4, 2026 at Jacob's request. See docs/LEGAL_REVIEW.md section 14.
+  {
+    slug: "window-cleaning",
+    name: "Window Cleaning",
+    noun: "window cleaning",
+    short: "windows",
+    enabled: true,
+    summary:
+      "Glass, frames and sills cleaned inside and out, with screens and tracks if you like.",
+    icon: "window",
+    group: "home",
+    keywords: [
+      "window washing",
+      "window cleaners",
+      "screen cleaning",
+      "outside window cleaning",
+    ],
+  },
   {
     slug: "dryer-vent-cleaning",
     name: "Dryer Vent Cleaning",
@@ -167,6 +185,7 @@ export const enabledServices = services.filter((s) => s.enabled);
  */
 export const homePageServices = [
   "gutter-cleaning",
+  "window-cleaning",
   "gutter-guard-installation",
   "dryer-vent-cleaning",
   "soft-washing",

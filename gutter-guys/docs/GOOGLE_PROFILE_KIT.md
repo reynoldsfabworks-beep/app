@@ -43,7 +43,8 @@ Profiles with every field filled in show up more often. Under **Edit
 profile**:
 
 - **Additional categories.** Add any of these that Google offers, exactly
-  as listed (skip any it does not have): `Pressure washing service`,
+  as listed (skip any it does not have): `Window cleaning service`,
+  `Pressure washing service`,
   `Handyman`, `Lawn care service`, `Landscaper`, `Solar panel cleaning
 service`, `Dryer vent cleaning service`. Only pick services you do.
 - **Hours:** Open 24 hours, every day. This matches the website, which says
@@ -54,10 +55,11 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   `https://thegutter-guys.com/book`
 - **Description** (paste this; it is under Google's 750-character limit):
 
-  > Gutter Guys cleans gutters and takes care of the outside of Bay Area
-  > homes. The owner does every job: gutters cleared and hauled away,
-  > downspouts flushed, and photos when we finish. We also clean dryer
-  > vents, solar panels, driveways, siding and fences, wash trash cans,
+  > Gutter Guys cleans gutters and windows and takes care of the outside
+  > of Bay Area homes. The owner does every job: gutters cleared and hauled
+  > away, downspouts flushed, windows washed inside and out, and photos
+  > when we finish. We also clean dryer vents, solar panels, driveways,
+  > siding and fences, wash trash cans,
   > mow and tidy yards, and take on small handyman jobs. See your exact
   > price online and pick a two-hour arrival window, with nothing due when
   > you book. Based in Newark and serving the whole Bay Area. Call or text
@@ -69,6 +71,7 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   | Service                        | Price to enter         |
   | ------------------------------ | ---------------------- |
   | Gutter cleaning                | From $150              |
+  | Window cleaning                | From $129              |
   | Downspout flushing             | $15 per downspout      |
   | Roof-edge debris removal       | $75                    |
   | Gutter guard installation      | From $400              |
@@ -101,6 +104,8 @@ photos from your phone are better than polished ones.
   These sell the job better than anything else.
 - Bags of debris lined up at the curb after a job.
 - A clean driveway half done (one half washed, one half not).
+- A window half cleaned, or the view through a clean window from inside
+  (no people in the room).
 - Your tools and gear: ladder, stand-offs, gloves, blower.
 
 Never show a customer's face, house number or license plate.
@@ -122,6 +127,10 @@ button with the link shown.
 4. **Solar panels.** "Dust and bird droppings cut how much power your
    panels make. Solar panel cleaning from $149, soft brush and water only."
    Link: `https://thegutter-guys.com/book?offer=solar-panel-cleaning`
+5. **Windows.** "Pollen and rain spots on your windows? Window cleaning
+   inside and out from $149, or add the outside windows to a gutter
+   cleaning for $6 a window." Link:
+   `https://thegutter-guys.com/book?offer=window-cleaning`
 
 ## 5. Reviews: the race you can win
 

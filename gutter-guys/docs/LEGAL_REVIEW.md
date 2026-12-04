@@ -441,10 +441,21 @@ Added December 4, 2026:
   their logo without permission. Encon Electronics is a company name and
   may be a trademark: naming it to describe your training is fine, but
   don't suggest you are part of them or endorsed by them.
+- **Window cleaning** (added the same day, its own page). Ladder work,
+  so the fall risk and insurance question are the same as for gutters; many
+  window cleaners use a water-fed pole for upper stories so they stay on
+  the ground. Cal/OSHA's safety rules, including its ladder and window
+  cleaning rules, protect employees, so read them before your first hire. Inside
+  a home, protect floors and move nothing fragile yourself. Scrapers can
+  scratch tempered glass (sliding doors, glass near doors and tubs) and
+  some coated glass, so check with the owner before using one. The page
+  says foggy double-pane glass and etched hard water stains are not
+  included, so nobody expects a cleaning to fix them.
 - **Your insurance.** General liability policies cover listed kinds of
   work. Ask your agent to confirm in writing that yours covers every
   service on the site. Welding, auto repair, tree and stump work, solar
-  panels and roof work are often excluded or need to be added.
+  panels, window cleaning and roof work are often excluded or need to be
+  added.
 
 ## 15. Promises on the site
 
@@ -464,9 +475,9 @@ Since December 4, 2026 the same promise, word for word, also shows next to
 prices on the cleaning service pages, under the price in the booking form,
 in the quick facts strip and as an FAQ answer, and the terms of use now
 repeat it instead of saying that nothing on the site is a guarantee (they
-used to contradict the About page). It covers gutter cleaning, downspout
-flushing, roof-edge debris, dryer vents, soft washing, solar panels and
-driveways: the `guarantee` setting in `config/business.ts`. Yard work,
+used to contradict the About page). It covers gutter cleaning, window
+cleaning, downspout flushing, roof-edge debris, dryer vents, soft washing,
+solar panels and driveways: the `guarantee` setting in `config/business.ts`. Yard work,
 handyman jobs and trash cans are not listed. If you lengthen it (most
 top-rated local competitors offer 30 days or more), change the wording in
 `reClean` at the top of that file and everything updates together.
@@ -590,7 +601,7 @@ with no quote. Points to know:
 - [ ] Turn on Vercel Web Analytics (section 5)
 - [ ] Before your first hire: payroll, workers' comp and WOTC paperwork (section 13)
 - [x] Car repair removed from the site (section 14)
-- [ ] Get written confirmation from your insurance agent that every listed service is covered, including dryer vent cleaning, soft washing and solar panel cleaning (section 14)
+- [ ] Get written confirmation from your insurance agent that every listed service is covered, including dryer vent cleaning, soft washing, solar panel and window cleaning (section 14)
 - [ ] Check city hauling rules before advertising junk removal (section 14)
 - [x] Add a time limit to the re-clean promise (section 15): 3 days
 - [x] Read and confirm the booking terms: free cancellation, the late-arrival promise, weather moves (section 16)

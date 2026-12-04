@@ -17,6 +17,7 @@ import { MainActions } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
 import { getFaqsById } from "@/content/faq";
 import { getGuide } from "@/content/guides";
+import { brandLine, serviceBrandLine } from "@/content/pages";
 import { serviceKeywords } from "@/content/keywords";
 import { serviceContent } from "@/content/services";
 import { faqSchema, serviceSchema } from "@/lib/schema";
@@ -37,6 +38,19 @@ export function generateStaticParams() {
     .filter((s) => serviceContent[s.slug])
     .map((s) => ({ slug: s.slug }));
   return slugs.length > 0 ? slugs : [{ slug: PLACEHOLDER }];
+}
+
+/**
+ * Other services to show on a service page: gutter pages show the other
+ * gutter work plus windows (often done on the same visit); every other
+ * page shows gutter cleaning first, then the rest of the home services.
+ */
+function relatedServices(slug: string): string[] {
+  const gutters = enabledServices.filter((s) => s.group === "gutters");
+  const others = enabledServices.filter((s) => s.group !== "gutters");
+  return gutters.some((s) => s.slug === slug)
+    ? [...gutters.map((s) => s.slug), "window-cleaning"]
+    : ["gutter-cleaning", ...others.map((s) => s.slug)];
 }
 
 function load(slug: string) {
@@ -82,6 +96,11 @@ export default async function ServicePage({
       <PageIntro
         heading={content.heading}
         answer={content.answer}
+        eyebrow={
+          service.group === "gutters"
+            ? brandLine
+            : serviceBrandLine(service.noun)
+        }
         trail={[
           { name: "Services", path: "/services" },
           { name: service.name, path: `/services/${service.slug}` },
@@ -184,11 +203,7 @@ export default async function ServicePage({
       >
         <ServicesGrid
           exclude={service.slug}
-          group={
-            service.group === "gutters"
-              ? "gutters"
-              : ["concrete", "yard", "home"]
-          }
+          only={relatedServices(service.slug)}
           withHandyman={service.group !== "gutters"}
         />
         {guides.length > 0 ? (

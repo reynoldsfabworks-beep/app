@@ -315,6 +315,7 @@ export const business: Business = {
     detail: reClean.body,
     services: [
       "gutter-cleaning",
+      "window-cleaning",
       "downspout-flushing",
       "roof-edge-debris-removal",
       "dryer-vent-cleaning",

@@ -26,6 +26,9 @@ update it.
 | House soft washing | $0.22 / $0.26 / $0.32 per sq ft, 1 / 2 / 3 stories; gutter faces +$69 | $349 | $250 to $600 a house; San Jose whole-house jobs often over $500 |
 | Fence soft washing | $1.10 per foot; both sides +$0.90 per foot | $175 | $0.50 to $2.50 per foot, about $1.25 typical |
 | Solar panel cleaning | $8 per panel; two-story roof +$50 | $149 | $10 to $25 per panel; flat rates of $130 to $150 for up to about 30 panels |
+| Window cleaning, inside and out | $11 per window; screens +$3 each, tracks +$3 each, upper-story windows +$3 each, skylights +$15 each | $149 | $10 to $18 a window inside and out; about $210 to $260 for 20 windows |
+| Window cleaning, outside only | $7 per window; screens +$3 each, upper-story windows +$3 each, skylights +$15 each | $129 | About $8 to $13 a pane |
+| Outside windows with a gutter cleaning | $6 per window | | Same visit, same ladder |
 | Driveway cleaning | $149 / $199 / $269 for 1 / 2 / 3 cars wide; walk +$49; patio +$99; oil stain +$25 each | $149 | $100 to $350; San Jose average about $317 |
 | Lawn mowing | $55 / $70 / $90 small / medium / large | $55 | $45 to $95 every two weeks; top Bay Area firms $70 to $130 |
 | Yard work | $60 an hour, 2 hours or more; mulch $95 a cubic yard; haul away $49 a load | $120 | $50 to $70 an hour in the Bay Area |
@@ -42,6 +45,16 @@ Why a few of these are where they are:
   you are already there.
 - **Solar panels** at $8 a panel are under most per-panel prices. A 20-panel
   home comes out at $160, close to the common flat rates.
+- **Windows** were added on December 4, 2026, when you said window
+  cleaning is a major service. **Claude set these prices from the research
+  below; you have not approved them yet.** Inside and out is $11 a window,
+  so 20 windows come to $220, the low end of the $210 to $260 found for 20
+  windows. Outside only is $7, and $6 added to a gutter cleaning, since the
+  ladder is already up. Customers count each window frame once, and a
+  sliding door counts as one. The numbers are in `windowPrice` and
+  `windowExtras` at the top of `config/offers.ts`. If you price by the
+  pane, or charge more for French doors, tell Claude and it changes the
+  form.
 - **Soft washing** is near the middle. A 2,000 sq ft two-story home is $520.
   This is the biggest ticket after guards, so watch whether people book it.
 - **Lawn mowing and dog waste** are cheap single visits but repeat every
@@ -61,7 +74,8 @@ Why a few of these are where they are:
 | Deal | How it works | Where to change it |
 | --- | --- | --- |
 | Rainy-season package | Gutter cleaning, downspout flushing and roof-edge debris together: 10% off the whole job | `bundle` on gutter cleaning |
-| Twice a year (gutters, solar) | 10% off each visit | `plans` on the service |
+| Twice a year (gutters, solar, windows) | 10% off each visit | `plans` on the service |
+| Windows every 3 months | 15% off each visit | `windowPlans` in `config/offers.ts` |
 | Once a year (dryer vent) | 10% off each visit | `plans` |
 | Lawn mowing | Every week 15% off, every 2 weeks 10% off | `plans` |
 | Trash cans every 4 weeks | 25% off each visit ($15 a can) | `plans` |
@@ -94,7 +108,7 @@ Other limits that keep the driving worth it:
   are only for homes within 35 miles. Farther out, people book at the set
   price or send photos.
 - **Plans more often than twice a year** (weekly mowing, dog waste, trash
-  cans) are only within 35 miles. Twice-a-year and yearly plans work
+  cans, windows every 3 months) are only within 35 miles. Twice-a-year and yearly plans work
   everywhere.
 
 ## Booking hours
@@ -122,6 +136,7 @@ as a guide.
 - Driveways: HomeAdvisor (San Jose and Fremont), Bob Vila, Fixr
 - Fences: Angi, Fixr
 - Solar panels: Angi, HomeGuide, Thumbtack, LawnStarter
+- Windows: HomeBlue (Bay Area), Housecall Pro, Sparkling Panes (California)
 - Lawn mowing and yard work: Housecall Pro, LawnStarter, HomeAdvisor,
   HomeBlue (Bay Area)
 - Trash cans: Houzz, HomeServe, City of Berkeley cart cleaning fee

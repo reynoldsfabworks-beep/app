@@ -13,16 +13,20 @@ import { pageMetadata } from "@/lib/seo";
 
 const copy = pages.services;
 
-const featureHeadings: Partial<Record<ServiceConfig["group"], string>> = {
-  concrete: "Driveways and concrete",
-  yard: "Yard care and landscaping",
+/** Services with a section of their own, and its heading. */
+const featureHeadings: Record<string, string> = {
+  "window-cleaning": "Window cleaning, inside and out",
+  "driveway-and-concrete-cleaning": "Driveways and concrete",
+  "yard-care-and-landscaping": "Yard care and landscaping",
 };
+const ownSection = (s: ServiceConfig) => s.slug in featureHeadings;
 
 export const metadata = pageMetadata(copy);
 
 export default function ServicesPage() {
-  // Driveways and concrete, and yard care, each get a section of their own.
-  const featured = enabledServices.filter((s) => s.group === "concrete" || s.group === "yard");
+  // Windows, driveways and concrete, and yard care each get a section of their own.
+  const featured = enabledServices.filter(ownSection);
+  const otherHome = enabledServices.filter((s) => s.group === "home" && !ownSection(s));
   // Alternate white and off-white down the page, whatever is shown.
   const tones = ["white", "off-white"] as const;
   let n = 0;
@@ -36,13 +40,13 @@ export default function ServicesPage() {
         <ServicesGrid group="gutters" />
       </Section>
       {featured.map((s) => (
-        <Section key={s.slug} id={s.slug} heading={featureHeadings[s.group] ?? s.name} tone={nextTone()}>
+        <Section key={s.slug} id={s.slug} heading={featureHeadings[s.slug] ?? s.name} tone={nextTone()}>
           <ServiceFeature service={s} items={serviceContent[s.slug]?.includes ?? []} />
         </Section>
       ))}
-      {enabledServices.some((s) => s.group === "home") ? (
+      {otherHome.length > 0 ? (
         <Section id="home-services" heading="What else can we clean?" tone={nextTone()}>
-          <ServicesGrid group="home" />
+          <ServicesGrid only={otherHome.map((s) => s.slug)} />
         </Section>
       ) : null}
       {handyman.enabled ? (

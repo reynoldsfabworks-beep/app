@@ -43,6 +43,7 @@ BOOK_URL = "https://thegutter-guys.com/book"
 PHONE = "(510) 371-4872"
 PRICES = [
     ("Gutter cleaning", "from $150"),
+    ("Window cleaning", "from $129"),
     ("Dryer vent cleaning", "from $129"),
     ("Solar panel cleaning", "from $149"),
     ("Driveway cleaning", "from $149"),
@@ -189,7 +190,7 @@ f = [f'<rect x="0" y="0" width="{PW:.2f}" height="{PH:.2f}" fill="{NAVY}"/>']
 f.append(badge(CX - 0.55, 2.05, 1.1))
 p, _ = text(rubik, "GUTTER GUYS", 0.34, CX, 3.68, WHITE, tracking=0.02, skew=-10)
 f.append(p)
-p, _ = text(barlow, "GUTTER CLEANING & HOME CARE", 0.105, CX, 3.98, STEEL_LIGHT, tracking=0.16)
+p, _ = text(barlow, "GUTTERS, WINDOWS & HOME CARE", 0.105, CX, 3.98, STEEL_LIGHT, tracking=0.16)
 f.append(p)
 
 # Headline.
@@ -249,6 +250,7 @@ checks = [
     "Water spilling over the edge",
     "A downspout clogged or loose",
     "Leaves along the roof edge",
+    "Dusty or streaky windows",
 ]
 y = 2.85
 for c in checks:
@@ -271,6 +273,7 @@ saves = [
     "Neighbor deal: after you book, share your link. A neighbor in your ZIP code who books the same day gets $20 off, and so do you.",
     "Gutters twice a year, spring and fall: 10% off each visit.",
     "Rainy-season package: gutters, downspout flushing and the roof edge together, 10% off.",
+    "Outside windows with your gutter cleaning: $6 a window instead of $7.",
 ]
 for s in saves:
     b.append(f'<circle cx="{BLEED + (LX + 0.06) * IN:.2f}" cy="{BLEED + (y - 0.05) * IN:.2f}" r="{0.045 * IN:.2f}" fill="{NAVY}"/>')

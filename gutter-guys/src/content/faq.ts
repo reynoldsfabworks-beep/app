@@ -177,6 +177,15 @@ export function getFaqs(): FaqItem[] {
           ],
         }
       : null,
+    enabled("window-cleaning")
+      ? {
+          id: "window-how-often",
+          question: "How often should windows be cleaned in the Bay Area?",
+          answer: [
+            "Twice a year suits most homes: in spring, once the rains and the worst of the pollen are over, and in early fall, before the holidays and the first storms. Homes near the bay, busy roads, construction or big trees may want the outside done every three months. Inside glass usually needs it once a year.",
+          ],
+        }
+      : null,
     enabled("solar-panel-cleaning")
       ? {
           id: "solar-how-often",

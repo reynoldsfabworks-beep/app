@@ -6,8 +6,15 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 ## Start here: beating local competitors
 
 - **`docs/COMPETITORS.md`**: who you're up against, where you already beat
-  them, and four decisions for you (a longer re-clean promise, window
-  cleaning, landlords, the Marin name question).
+  them, and three decisions for you (a longer re-clean promise, landlords,
+  the Marin name question). Window cleaning is now on the site.
+- **Window cleaning prices.** Added Dec 4, 2026 with prices Claude set from
+  Bay Area research: $11 a window inside and out (smallest visit $149), $7
+  outside only ($129), $6 a window added to a gutter cleaning, screens and
+  tracks $3 each. Read `docs/PRICING.md` and change anything that does not
+  fit how you work. Read the window cleaning page too
+  (`src/content/services.ts`), and add a line about it to the truck magnet
+  if you reprint it.
 - **`docs/GOOGLE_PROFILE_KIT.md`**: set up your free Google Business
   Profile with paste-ready text. This is the biggest free source of leads.
 - **`docs/JOB_CHECKLIST.md`**: what to do on every job, with ready-to-send
@@ -26,9 +33,11 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 4. **Services.** Done: you confirmed all five gutter services. Added on
    Dec 4, 2026, each with its own page: dryer vent cleaning, soft washing
    (houses and fences), solar panel cleaning, driveway and concrete
-   cleaning (pressure washing, stain removal and sealing), and yard care
-   and landscaping (mowing, trimming, weeding, mulch, leaves). Driveways
-   and yard care each have their own section on the services page. Trash
+   cleaning (pressure washing, stain removal and sealing), yard care
+   and landscaping (mowing, trimming, weeding, mulch, leaves), and window
+   cleaning (inside and out, screens, tracks, skylights). Windows,
+   driveways and yard care each have their own section on the services
+   page. Trash
    can cleaning and dog waste pickup are in the handyman list. To stop
    offering one, set `enabled: false` in `config/services.ts` (or delete
    its handyman line). Its page, links, schema and FAQ answers go away with

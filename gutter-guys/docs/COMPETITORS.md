@@ -46,10 +46,10 @@ section 3 before advertising in Marin.
   and book it in about a minute.
 - **Prices in your Google titles** ("Gutter Cleaning in Fremont, CA, From
   $150"), so people see a price before they click.
-- **More services in one visit:** dryer vents, soft washing, driveways,
+- **More services in one visit:** windows, dryer vents, soft washing, driveways,
   trash cans, yard care and handyman work, with bundle prices.
 - **Plans, a neighbor deal and a rainy-season package** on the site.
-- **A page for 42 cities and 17 counties** and 12 plain-English guides.
+- **A page for 42 cities and 17 counties** and 14 plain-English guides.
 - **Saving a price** for people not ready to book, and a "next open time".
 - **The owner does every job.**
 
@@ -81,12 +81,12 @@ section 3 before advertising in Marin.
    best of them. In winter storms, gutters under big trees can fill again
    within weeks, so you could limit it to "debris we left behind". Tell
    Claude the wording and it updates everywhere.
-2. **Add window cleaning?** It is the service the top-rated gutter
-   companies are built on, and it pairs with gutters and solar on the same
-   ladder visit. Bay Area prices run about $8 to $13 a pane, or $10 to $18
-   a window inside and out. It needs a water-fed pole and practice, which
-   cost money, so it is your call. Claude can add the page, prices and
-   booking in one go.
+2. **Window cleaning: done (December 4, 2026).** You said it is a major
+   service, so it now has its own page, two price guides, online booking
+   (inside and out from $149, outside only from $129) and a $6-a-window
+   add-on to gutter cleaning, the pairing the top-rated companies are
+   built on. It leads the home page in spring. Check the prices in
+   `docs/PRICING.md`.
 3. **Property managers and landlords?** One competitor has a commercial
    gutter page. Landlords with several rentals are steady repeat work. A
    page for them costs nothing, but only if you want that work.

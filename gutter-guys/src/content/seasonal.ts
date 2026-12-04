@@ -28,6 +28,7 @@ export const homeSeasons: HomeSeason[] = [
     offer: "gutter-cleaning",
     featured: [
       "gutter-cleaning",
+      "window-cleaning",
       "gutter-guard-installation",
       "dryer-vent-cleaning",
       "yard-care-and-landscaping",
@@ -37,10 +38,11 @@ export const homeSeasons: HomeSeason[] = [
     id: "spring",
     months: [3, 4, 5],
     valueProp:
-      "Spring cleanup: wash the house, the solar panels and the driveway, and clear out the gutters.",
+      "Spring cleanup: clear windows, a clean house and driveway, washed solar panels and empty gutters.",
     cardHeading: "See your price and book",
-    offer: "house-soft-wash",
+    offer: "window-cleaning",
     featured: [
+      "window-cleaning",
       "soft-washing",
       "solar-panel-cleaning",
       "driveway-and-concrete-cleaning",
@@ -52,11 +54,12 @@ export const homeSeasons: HomeSeason[] = [
     id: "summer",
     months: [6, 7, 8],
     valueProp:
-      "Summer jobs: solar panels, dryer vents, soft washing and yard work, booked online at a set price.",
+      "Summer jobs: solar panels, windows, dryer vents, soft washing and yard work, booked online at a set price.",
     cardHeading: "See your price and book",
     offer: "solar-panel-cleaning",
     featured: [
       "solar-panel-cleaning",
+      "window-cleaning",
       "dryer-vent-cleaning",
       "soft-washing",
       "yard-care-and-landscaping",
@@ -71,6 +74,7 @@ export const homeSeasons: HomeSeason[] = [
     offer: "gutter-cleaning",
     featured: [
       "gutter-cleaning",
+      "window-cleaning",
       "yard-care-and-landscaping",
       "gutter-guard-installation",
       "dryer-vent-cleaning",

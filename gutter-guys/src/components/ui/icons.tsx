@@ -184,6 +184,14 @@ export const SolarIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const WindowIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="4" y="3" width="16" height="18" rx="1" />
+    <path d="M12 3v18M4 12h16" />
+    <path d="M6.5 7.5l2-2M6.5 10l4-4" />
+  </Icon>
+);
+
 export const DrivewayIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M9 3 4 21M15 3l5 18" />
@@ -208,6 +216,7 @@ const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.El
   vent: VentIcon,
   spray: SprayIcon,
   solar: SolarIcon,
+  window: WindowIcon,
   driveway: DrivewayIcon,
   leaf: LeafIcon,
 };

@@ -35,6 +35,8 @@ const PUBLISHED = "2026-12-03";
 const GUIDES_2 = "2026-12-04";
 /** The driveway, solar and trash can cost guides. */
 const GUIDES_3 = "2026-12-04";
+/** The window cleaning guides. */
+const GUIDES_4 = "2026-12-04";
 
 export const guides: Guide[] = [
   {
@@ -852,6 +854,131 @@ export const guides: Guide[] = [
     priceOffers: ["trash-can-cleaning"],
     services: ["driveway-and-concrete-cleaning"],
     related: ["driveway-cleaning-cost-bay-area", "soft-washing-vs-pressure-washing"],
+  },
+
+  {
+    slug: "window-cleaning-cost-bay-area",
+    title: "How much does window cleaning cost in the Bay Area?",
+    metaTitle: "Window Cleaning Cost in the Bay Area",
+    description:
+      "What sets the price of window cleaning in the Bay Area: how many windows, inside or outside, screens, tracks, upper stories and skylights.",
+    answer:
+      "Window cleaning in the Bay Area is usually priced per window, counting each frame once, with more for inside and outside than for outside only. Screens, tracks, upper-story glass and skylights add to the price, and many companies set a smallest visit. Twice-yearly plans often cost less per visit than a single cleaning.",
+    datePublished: GUIDES_4,
+    dateModified: GUIDES_4,
+    sections: [
+      {
+        heading: "What affects the cost of window cleaning?",
+        blocks: [
+          table(
+            "What affects the price of a window cleaning",
+            ["Factor", "Why it matters"],
+            [
+              ["Number of windows", "Each window is washed, squeegeed and detailed by hand, so more windows take more time."],
+              ["Inside and out, or outside only", "Cleaning both sides takes about twice as long, plus time to protect floors and move things away from the glass."],
+              ["Screens", "Each screen is taken out, brushed, washed and put back."],
+              ["Tracks and sills", "Dirt, dead bugs and old leaves in sliding tracks need vacuuming and wiping."],
+              ["Upper stories", "Outside glass on a second story takes a taller ladder or a pole, and more setup."],
+              ["Skylights and hard-to-reach glass", "Skylights may mean roof access, and glass over stairs or slopes needs extra care."],
+              ["Hard water spots", "White mineral spots from sprinklers can need special products and time, and very old ones may not come off completely."],
+            ],
+          ),
+        ],
+      },
+      {
+        heading: "What counts as one window?",
+        blocks: [
+          ul(
+            "Each window frame counts once, however many panes it has",
+            "A sliding glass door counts as one",
+            "A large picture window counts as one",
+            "French doors and windows with many small panes take longer, so mention them when you book",
+          ),
+        ],
+      },
+      {
+        heading: "Is it worth paying for window cleaning?",
+        blocks: [
+          p(
+            "On a single-story home with easy-to-reach glass, many people clean the outside themselves with a bucket, a squeegee and a towel. Second-story windows mean ladder work, which is where most of the risk is. A pro also brings the tools to leave the glass clear in far less time.",
+          ),
+        ],
+      },
+      {
+        heading: "How do you get an exact price?",
+        blocks: [
+          ol(
+            "Count the window frames in your home, upstairs and down",
+            "Decide between inside and out, or outside only",
+            "Add screens, tracks, upper-story windows or skylights",
+            "Pick those options online and the price shows right away",
+          ),
+        ],
+      },
+    ],
+    priceOffers: ["window-cleaning", "window-cleaning-outside"],
+    services: ["window-cleaning", "gutter-cleaning"],
+    related: ["how-often-to-clean-windows-bay-area", "gutter-cleaning-cost-bay-area"],
+  },
+  {
+    slug: "how-often-to-clean-windows-bay-area",
+    title: "How often should you clean your windows in the Bay Area?",
+    metaTitle: "How Often to Clean Windows in the Bay Area",
+    description:
+      "How often Bay Area homes need window cleaning, inside and out, and what makes glass dirty faster: pollen, salt air, busy roads, sprinklers and trees.",
+    answer:
+      "Most Bay Area homes need their windows cleaned twice a year: in spring, after the rains and the worst of the pollen, and in early fall, after the dry season. Homes near the bay, freeways, construction or big trees may want the outside done every three months. Inside glass is usually fine once a year.",
+    datePublished: GUIDES_4,
+    dateModified: GUIDES_4,
+    sections: [
+      {
+        heading: "What makes windows get dirty faster?",
+        blocks: [
+          table(
+            "What makes windows get dirty faster",
+            ["Cause", "What it does"],
+            [
+              ["Pollen", "In spring it leaves a yellow-green film on the glass and clogs the screens."],
+              ["Salt air", "Homes near the bay or the ocean get a salty haze that dulls the glass."],
+              ["Busy roads and freeways", "Traffic leaves a gray, greasy film that plain water will not rinse off."],
+              ["Sprinklers", "Spray on the lower windows dries into white mineral spots."],
+              ["Trees", "Sap, leaves and bird droppings land on the glass below them."],
+              ["Construction nearby", "Dust from grading and new building settles on every window facing it."],
+              ["The first rain after summer", "Rain on dusty glass dries into streaks and spots."],
+            ],
+          ),
+        ],
+      },
+      {
+        heading: "When is the best time of year to clean windows?",
+        blocks: [
+          p(
+            "Late spring works well: the rains are mostly over, so clean glass stays clean longer, and pollen season is winding down. Early fall is the other good time, to clear away the summer dust before the first storms and before guests come for the holidays.",
+          ),
+        ],
+      },
+      {
+        heading: "Should you clean windows and gutters together?",
+        blocks: [
+          p(
+            "Both jobs use the same ladder setup, so doing them on one visit saves time and often money. Cleaning the gutters first keeps any debris that splashes down off the freshly cleaned glass.",
+          ),
+        ],
+      },
+      {
+        heading: "How do you keep windows clean longer?",
+        blocks: [
+          ul(
+            "Aim sprinklers away from the glass",
+            "Trim branches that hang over windows",
+            "Brush spider webs off with a soft broom between cleanings",
+            "Wash the screens when you wash the glass, or the next rain carries their dirt back onto it",
+          ),
+        ],
+      },
+    ],
+    services: ["window-cleaning", "gutter-cleaning"],
+    related: ["window-cleaning-cost-bay-area", "how-often-to-clean-solar-panels-bay-area"],
   },
 ];
 

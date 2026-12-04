@@ -648,7 +648,11 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
               <div>
                 <label htmlFor={fieldId("qty")} className="font-semibold">
                   {m.label}
-                  {m.kind === "count" ? ` (${m.units})` : ""}
+                  {/* "Length of fence (feet)", but not "Windows (windows)". */}
+                  {m.kind === "count" &&
+                  !m.label.toLowerCase().includes(m.units)
+                    ? ` (${m.units})`
+                    : ""}
                 </label>
                 <Stepper
                   id={fieldId("qty")}
