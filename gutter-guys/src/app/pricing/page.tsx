@@ -253,7 +253,7 @@ export default function PricingPage() {
 
       {showPrices && online ? (
         <Section id="save" heading="How can I pay less?" tone={nextTone()}>
-          <WaysToSave className="max-w-3xl text-lg" />
+          <WaysToSave className="max-w-3xl text-lg" sameVisit />
         </Section>
       ) : null}
 

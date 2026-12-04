@@ -1,7 +1,8 @@
 import { neighborDiscount, offers } from "@config/offers";
 import { CheckIcon } from "@/components/ui/icons";
 import { jobsOnline } from "@/lib/cta";
-import { dollars } from "@/lib/jobPrice";
+import { dollars, priceText } from "@/lib/jobPrice";
+import { formatList } from "@/lib/format";
 
 const pct = (factor: number) => `${Math.round((1 - factor) * 100)}%`;
 
@@ -9,7 +10,14 @@ const pct = (factor: number) => `${Math.round((1 - factor) * 100)}%`;
  * Short list of the ways to pay less, built from config/offers.ts so the
  * numbers always match the booking form. Hidden when booking is off.
  */
-export function WaysToSave({ className = "" }: { className?: string }) {
+export function WaysToSave({
+  className = "",
+  sameVisit: showSameVisit = false,
+}: {
+  className?: string;
+  /** Also list extras that cost less on the same visit (longer list). */
+  sameVisit?: boolean;
+}) {
   if (!jobsOnline()) return null;
   const items: string[] = [];
   for (const o of offers) {
@@ -21,6 +29,20 @@ export function WaysToSave({ className = "" }: { className?: string }) {
           .join(" and ")}, ${pct(o.bundle.factor)} off.`,
       );
   }
+  // Extras that cost less on the same visit, e.g. windows with a gutter cleaning.
+  const sameVisit = new Map<string, { price: string; jobs: string[] }>();
+  for (const o of offers)
+    for (const e of o.extras.filter((x) => x.id.endsWith("-same-visit"))) {
+      const name = e.label.replace(/, same visit$/, "");
+      const price = `${priceText(e.price)}${e.per ? ` a ${e.per.unit}` : ""}`;
+      const entry = sameVisit.get(name) ?? { price, jobs: [] };
+      entry.jobs.push(o.name.toLowerCase());
+      sameVisit.set(name, entry);
+    }
+  for (const [name, { price, jobs }] of showSameVisit ? sameVisit : [])
+    items.push(
+      `Same visit: ${name.toLowerCase()} for ${price} when added to ${formatList(jobs, "or")}.`,
+    );
   const planFactors = offers
     .filter((o) => !o.planOnly)
     .flatMap((o) => o.plans ?? [])

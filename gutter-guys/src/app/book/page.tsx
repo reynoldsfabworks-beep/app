@@ -73,7 +73,7 @@ export default function BookPage() {
             </div>
             <div className="rounded-card bg-white p-6 ring-1 ring-line">
               <h2 className="text-xl">Ways to pay less</h2>
-              <WaysToSave className="mt-4" />
+              <WaysToSave className="mt-4" sameVisit />
             </div>
             <div className="surface-dark rounded-card bg-navy p-6 text-white">
               <p className="flex items-center gap-2 font-display text-xl">

@@ -3,9 +3,9 @@ import { enabledServices } from "@config/services";
 import { guardEstimate } from "@/lib/estimate";
 
 /** "a, b and c" */
-export function formatList(items: string[]): string {
+export function formatList(items: string[], word = "and"): string {
   if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(", ")} ${word} ${items[items.length - 1]}`;
 }
 
 export function formatMoney(n: number): string {
