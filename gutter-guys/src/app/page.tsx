@@ -15,9 +15,10 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { QuickQuoteCard } from "@/components/tools/QuickQuote";
 import { CallButton, QuoteButton, TextButton } from "@/components/ui/buttons";
 import { CheckIcon } from "@/components/ui/icons";
+import { TextLink } from "@/components/ui/TextLink";
 import { getFaqsById } from "@/content/faq";
 import { homeCopy, howItWorks, pages, whyChooseUs } from "@/content/pages";
-import { homeSeasonFor } from "@/content/seasonal";
+import { homeNoteFor, homeSeasonFor } from "@/content/seasonal";
 import { countyPath } from "@/lib/areas";
 import { jobsOnline } from "@/lib/cta";
 import { heroChoices, heroPrices } from "@/lib/heroChoices";
@@ -44,7 +45,9 @@ async function currentMonth(): Promise<number> {
  */
 export default async function HomePage() {
   const reviews = await publicReviews();
-  const season = homeSeasonFor(await currentMonth());
+  const month = await currentMonth();
+  const season = homeSeasonFor(month);
+  const note = homeNoteFor(month);
   const choices = heroChoices(season);
   // Services in season first, then the rest in their usual order.
   const services = [
@@ -104,13 +107,42 @@ export default async function HomePage() {
             choices={choices}
             className="mx-auto w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center lg:justify-self-end"
           />
-          <div className="flex flex-wrap gap-3 lg:self-start">
-            <CallButton
-              location="hero"
-              className="text-lg"
-              outline={jobsOnline() ? "dark" : undefined}
-            />
-            <TextButton location="hero-text" tone="dark" className="text-lg" />
+          <div className="grid gap-5 lg:self-start">
+            <div className="flex flex-wrap gap-3">
+              <CallButton
+                location="hero"
+                className="text-lg"
+                outline={jobsOnline() ? "dark" : undefined}
+              />
+              <TextButton
+                location="hero-text"
+                tone="dark"
+                className="text-lg"
+              />
+            </div>
+            {note ? (
+              <p className="max-w-xl text-lg text-steel-light">
+                <span className="font-semibold text-white">{note.lead}:</span>{" "}
+                {note.text}{" "}
+                {business.phone.texts ? (
+                  <TextLink
+                    location="hero-note"
+                    body={note.textBody}
+                    className="font-semibold text-white underline"
+                  >
+                    Text us a photo for a price
+                  </TextLink>
+                ) : (
+                  <Link
+                    href="/quote?service=handyman"
+                    className="font-semibold text-white underline"
+                  >
+                    Ask for a price
+                  </Link>
+                )}
+                .
+              </p>
+            ) : null}
           </div>
         </div>
       </section>

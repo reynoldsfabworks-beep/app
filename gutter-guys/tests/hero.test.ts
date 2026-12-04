@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { getOffer } from "@/lib/jobPrice";
 import { heroChoices, heroPrices } from "@/lib/heroChoices";
-import { homeSeasons, jobChipLabels } from "@/content/seasonal";
+import {
+  homeNoteFor,
+  homeNotes,
+  homeSeasons,
+  jobChipLabels,
+} from "@/content/seasonal";
+import { handyman } from "@config/services";
 
 describe("home page job picker", () => {
   it.each(homeSeasons.map((s) => [s.id, s] as const))(
@@ -36,5 +42,18 @@ describe("home page job picker", () => {
     expect(heroPrices(heroChoices(winter))).toMatch(
       /^Gutter cleaning from \$\d+ and window cleaning from \$\d+\.$/,
     );
+  });
+});
+
+describe("seasonal home notes", () => {
+  it("holiday lights show in November and December only", () => {
+    expect(homeNoteFor(12)?.lead).toBe("Holiday lights");
+    expect(homeNoteFor(11)?.lead).toBe("Holiday lights");
+    for (const m of [1, 3, 6, 9, 10]) expect(homeNoteFor(m)).toBeUndefined();
+  });
+
+  it("each note is about a task on the handyman list", () => {
+    const tasks = handyman.groups.flatMap((g) => g.tasks.map((t) => t.name));
+    for (const n of homeNotes) expect(tasks).toContain(n.task);
   });
 });

@@ -1,3 +1,6 @@
+import { business } from "@config/business";
+import { handyman } from "@config/services";
+
 /**
  * What the top of the home page leads with, by season. The month is read
  * each day (see src/app/page.tsx), so this changes on its own.
@@ -96,6 +99,41 @@ export const jobChipLabels: Record<string, string> = {
   "driveway-and-concrete-cleaning": "Driveway",
   "yard-care-and-landscaping": "Yard care",
 };
+
+/**
+ * A short extra line under the home page buttons in some months, for a job
+ * on the handyman list that is in season. It shows only while that task is
+ * on the list in config/services.ts, and never names a price.
+ */
+export type HomeNote = {
+  /** Months 1-12. */
+  months: number[];
+  /** The handyman task (config/services.ts) this line is about. */
+  task: string;
+  lead: string;
+  text: string;
+  /** The text message the link starts. */
+  textBody: string;
+};
+
+export const homeNotes: HomeNote[] = [
+  {
+    months: [11, 12],
+    task: "Christmas light installation",
+    lead: "Holiday lights",
+    text: "We put them up for the season.",
+    textBody: `Hi ${business.name}, I would like a price for holiday lights. Here is a photo of the front of my house:`,
+  },
+];
+
+/** This month's note, if any, while its task is offered. */
+export const homeNoteFor = (month: number): HomeNote | undefined =>
+  homeNotes.find(
+    (n) =>
+      n.months.includes(month) &&
+      handyman.enabled &&
+      handyman.groups.some((g) => g.tasks.some((t) => t.name === n.task)),
+  );
 
 export const homeSeasonFor = (month: number): HomeSeason =>
   homeSeasons.find((s) => s.months.includes(month)) ?? homeSeasons[0];
