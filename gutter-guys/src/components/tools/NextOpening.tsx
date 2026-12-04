@@ -38,7 +38,9 @@ export function NextOpening({
     const b = business.booking;
     if (demo) {
       if (!b) return;
-      const first = candidateSlots(b, Date.now(), {
+      // The first open window is always within a few days; looking at
+      // fewer days keeps this quick on a phone.
+      const first = candidateSlots({ ...b, maxDaysAhead: 4 }, Date.now(), {
         workMinutes: minutes,
         doneBy: jobsDoneBy,
       })[0];

@@ -35,17 +35,30 @@ const DAY_NAMES: DayOfWeek[] = [
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+// Building a formatter is slow (most of the cost of a slot list), so keep
+// one per time zone.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatterFor(timeZone: string): Intl.DateTimeFormat {
+  let f = formatters.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    formatters.set(timeZone, f);
+  }
+  return f;
+}
+
 function partsIn(t: number, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(t));
+  const parts = formatterFor(timeZone).formatToParts(new Date(t));
   const get = (type: string) =>
     Number(parts.find((p) => p.type === type)?.value ?? 0);
   return {
