@@ -69,6 +69,20 @@ async function shrinkPhoto(file: File): Promise<File> {
   }
 }
 
+/** Hints for quote forms on the business pages, by `source`. */
+const businessForms: Record<string, { message: string; photos: string }> = {
+  storefront: {
+    message:
+      "For example: how many panes, how high the glass goes, inside or outside, and how often.",
+    photos: "Photos of your storefront",
+  },
+  community: {
+    message:
+      "For example: how many buildings and stories, which jobs (gutters, windows, walkways, trash areas, dryer vents) and how often.",
+    photos: "Photos of the property",
+  },
+};
+
 const inputClass =
   "mt-2 block min-h-12 w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-base text-navy aria-invalid:border-red-700";
 
@@ -93,8 +107,8 @@ export function QuoteForm({
   const [status, setStatus] = useState<Status>("idle");
   const [failMessage, setFailMessage] = useState("");
   const [service, setService] = useState(defaultService);
-  // The storefront page asks about glass, not gutters.
-  const shop = source === "storefront";
+  // Business pages ask about their property, not a home's gutters.
+  const kind = businessForms[source];
 
   // Carry over the service (?service=) from links on other pages.
   useEffect(() => {
@@ -408,8 +422,8 @@ export function QuoteForm({
             id={`${fieldId("message")}-hint`}
             className="mt-1 text-sm text-steel"
           >
-            {shop
-              ? "For example: how many panes, how high the glass goes, inside or outside, and how often."
+            {kind
+              ? kind.message
               : "For example: how many stories, big trees over the roof, a handyman job you need, or what days suit you."}
           </p>
           <FieldError
@@ -420,7 +434,7 @@ export function QuoteForm({
 
         <div className="sm:col-span-2">
           <label htmlFor={fieldId("photos")} className="font-semibold">
-            {shop ? "Photos of your storefront" : "Photos of your gutters"}{" "}
+            {kind ? kind.photos : "Photos of your gutters"}{" "}
             <span className="font-normal text-steel">
               (optional, up to {MAX_PHOTOS})
             </span>

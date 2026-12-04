@@ -1,11 +1,12 @@
 /**
  * Pages for people who book for someone else's home or for a business:
- * real estate agents and sellers, landlords and property managers, and
- * shops with storefront glass. The page copy (title, answer) is in
- * pages.ts; this is the body.
+ * real estate agents, sellers, buyers and flippers; landlords and property
+ * managers; shops with storefront glass; and HOAs and apartment complexes.
+ * The page copy (title, answer) is in pages.ts; this is the body.
  *
  * Uses only prices that are already in config/offers.ts. There are no
- * special agent, landlord or storefront prices: storefronts are quoted.
+ * special agent, landlord, storefront or HOA prices: storefronts and HOAs
+ * are quoted.
  */
 import { business } from "@config/business";
 import { offers } from "@config/offers";
@@ -15,12 +16,17 @@ import { ol, p, ul, type ContentSection } from "./types";
 
 export type Audience = {
   /** Key of the page copy in `pages`. */
-  key: "realEstate" | "propertyManagers" | "storefronts";
+  key: "realEstate" | "propertyManagers" | "storefronts" | "communities";
   /** Service slug for the main buttons. */
   service: string;
   sections: ContentSection[];
-  /** Offers to show prices for, in this order. Empty: quoted only. */
+  /** Offers to show prices for, in this order. Empty for quoted pages. */
   offers: string[];
+  /**
+   * Quoted pages: the photo form's `source` (marks the owner's email) and
+   * wording. Their buttons lead to the form instead of to home booking.
+   */
+  quote?: { source: string; heading: string; intro: string; button: string };
   /** Questions from content/faq.ts, in this order. */
   faqIds: string[];
   cta: { heading: string; body: string };
@@ -75,6 +81,29 @@ export const audiences: Audience[] = [
             "Windows and soft washing: a few days before the listing photos, so the glass and walls look clean in them.",
             "Gutters: before the inspection, and before the first big rain if the home goes on the market in fall or winter.",
             "Move-outs: after the moving truck has left, so boxes and furniture are not in the way.",
+            "Move-ins: before the furniture arrives, so the windows and tracks are easy to reach.",
+          ),
+        ],
+      },
+      {
+        heading: "Just bought a home? Get it all done at once",
+        blocks: [
+          p(
+            "New owners often want a fresh start before they settle in. In one trip we can clean the gutters, wash the windows inside and out, clear the dryer vent, pressure wash the driveway and walkways, and wash the trash cans. A housewarming gift from an agent can be booked the same way.",
+          ),
+          p(
+            `${online ? "Book each job online to see each price, or " : ""}${online ? callOrText : `${callOrText[0].toUpperCase()}${callOrText.slice(1)}`} ${phone} with the address and the list, and we plan it all for as few trips as possible.`,
+          ),
+        ],
+      },
+      {
+        heading: "Flipping or renting out a home?",
+        blocks: [
+          p(
+            "Investors and flippers can book the outside clean between the last of the work and the listing photos: gutters, windows, soft washing, driveways, yard cleanup and haul-away of yard waste. Leave the lockbox code in the notes, and we send photos when we finish, so you do not need to drive over.",
+          ),
+          p(
+            "If you buy and sell often, tell us. Each home is booked on its own, and we keep your notes and preferences in mind for the next one.",
           ),
         ],
       },
@@ -129,6 +158,9 @@ export const audiences: Audience[] = [
           ),
           p(
             `Gutter cleaning, windows and dryer vents can repeat on a plan, which costs less per visit, and you can stop a plan at any time with no fee.${remindable ? " Or tick the box when you book to get a text when the job is due again." : ""}`,
+          ),
+          p(
+            "For an apartment complex, an HOA or a portfolio of homes, we can price a yearly schedule for all of it instead, with a written price per visit for each job.",
           ),
         ],
       },
@@ -190,10 +222,96 @@ export const audiences: Audience[] = [
         : []),
     ],
     offers: [],
+    quote: {
+      source: "storefront",
+      heading: "Send photos of your storefront",
+      intro:
+        "A city or ZIP code is enough for the location. Add up to three photos of the front and any notes in the message.",
+      button: "Send photos for a price",
+    },
     faqIds: ["quote", "areas", "pay"],
     cta: {
       heading: "Get a price for your storefront",
       body: `Send photos of your storefront, or ${callOrText} ${phone}, and we will reply with a price.`,
+    },
+  },
+  {
+    key: "communities",
+    service: "gutter-cleaning",
+    sections: [
+      {
+        heading: "What can be on the schedule?",
+        blocks: [
+          ul(
+            "Gutters and downspouts on every building, before the rains, and again in spring where big trees drop a lot.",
+            "Windows in lobbies, clubhouses, leasing offices and other common areas, and ground-floor glass.",
+            "Walkways, stairs, breezeways, entries and pool areas pressure washed.",
+            "Trash enclosures and bin areas washed, and the bins themselves cleaned and deodorized.",
+            "Dryer vents for each unit, building by building, so lint does not build up anywhere.",
+            "Siding, stucco, trim and fences soft washed to lift dirt, mildew and cobwebs.",
+          ),
+        ],
+      },
+      {
+        heading: "How does a service contract work?",
+        blocks: [
+          ol(
+            "Tell us about the property: how many buildings and stories, which jobs and how often. Photos help.",
+            "We look at the property, in person or from photos, and send a written price per visit for each job, with a yearly schedule.",
+            "Once you approve it, every visit goes on our calendar. We agree on days and hours that suit residents, parking and quiet times.",
+            "After each visit, we send photos, so the board or the office can see the work without a site visit.",
+          ),
+        ],
+      },
+      {
+        heading: "Who is this for?",
+        blocks: [
+          ul(
+            "HOA boards and community managers",
+            "Apartment complexes and their property managers and maintenance supervisors",
+            "Owners and managers of several rental homes, duplexes or small buildings",
+            "Office parks and small commercial buildings with gutters, glass and walkways",
+          ),
+        ],
+      },
+      ...(business.insurance
+        ? [
+            {
+              heading: "What insurance do you carry?",
+              blocks: [
+                p(business.insurance.detail),
+                p(
+                  "If your HOA or management company needs to be named on the certificate, tell us the exact name to list, and we will ask our insurer.",
+                ),
+              ],
+            },
+          ]
+        : []),
+      {
+        heading: "What do you need from the property?",
+        blocks: [
+          ul(
+            "One contact for the day, by phone or text",
+            "Gate, garage or building access codes, sent before the visit",
+            "Somewhere to park the truck near the work",
+            "An outside water spigot for washing jobs",
+            "Notice to residents when we need to reach balconies, patios or dryer vents inside units. For rentals, California law requires written notice before a landlord enters a unit (Civil Code section 1954).",
+          ),
+        ],
+      },
+    ],
+    offers: [],
+    quote: {
+      source: "community",
+      heading: "Tell us about your property",
+      intro:
+        "A city or ZIP code is enough for the location. Add a few photos and what you want done, and we reply with a price per visit and a schedule.",
+      button: "Ask for a contract price",
+    },
+    faqIds: ["quote", "areas", "pay"],
+    cta: {
+      heading: "Get a price for your property",
+      body: `Send photos and what you want done, or ${callOrText} ${phone}. We reply with a price per visit and a yearly schedule.`,
     },
   },
 ];

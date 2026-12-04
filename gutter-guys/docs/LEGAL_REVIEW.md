@@ -629,6 +629,20 @@ with no quote. Points to know:
   written notice, 24 hours presumed reasonable, normal business hours);
   it is the landlord's duty, not yours, but don't go inside a rental
   unless the tenant knows you are coming.
+- **Plans page, HOA page and the plan offer** (December 4, 2026). `/plans`
+  lists the plans already in the booking form, and its "How do plans
+  work?" list is the same text as the terms. The HOA and apartment page
+  promises no prices; contracts are quoted, and its insurance answer comes
+  from `insurance` in `config/business.ts`, so update that if the policy
+  changes. The **Job done** text now ends with a plan offer for one-time
+  jobs. It is a one-to-one text you send yourself from your phone to a
+  customer you just worked for, which is fine; if they say no, don't
+  offer it again. Yard work every 2 or 4 weeks uses the normal hourly
+  price, with no discount. For contracts, see
+  `docs/CONTRACTS_PLAYBOOK.md` sections 4 and 6 (insurance, city business
+  licenses, public works) and the draft in
+  `docs/SERVICE_AGREEMENT_TEMPLATE.md`, which needs a lawyer's review
+  before use.
 - **Door hangers** (`print/door-hanger/`). Never put them in or on a
   mailbox: federal law (18 U.S.C. 1725) bars anything without postage in a
   mailbox. Hang them on the door handle, skip homes with "No soliciting"

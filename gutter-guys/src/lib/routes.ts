@@ -51,6 +51,11 @@ export function indexableRoutes(): IndexableRoute[] {
       lastModified: contentDates.pricing,
     },
     {
+      path: pages.plans.path,
+      label: "Repeat plans",
+      lastModified: contentDates.plans,
+    },
+    {
       path: pages.guides.path,
       label: "Guides",
       lastModified: latest(guides.map((g) => g.dateModified)),

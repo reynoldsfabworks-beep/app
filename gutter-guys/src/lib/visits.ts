@@ -28,7 +28,7 @@ import {
   type BlockInput,
   type VisitData,
 } from "./bookingSchema";
-import { dollars, formatMinutes, getOffer } from "./jobPrice";
+import { dollars, formatMinutes, getOffer, planAllowed } from "./jobPrice";
 import type { DayEntry, PlanRecord, Store, VisitRecord } from "./store";
 import { absoluteUrl } from "./site";
 import { ownerReferrals, undoReferrals, type OwnerReferral } from "./referrals";
@@ -74,6 +74,8 @@ export type PublicSlot = {
   date: string;
   day: string;
   window: string;
+  /** We already have a job in the customer's ZIP code that day. */
+  nearby?: boolean;
 };
 
 export const toPublic = (s: Slot, tz: string): PublicSlot => ({
@@ -138,16 +140,61 @@ export async function busyIntervals(
   return [...intervals(days), ...planRepeats(plans, from, to, b.timeZone)];
 }
 
-/** Open arrival windows, soonest first. With `job`, windows that fit that job. */
+/**
+ * Open arrival windows, soonest first. With `job`, windows that fit that
+ * job. With `zip`, days we already work in that ZIP code are marked
+ * `nearby`, so customers can pick them and the route stays tight.
+ */
 export async function listOpenSlots(
   deps: Deps,
   job?: JobLength,
+  zip?: string,
 ): Promise<PublicSlot[]> {
   const b = settings();
   const all = candidateSlots(b, deps.now(), job);
   if (all.length === 0) return [];
-  const busy = await busyIntervals(deps.store, all[0].date, all.at(-1)!.date);
-  return openSlots(all, busy).map((s) => toPublic(s, b.timeZone));
+  const from = all[0].date;
+  const to = all.at(-1)!.date;
+  const [busy, near] = await Promise.all([
+    busyIntervals(deps.store, from, to),
+    zip ? nearbyDates(deps.store, zip, from, to) : new Set<string>(),
+  ]);
+  return openSlots(all, busy).map((s) => ({
+    ...toPublic(s, b.timeZone),
+    ...(near.has(s.date) ? { nearby: true } : {}),
+  }));
+}
+
+const zip5 = (zip: string) => zip.trim().slice(0, 5);
+
+/**
+ * Dates from `from` to `to` with a booked visit or a plan visit in this
+ * ZIP code. Only dates leave this function, never who or where.
+ */
+export async function nearbyDates(
+  store: Store,
+  zip: string,
+  from: string,
+  to: string,
+): Promise<Set<string>> {
+  const want = zip5(zip);
+  const out = new Set<string>();
+  if (!/^\d{5}$/.test(want)) return out;
+  const [days, plans] = await Promise.all([
+    busyOn(store, from, to),
+    store.listPlans(),
+  ]);
+  const ids = Object.values(days).flatMap((d) =>
+    Object.entries(d)
+      .filter(([, e]) => e.kind === "visit")
+      .map(([id]) => id),
+  );
+  for (const v of await store.getVisits(ids))
+    if (v && zip5(v.zip) === want) out.add(v.date);
+  const local = plans.filter((p) => zip5(p.customer.zip) === want);
+  for (const r of planRepeats(local, from, to, settings().timeZone))
+    out.add(r.date);
+  return out;
 }
 
 /* ------------------------------------------------------------------ */
@@ -565,6 +612,11 @@ export type OwnerVisit = {
     neighborOff?: number;
     /** What the customer should get ready, for the reminder text. */
     prep?: string;
+    /**
+     * For a one-time job that has plans: the first plan this home can get,
+     * with a booking link, offered in the "Job done" text.
+     */
+    planPitch?: { label: string; factor: number; link: string };
   };
 };
 
@@ -626,7 +678,31 @@ function blockLabel(e: DayEntry, date: string, tz: string): string {
   return formatWindow({ start: e.start, arrivalEnd: e.end }, tz);
 }
 
+/**
+ * The first plan a one-time job could move to, if the home's ZIP code
+ * allows it, with a booking link that has the job, plan and ZIP filled in.
+ */
+function planPitch(
+  offerId: string,
+  zip: string,
+): { label: string; factor: number; link: string } | undefined {
+  const o = getOffer(offerId);
+  if (!o || o.planOnly) return undefined;
+  const zone = zipZone(zip);
+  const pl = o.plans?.find((p) => planAllowed(p, zone));
+  if (!pl) return undefined;
+  const q = new URLSearchParams({ offer: o.id, plan: pl.id });
+  if (/^\d{5}$/.test(zip.slice(0, 5))) q.set("location", zip.slice(0, 5));
+  return {
+    label: pl.label,
+    factor: pl.factor,
+    link: absoluteUrl(`/book?${q.toString()}`),
+  };
+}
+
 function ownerVisit(v: VisitRecord, tz: string): OwnerVisit {
+  const pitch =
+    v.job && !v.job.plan ? planPitch(v.job.offer, v.zip) : undefined;
   return {
     kind: "visit",
     id: v.id,
@@ -654,6 +730,7 @@ function ownerVisit(v: VisitRecord, tz: string): OwnerVisit {
             ...(getOffer(v.job.offer)?.prep
               ? { prep: getOffer(v.job.offer)?.prep }
               : {}),
+            ...(pitch ? { planPitch: pitch } : {}),
           },
         }
       : {}),

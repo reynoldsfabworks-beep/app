@@ -9,6 +9,7 @@ const limiter = createRateLimiter({ limit: 60, windowMs: 10 * 60 * 1000 });
 /**
  * GET /api/booking/slots : open arrival windows for a free quote visit.
  * ?minutes=N (15 to 600, in steps of 15): windows that fit a job that long.
+ * ?zip=NNNNN: marks days we already work in that ZIP code as `nearby`.
  */
 export async function GET(request: Request) {
   // Always per request: open times change as the calendar fills.
@@ -36,8 +37,15 @@ export async function GET(request: Request) {
     job = { workMinutes: minutes, doneBy: jobsDoneBy };
   }
 
+  const zip = new URL(request.url).searchParams.get("zip") ?? "";
+  if (zip && !/^\d{5}$/.test(zip))
+    return json({ ok: false, error: "invalid" }, 400);
+
   try {
-    return json({ ok: true, slots: await listOpenSlots(deps, job) });
+    return json({
+      ok: true,
+      slots: await listOpenSlots(deps, job, zip || undefined),
+    });
   } catch (err) {
     return storeFailure("Loading open times", err);
   }

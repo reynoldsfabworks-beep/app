@@ -1,6 +1,23 @@
 import { business } from "@config/business";
 import { serviceOptions, type QuoteData } from "./quoteSchema";
 
+/** Quote requests from the business pages, by `source`. */
+const businessKinds: Record<
+  string,
+  { what: string; note: string; subject: string }
+> = {
+  storefront: {
+    what: "storefront quote request",
+    note: "a business, not a home",
+    subject: "Storefront quote",
+  },
+  community: {
+    what: "HOA or apartment quote request",
+    note: "a property with several buildings or units, likely a repeat contract",
+    subject: "HOA/apartment quote",
+  },
+};
+
 export function formatQuoteEmail(
   d: QuoteData,
   photoCount: number,
@@ -9,12 +26,12 @@ export function formatQuoteEmail(
   const service =
     serviceOptions.find((o) => o.value === d.service)?.label ?? d.service;
   const saved = d.source === "saved-price";
-  const storefront = d.source === "storefront";
+  const kind = businessKinds[d.source];
   const text = [
     saved
       ? `Someone saved a price on the ${business.name} website and has not booked yet`
-      : storefront
-        ? `New storefront quote request from the ${business.name} website (a business, not a home)`
+      : kind
+        ? `New ${kind.what} from the ${business.name} website (${kind.note})`
         : `New quote request from the ${business.name} website`,
     "",
     `Name:     ${d.name}`,
@@ -30,7 +47,7 @@ export function formatQuoteEmail(
   ].join("\n");
 
   return {
-    subject: `${saved ? "Saved price" : storefront ? "Storefront quote" : "Quote request"}: ${service}, ${d.location}`.slice(
+    subject: `${saved ? "Saved price" : (kind?.subject ?? "Quote request")}: ${service}, ${d.location}`.slice(
       0,
       150,
     ),

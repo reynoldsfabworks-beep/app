@@ -601,11 +601,27 @@ export const offers: Offer[] = [
     ],
     minimum: 120,
     baseMinutes: 0,
+    // Regular upkeep at the same hourly price; no discount was approved.
+    plans: [
+      {
+        id: "every-2-weeks",
+        label: "Every 2 weeks",
+        everyWeeks: 2,
+        factor: 1,
+      },
+      {
+        id: "every-4-weeks",
+        label: "Every 4 weeks",
+        everyWeeks: 4,
+        factor: 1,
+      },
+    ],
   },
   {
     id: "trash-can-cleaning",
     name: "Trash can cleaning",
-    blurb: "Washed and deodorized at the curb.",
+    blurb:
+      "Washed and deodorized at the curb. Book it for your trash pickup day.",
     includes:
       "Each can washed inside and out, deodorized and turned upside down to dry.",
     prep: "Please leave the empty cans where we can reach them, such as at the curb after pickup.",

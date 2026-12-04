@@ -261,6 +261,11 @@ export default function PricingPage() {
       {showPrices && online ? (
         <Section id="save" heading="How can I pay less?" tone={nextTone()}>
           <WaysToSave className="max-w-3xl text-lg" sameVisit />
+          <p className="mt-6 text-lg">
+            <Link href={pages.plans.path} className="font-semibold underline">
+              See every repeat plan and what each visit costs
+            </Link>
+          </p>
         </Section>
       ) : null}
 

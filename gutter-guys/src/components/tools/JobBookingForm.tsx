@@ -42,7 +42,14 @@ import { zipZone } from "@/lib/zipZones";
 import { FieldError, TextField, cardClass, inputClass } from "./BookingForm";
 import { SavePrice } from "./SavePrice";
 
-type PublicSlot = { id: string; date: string; day: string; window: string };
+type PublicSlot = {
+  id: string;
+  date: string;
+  day: string;
+  window: string;
+  /** We already have a job in this ZIP code that day. */
+  nearby?: boolean;
+};
 type SlotState =
   | { status: "idle"; list: PublicSlot[] }
   | { status: "loading"; list: PublicSlot[] }
@@ -156,14 +163,18 @@ function freshInput(o: Offer): JobInput {
   };
 }
 
-function sampleSlots(job: JobLength): PublicSlot[] {
+function sampleSlots(job: JobLength, zip: string): PublicSlot[] {
   const b = business.booking;
   if (!b) return [];
-  return candidateSlots(b, Date.now(), job).map((s) => ({
+  const all = candidateSlots(b, Date.now(), job);
+  // Preview only: pretend we already work near this ZIP on the third day.
+  const near = zip ? [...new Set(all.map((s) => s.date))][2] : undefined;
+  return all.map((s) => ({
     id: s.id,
     date: s.date,
     day: formatDay(s.date),
     window: formatWindow(s, b.timeZone),
+    ...(s.date === near ? { nearby: true } : {}),
   }));
 }
 
@@ -219,12 +230,14 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
         )
       : false;
 
-  // Read ?offer=, ?service=, ?location=, ?neighbor= and ?ref= once.
+  // Read ?offer=, ?service=, ?plan=, ?location=, ?neighbor= and ?ref= once.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const o = offerFromUrl(params);
+    const planId = params.get("plan") ?? "";
+    const plan = o?.plans?.some((p) => p.id === planId) ? planId : undefined;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration
-    if (o) setInput(freshInput(o));
+    if (o) setInput({ ...freshInput(o), ...(plan ? { plan } : {}) });
     const place = params.get("location")?.trim() ?? "";
     if (/^\d{5}(-\d{4})?$/.test(place)) setZip(place.slice(0, 5));
     const n = params.get("neighbor")?.trim() ?? "";
@@ -234,15 +247,15 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
   }, []);
 
   const loadSlots = useCallback(
-    async (job: JobLength) => {
+    async (job: JobLength, zipCode: string) => {
       setSlots((s) => ({ status: "loading", list: s.list }));
       let list: PublicSlot[] = [];
       if (demo) {
-        list = sampleSlots(job);
+        list = sampleSlots(job, zipCode);
       } else {
         try {
           const res = await fetch(
-            `/api/booking/slots?minutes=${job.workMinutes}`,
+            `/api/booking/slots?minutes=${job.workMinutes}${zipCode ? `&zip=${zipCode}` : ""}`,
             { headers: { Accept: "application/json" } },
           );
           const body = (await res.json().catch(() => ({}))) as {
@@ -284,11 +297,11 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
   useEffect(() => {
     if (!minutes || tooLong) return;
     const t = setTimeout(
-      () => void loadSlots({ workMinutes: minutes, doneBy: jobsDoneBy }),
+      () => void loadSlots({ workMinutes: minutes, doneBy: jobsDoneBy }, zip5),
       350,
     );
     return () => clearTimeout(t);
-  }, [minutes, tooLong, loadSlots]);
+  }, [minutes, tooLong, loadSlots, zip5]);
 
   useEffect(() => {
     if (booked) bookedRef.current?.focus();
@@ -433,7 +446,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
       };
       if (res.status === 409) {
         fail("slot", "Sorry, that time was just taken. Please pick another.");
-        if (length) await loadSlots(length);
+        if (length) await loadSlots(length, zip5);
         return;
       }
       if (body.error === "outside_area")
@@ -756,7 +769,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                             <span>
                               {x.label}
                               {x.hint ? (
-                                <span className="block text-sm text-steel">
+                                <span className="block text-sm text-muted">
                                   {x.hint}
                                 </span>
                               ) : null}
@@ -838,13 +851,13 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                         <span>
                           {pl.label}
                           {pl.factor < 1 ? (
-                            <span className="block text-sm text-steel">
+                            <span className="block text-sm text-muted">
                               {Math.round((1 - pl.factor) * 100)}% off each
                               visit
                             </span>
                           ) : null}
                           {!allowed ? (
-                            <span className="block text-sm text-steel">
+                            <span className="block text-sm text-muted">
                               For homes near Newark only
                             </span>
                           ) : null}
@@ -927,7 +940,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
               </p>
               <button
                 type="button"
-                onClick={() => length && void loadSlots(length)}
+                onClick={() => length && void loadSlots(length, zip5)}
                 className="mt-3 inline-flex min-h-12 items-center justify-center rounded-lg bg-navy px-5 py-3 font-semibold text-white hover:bg-navy-soft"
               >
                 Try again
@@ -965,9 +978,16 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                     <option key={d.date} value={d.date}>
                       {formatDay(d.date)} ({d.slots.length}{" "}
                       {d.slots.length === 1 ? "time" : "times"})
+                      {d.slots.some((s) => s.nearby) ? " · already nearby" : ""}
                     </option>
                   ))}
                 </select>
+                {days.some((d) => d.slots.some((s) => s.nearby)) ? (
+                  <p className="mt-2 text-sm text-steel">
+                    Days marked &ldquo;already nearby&rdquo; are days we already
+                    have a job in your ZIP code.
+                  </p>
+                ) : null}
               </div>
               <fieldset
                 aria-describedby={
@@ -1134,7 +1154,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
             ) : (
               <p className="text-muted">Pick a time above to see it here.</p>
             )}
-            <p className="mt-2 text-sm text-steel">
+            <p className="mt-2 text-sm text-muted">
               Nothing to pay now. This is your price as long as the job matches
               what you entered. If it does not, we tell you the new price before
               we start, and you can say no at no charge.
@@ -1335,7 +1355,7 @@ function PriceBox({
           </dd>
         </div>
       </dl>
-      <p className="mt-2 text-sm text-steel">
+      <p className="mt-2 text-sm text-muted">
         {tooLong
           ? "This job is too big for one day online. Please send photos for a price."
           : `About ${formatMinutes(quote.minutes)} of work.`}

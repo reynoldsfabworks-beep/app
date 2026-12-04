@@ -63,6 +63,27 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
   `docs/LEGAL_REVIEW.md` section 18 before your first storefront job.
 - **`docs/JOB_CHECKLIST.md`**: what to do on every job, with ready-to-send
   texts, so every customer leaves a review.
+- **Work every month: `docs/RECURRING_WORK.md`.** How to build a route:
+  route days by area, trash cans on pickup day, what repeat plans are
+  worth (about $140 a month for one home with four plans), and where
+  repeat customers come from. New on the site for this: the `/plans` page
+  (every plan and what a visit costs, in the menu), "already nearby" days
+  in the booking calendar, `?plan=` links that pick the plan, a plan offer
+  at the end of the **Job done** text for one-time jobs, and yard work
+  every 2 or 4 weeks at the normal hourly price.
+- **Big contracts: `docs/CONTRACTS_PLAYBOOK.md`.** HOAs, apartment
+  complexes, property managers, agents and flippers: where to find them,
+  what to say, what they ask for (W-9, certificate of insurance), the
+  walk-through and how to price it. New page:
+  `/hoa-and-apartment-services`; its requests arrive as "HOA/apartment
+  quote" emails. `/real-estate` now covers move-ins and flips too.
+- **Service agreement: `docs/SERVICE_AGREEMENT_TEMPLATE.md`.** A draft for
+  HOA and property manager contracts. Have a lawyer review it once before
+  using it (costs money, your call).
+- **Waiting on your yes:** a set price for the move-in package (your
+  buddy's $750 idea; the math is in `docs/CONTRACTS_PLAYBOOK.md` section
+  10), a monthly membership with autopay, extra savings for a second plan,
+  and the holiday light prices.
 
 ## Before launch
 

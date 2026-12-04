@@ -220,13 +220,21 @@ export const pages = {
     heading: "Guides",
     answer: `Plain answers to the questions Bay Area homeowners ask: how often to clean gutters, how to spot a clog, whether gutter guards are worth it and what cleaning costs, plus how often to clean windows, dryer vents and solar panels and when to soft wash. Written by ${business.name}, based in ${city}, CA.`,
   },
+  plans: {
+    path: "/plans",
+    title: "Repeat Plans for Gutters, Windows, Lawns and Trash Cans",
+    description:
+      "Put gutters, windows, lawn mowing, trash cans and dog waste on a schedule. The same weekday each visit, most plans cost less, and you can stop any time.",
+    heading: "Repeat plans for your home",
+    answer: `${business.name} repeat plans put the jobs that keep coming back on a schedule: gutters, windows, lawn mowing, yard work, trash cans and dog waste. Each visit comes on the same weekday and arrival window, most plans cost less per visit, you pay one visit at a time, and you can stop any time with no fee.`,
+  },
   realEstate: {
     path: "/real-estate",
-    title: "Gutter and Window Cleaning for Listings and Move-Outs",
+    title: "Gutter and Window Cleaning for Listings, Move-Ins and Flips",
     description:
-      "Gutters, windows, siding and driveways cleaned before listing photos, open houses or a move-out. Nobody needs to be home. For Bay Area agents and sellers.",
-    heading: "Get a home ready to list or move out",
-    answer: `${business.name} gets a home ready for listing photos, open houses, inspections and move-out walk-throughs: gutters, windows, siding, driveways, dryer vents and trash cans. Nobody needs to be home, so leave a lockbox or gate code in the booking notes. ${visits ? "Book online to see your price first" : `Call ${phone} for a price`}, and we send photos when we finish.`,
+      "Gutters, windows, siding and driveways cleaned for listing photos, move-ins, move-outs and flips. Nobody needs to be home. For Bay Area agents and owners.",
+    heading: "Get a home ready to list, flip or move into",
+    answer: `${business.name} gets a home ready for listing photos, inspections, move-ins, move-outs and flips: gutters, windows, siding, driveways, dryer vents and trash cans. Nobody needs to be home, so leave a lockbox or gate code in the booking notes. ${visits ? "Book online to see your price first" : `Call ${phone} for a price`}, and we send photos when we finish.`,
   },
   propertyManagers: {
     path: "/property-managers",
@@ -235,6 +243,14 @@ export const pages = {
       "Gutter cleaning, dryer vents, windows and trash cans for Bay Area rentals. Tenants need not be home, and photos come after every job. Repeat plans too.",
     heading: "Home care for landlords and property managers",
     answer: `${business.name} looks after rental homes for landlords and property managers across the Bay Area: gutters before the rains, dryer vents, windows at turnover, trash cans and yard care. Tenants do not need to be home. We send photos when we finish, so you can see the work without driving over.`,
+  },
+  communities: {
+    path: "/hoa-and-apartment-services",
+    title: "Gutter and Window Contracts for HOAs and Apartments",
+    description:
+      "Yearly service for Bay Area HOAs and apartment complexes: gutters on every building, common-area windows, walkways, trash enclosures and dryer vents.",
+    heading: "Service contracts for HOAs and apartment complexes",
+    answer: `${business.name} works on a yearly schedule for HOAs, apartment complexes and owners of several properties across the Bay Area: gutters on every building, common-area windows, walkways and stairs, trash enclosures and dryer vents. We look at the property, in person or from photos, then send a price per visit and a schedule for you to approve.`,
   },
   storefronts: {
     path: "/storefront-window-cleaning",

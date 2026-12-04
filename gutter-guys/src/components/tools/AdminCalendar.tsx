@@ -651,6 +651,7 @@ function ReadyTexts({
   job,
   prep,
   total,
+  plan,
 }: {
   name: string;
   phone: string;
@@ -660,6 +661,8 @@ function ReadyTexts({
   prep?: string;
   /** The job's price, for the "Job done" text. */
   total?: number;
+  /** For a one-time job: a plan to offer in the "Job done" text. */
+  plan?: { label: string; factor: number; link: string };
 }) {
   const reminder = reminderText({
     name,
@@ -680,7 +683,7 @@ function ReadyTexts({
         On my way
       </a>
       <a
-        href={smsHref(phone, jobDoneText({ name, total }))}
+        href={smsHref(phone, jobDoneText({ name, total, plan }))}
         className="font-semibold underline"
       >
         Job done
@@ -762,6 +765,7 @@ function VisitItem({
           job={v.job ? v.job.name : "quote visit"}
           prep={v.job?.prep}
           total={v.job?.total}
+          plan={v.job?.planPitch}
         />
         {v.email ? (
           <a href={`mailto:${v.email}`} className="font-semibold underline">

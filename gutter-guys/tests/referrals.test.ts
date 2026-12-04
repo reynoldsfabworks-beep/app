@@ -5,10 +5,11 @@ import { candidateSlots, localParts } from "@/lib/booking";
 import { jobSchema } from "@/lib/bookingSchema";
 import { quoteJob } from "@/lib/jobPrice";
 import { bookJob } from "@/lib/jobs";
-import { jobDoneText } from "@/lib/ownerTexts";
+import { jobDoneText, planOfferLine } from "@/lib/ownerTexts";
 import { REF_KEEP_DAYS, ownerReferrals, ownerUseCredit } from "@/lib/referrals";
 import { memoryStore } from "@/lib/store";
 import {
+  listOpenSlots,
   ownerAddReminder,
   ownerCalendar,
   ownerCancel,
@@ -162,6 +163,23 @@ describe("friend referrals", () => {
   });
 });
 
+describe("days we are already nearby", () => {
+  it("marks days with a job in the same ZIP code, and nothing else", async () => {
+    const { deps } = setup();
+    await book(deps, 1, pat);
+    const job = { workMinutes: full.minutes, doneBy: jobsDoneBy };
+    const same = await listOpenSlots(deps, job, "94560");
+    const near = new Set(same.filter((s) => s.nearby).map((s) => s.date));
+    expect([...near]).toEqual([slots[1].date]);
+    const other = await listOpenSlots(deps, job, "94536");
+    expect(other.some((s) => s.nearby)).toBe(false);
+    const none = await listOpenSlots(deps, job);
+    expect(none.some((s) => s.nearby)).toBe(false);
+    // Only the date is shared, never who or where.
+    expect(JSON.stringify(same)).not.toMatch(/Pat|Main St|555/);
+  });
+});
+
 describe("owner page extras", () => {
   it("adds a customer to Due again by hand, checking the input", async () => {
     const { deps, store } = setup();
@@ -202,5 +220,46 @@ describe("owner page extras", () => {
     if (business.paymentNote)
       expect(t).toContain(`You can pay by ${business.paymentNote}.`);
     else expect(t).not.toContain("pay by");
+  });
+});
+
+describe("offering a plan after a one-time job", () => {
+  const visitsOf = async (deps: Deps) =>
+    (await ownerCalendar(deps)).days
+      .flatMap((d) => d.items)
+      .filter((i) => i.kind === "visit");
+
+  it("the Job done text offers the first plan, with the job, plan and ZIP filled in", async () => {
+    const { deps } = setup();
+    await book(deps, 0, pat);
+    const [v] = await visitsOf(deps);
+    const pitch = v.kind === "visit" ? v.job?.planPitch : undefined;
+    expect(pitch).toMatchObject({ label: "Once a year", factor: 0.9 });
+    expect(pitch?.link).toMatch(
+      /\/book\?offer=dryer-vent-cleaning&plan=yearly&location=94560$/,
+    );
+    const t = jobDoneText({ name: pat.name, total: full.total, plan: pitch });
+    expect(t).toContain(
+      `If you want this once a year, each visit on a plan is 10% off, and you can stop any time: ${pitch?.link}`,
+    );
+  });
+
+  it("offers nothing to a customer who is already on a plan", async () => {
+    const { deps } = setup();
+    await book(deps, 0, pat, { job: { ...dryer, plan: "yearly" } });
+    const [v] = await visitsOf(deps);
+    expect(v.kind === "visit" && v.job?.plan).toBeTruthy();
+    expect(v.kind === "visit" ? v.job?.planPitch : "x").toBeUndefined();
+  });
+
+  it("plans at the one-time price offer the schedule, not a discount", () => {
+    const t = planOfferLine({
+      label: "Every 2 weeks",
+      factor: 1,
+      link: "https://example.com/book",
+    });
+    expect(t).toBe(
+      "If you want this every 2 weeks, I can come back on the same day each time: https://example.com/book",
+    );
   });
 });

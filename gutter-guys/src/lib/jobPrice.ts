@@ -247,6 +247,11 @@ export function fromPrice(offer: Offer): number {
   return money(once * Math.min(...factors, 1));
 }
 
+/** The lowest price of one visit on a plan: the one-time starting price times the plan's factor. */
+export function planFromPrice(offer: Offer, plan: Plan): number {
+  return money(fromPrice({ ...offer, planOnly: false }) * plan.factor);
+}
+
 /** Offers booked from a service page (config/services.ts slug), cheapest first. */
 export const offersFor = (serviceSlug: string): Offer[] =>
   offers
@@ -298,11 +303,10 @@ export function priceLines(offer: Offer): PriceLines {
     (e) =>
       `${e.label}: ${priceText(e.price)}${e.per ? ` per ${e.per.unit}` : e.perMeasureUnit && unitOf ? ` per ${unitOf}` : ""}`,
   );
-  const once = fromPrice({ ...offer, planOnly: false });
   const plans = (offer.plans ?? []).map((pl) =>
     pl.factor < 1
       ? `${pl.label}: ${pctOff(pl.factor)} each visit`
-      : `${pl.label}: from ${dollars(money(once * pl.factor))} a visit`,
+      : `${pl.label}: from ${dollars(planFromPrice(offer, pl))} a visit`,
   );
   const bundle =
     offer.bundle && offer.bundle.factor < 1

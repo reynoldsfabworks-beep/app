@@ -20,10 +20,11 @@ import { pricesVisible } from "@/lib/format";
 import { faqSchema } from "@/lib/schema";
 
 /**
- * A page for one kind of customer (agents, landlords, storefronts): the
- * answer, what we do for them, prices from config, questions and a call to
- * action. A storefront is quoted, so it gets the photo form instead of
- * prices, and its buttons lead there instead of to home booking.
+ * A page for one kind of customer (agents, landlords, storefronts, HOAs):
+ * the answer, what we do for them, prices from config, questions and a call
+ * to action. Storefronts and HOAs are quoted, so they get the photo form
+ * instead of prices, and their buttons lead there instead of to home
+ * booking.
  */
 export function AudiencePage({
   audienceKey,
@@ -33,7 +34,8 @@ export function AudiencePage({
   const a = getAudience(audienceKey);
   const copy = pages[a.key];
   const faqs = getFaqsById(a.faqIds);
-  const quoted = a.offers.length === 0;
+  const quote = a.quote;
+  const quoted = quote !== undefined;
   const formId = `${a.key}-quote`;
   const prices = !quoted && pricesVisible();
 
@@ -41,7 +43,7 @@ export function AudiencePage({
     <>
       <CallButton location={location} />
       <QuoteButton tone={tone} href={`#${formId}`}>
-        Send photos for a price
+        {quote?.button}
       </QuoteButton>
       <TextButton tone={tone} location={`${location}-text`} />
     </>
@@ -81,15 +83,15 @@ export function AudiencePage({
         </div>
       </div>
 
-      {quoted ? (
+      {quote ? (
         <Section
           id={formId}
-          heading="Send photos of your storefront"
-          intro="A city or ZIP code is enough for the location. Add up to three photos of the front and any notes in the message."
+          heading={quote.heading}
+          intro={quote.intro}
           tone="off-white"
         >
           <div className="max-w-2xl">
-            <QuoteForm source="storefront" defaultService={a.service} />
+            <QuoteForm source={quote.source} defaultService={a.service} />
           </div>
         </Section>
       ) : null}

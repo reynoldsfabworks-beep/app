@@ -139,6 +139,11 @@ export async function SiteFooter() {
                 Pricing
               </Link>
             </li>
+            <li>
+              <Link href={pages.plans.path} className={linkClass}>
+                Repeat plans
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -175,6 +180,10 @@ export async function SiteFooter() {
               {
                 href: pages.propertyManagers.path,
                 label: "For landlords and property managers",
+              },
+              {
+                href: pages.communities.path,
+                label: "For HOAs and apartment complexes",
               },
               { href: "/contact", label: "Contact" },
               { href: ctaFor().href, label: ctaFor().label },
