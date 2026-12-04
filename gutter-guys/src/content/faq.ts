@@ -96,6 +96,13 @@ export function getFaqs(): FaqItem[] {
         }
       : null,
     {
+      id: "be-home",
+      question: "Do I need to be home?",
+      answer: [
+        "No. Most jobs are outside, so just leave any gates unlocked or add a gate code to your notes when you book. For work inside, such as dryer vents or inside windows, tell us in your notes how we can get in. We send you photos when we finish.",
+      ],
+    },
+    {
       id: "quote",
       question: "How do I get a quote?",
       answer: [

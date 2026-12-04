@@ -479,8 +479,10 @@ The About page lists your promises:
 - a free re-clean if something is missed
 
 The re-clean is a guarantee in all but name. Under FTC guidance, say any
-limits up front. Done: it now says "tell us within 3 days of the cleaning".
-Honor it every time someone asks within those 3 days.
+limits up front. Done: it now says "tell us within 30 days of the
+cleaning" (it was 3 days until December 4, 2026, when you asked for a
+longer one). It covers anything you missed, not new leaves that fall after
+the cleaning. Honor it every time someone asks within those 30 days.
 
 Since December 4, 2026 the same promise, word for word, also shows next to
 prices on the cleaning service pages, under the price in the booking form,
@@ -489,9 +491,20 @@ repeat it instead of saying that nothing on the site is a guarantee (they
 used to contradict the About page). It covers gutter cleaning, window
 cleaning, downspout flushing, roof-edge debris, dryer vents, soft washing,
 solar panels and driveways: the `guarantee` setting in `config/business.ts`. Yard work,
-handyman jobs and trash cans are not listed. If you lengthen it (most
-top-rated local competitors offer 30 days or more), change the wording in
-`reClean` at the top of that file and everything updates together.
+handyman jobs and trash cans are not listed. To change it, edit `reClean`
+at the top of that file and everything updates together.
+
+**Customers don't need to be home** (your answer, December 4, 2026). The
+terms, an FAQ answer and the "Before we come" lines for dryer vents and
+inside windows ask people who won't be home to say how you can get in.
+Going inside an empty home is the riskiest part of that:
+
+- Only go in when the customer said how, in writing (the booking notes or
+  a text). Go only where the job is, and take before photos inside too.
+- Door codes reach you in the booking email and on `/admin`. Never share
+  them, and delete the text or email with the code once the job is done.
+- Ask your insurance agent whether your policy covers work inside a home
+  when nobody is there.
 
 ## 16. Free quote visits booked online
 
@@ -614,7 +627,8 @@ with no quote. Points to know:
 - [x] Car repair removed from the site (section 14)
 - [ ] Get written confirmation from your insurance agent that every listed service is covered, including dryer vent cleaning, soft washing, solar panel and window cleaning (section 14)
 - [ ] Check city hauling rules before advertising junk removal (section 14)
-- [x] Add a time limit to the re-clean promise (section 15): 3 days
+- [x] Add a time limit to the re-clean promise (section 15): 30 days since December 4, 2026 (was 3)
+- [ ] Ask your insurance agent about working inside a home when nobody is there (section 15)
 - [x] Read and confirm the booking terms: free cancellation, the late-arrival promise, weather moves (section 16)
 - [ ] Keep `ADMIN_PASSWORD` private, and delete old booking emails on the quote schedule (section 16)
 - [x] Exact LLC name: Reynolds Fabworks LLC (section 17)

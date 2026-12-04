@@ -46,8 +46,8 @@ Why a few of these are where they are:
 - **Solar panels** at $8 a panel are under most per-panel prices. A 20-panel
   home comes out at $160, close to the common flat rates.
 - **Windows** were added on December 4, 2026, when you said window
-  cleaning is a major service. **Claude set these prices from the research
-  below; you have not approved them yet.** Inside and out is $11 a window,
+  cleaning is a major service. Claude set these prices from the research
+  below, and you approved them the same day. Inside and out is $11 a window,
   so 20 windows come to $220, the low end of the $210 to $260 found for 20
   windows. Outside only is $7, and $6 added to a gutter cleaning, since the
   ladder is already up. Customers count each window frame once, and a

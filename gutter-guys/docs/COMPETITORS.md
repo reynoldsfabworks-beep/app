@@ -56,7 +56,7 @@ section 3 before advertising in Marin.
 ## What was built from this research (December 4, 2026)
 
 - **Your re-clean promise everywhere it counts.** "Missed something? We
-  come back" (tell us within 3 days, free re-clean) now shows in the quick
+  come back" (a free re-clean, now within 30 days) shows in the quick
   facts strip, near the top of "Why choose Gutter Guys?", next to prices on
   the cleaning service pages, under the price in the booking form, as an
   FAQ answer, and in the terms. It was only on the About page before, and
@@ -74,19 +74,17 @@ section 3 before advertising in Marin.
 - **Job checklist** (`docs/JOB_CHECKLIST.md`): the habits that get the
   leaders their reviews, with ready-to-send texts.
 
-## Decisions for you (nothing was changed for these)
+## Decisions for you
 
-1. **Lengthen the promise?** Yours is 3 days. Competitors advertise 30
-   days ("no-clog") to 6 months. A 30-day no-clog promise would match the
-   best of them. In winter storms, gutters under big trees can fill again
-   within weeks, so you could limit it to "debris we left behind". Tell
-   Claude the wording and it updates everywhere.
+1. **Lengthen the promise: done (December 4, 2026).** It was 3 days and
+   is now 30 days, matching the best of them. It covers anything missed,
+   not new leaves after the cleaning, since gutters under big trees can
+   fill again within weeks in winter storms.
 2. **Window cleaning: done (December 4, 2026).** You said it is a major
    service, so it now has its own page, two price guides, online booking
    (inside and out from $149, outside only from $129) and a $6-a-window
    add-on to gutter cleaning, the pairing the top-rated companies are
-   built on. It leads the home page in spring. Check the prices in
-   `docs/PRICING.md`.
+   built on. It leads the home page in spring. You approved the prices.
 3. **Property managers and landlords?** One competitor has a commercial
    gutter page. Landlords with several rentals are steady repeat work. A
    page for them costs nothing, but only if you want that work.

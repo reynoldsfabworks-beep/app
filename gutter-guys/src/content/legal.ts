@@ -254,7 +254,7 @@ export const termsOfUse: LegalDoc = {
           `You pick a ${windowHours}-hour arrival window, and we arrive within it. If something will make us late, we will contact you.`,
           `You can cancel at any time before your arrival window starts, with the link on your confirmation or by ${business.phone.texts ? "calling or texting" : "calling"} us. There is no fee to cancel.`,
           "We may need to move a visit because of rain, wind or other safety reasons, or decline it if the home is outside our service area or the job is not one we do. If so, we will contact you to find another time.",
-          "Please make sure we can reach the gutters or the job on the day, for example by leaving a gate unlocked or adding a gate code to your notes. Jobs inside the home, such as dryer vents, need someone there to let us in.",
+          "You do not need to be home. Please make sure we can reach the gutters or the job on the day, for example by leaving a gate unlocked or adding a gate code to your notes. For work inside the home, such as dryer vents or inside windows, tell us in your notes how we can get in.",
         ),
       ],
     },

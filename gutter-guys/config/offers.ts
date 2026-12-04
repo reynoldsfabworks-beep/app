@@ -9,7 +9,8 @@ import { business } from "./business";
  * and are read from there.
  *
  * Prices set Dec 4, 2026 from Bay Area price research, a little under the
- * usual local range. See docs/PRICING.md for the sources.
+ * usual local range, and approved by Jacob the same day. See
+ * docs/PRICING.md for the sources.
  */
 
 export type Stories = 1 | 2 | 3;
@@ -226,7 +227,7 @@ export const offers: Offer[] = [
       "Priced per window, both sides. Count each window frame once; a sliding door counts as one.",
     includes:
       "The glass washed inside and out, frames and sills wiped, and photos when we finish.",
-    prep: "Please clear the window sills, move anything fragile away from the windows, and keep pets inside while we work.",
+    prep: "Please clear the window sills, move anything fragile away from the windows, and keep pets inside. Won't be home? Just tell us how to get in.",
     remindMonths: 6,
     measure: {
       kind: "count",
@@ -307,7 +308,7 @@ export const offers: Offer[] = [
     blurb: "A flat price per dryer vent.",
     includes:
       "Lint cleared from the vent duct, from the back of the dryer to the outside wall, the outside hood cleaned, and the duct checked for crushed or loose sections.",
-    prep: "Please make sure we can reach the dryer and the outside vent, and leave the dryer empty.",
+    prep: "Please make sure we can reach the dryer and the outside vent, and leave the dryer empty. Won't be home? Just tell us how to get in.",
     remindMonths: 12,
     measure: {
       kind: "count",

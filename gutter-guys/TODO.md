@@ -8,13 +8,15 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 - **`docs/COMPETITORS.md`**: who you're up against, where you already beat
   them, and three decisions for you (a longer re-clean promise, landlords,
   the Marin name question). Window cleaning is now on the site.
-- **Window cleaning prices.** Added Dec 4, 2026 with prices Claude set from
-  Bay Area research: $11 a window inside and out (smallest visit $149), $7
-  outside only ($129), $6 a window added to a gutter cleaning, screens and
-  tracks $3 each. Read `docs/PRICING.md` and change anything that does not
-  fit how you work. Read the window cleaning page too
-  (`src/content/services.ts`), and add a line about it to the truck magnet
-  if you reprint it.
+- **Window cleaning prices.** Done: you approved them on Dec 4, 2026 ($11
+  a window inside and out, smallest visit $149; $7 outside only, $129; $6
+  added to a gutter cleaning; screens and tracks $3). Add a line about
+  windows to the truck magnet if you reprint it.
+- **Re-clean promise.** Done: 30 days (was 3), for anything missed. Change
+  `reClean` in `config/business.ts` if you want a different length.
+- **Customers don't need to be home.** Done: the terms, FAQ and "Before we
+  come" lines say so, and ask how to get in for inside work. Read
+  `docs/LEGAL_REVIEW.md` section 15 about door codes and insurance.
 - **Home page, first screen.** The price card now lets people pick the
   job first (in winter: Gutters, Windows, Dryer vent or Something else).
   In November and December a line under the buttons says you put up
@@ -175,7 +177,7 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     anything that doesn't sound like you.
 24. **Commitments.** Done: price first, arrival window, debris hauled away,
     photos after the job, and a re-clean if something is missed and you are
-    told within 3 days of the cleaning.
+    told within 30 days of the cleaning.
 25. **Old domain.** If you had a previous domain, add it to the Vercel project
     and list it in `OLD_DOMAINS` so it 301s to the new one.
 

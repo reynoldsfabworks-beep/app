@@ -192,10 +192,15 @@ export type Pricing = {
   quotedOnSite: string[];
 };
 
-/** Jacob's re-clean promise (Dec 2026). Used in `commitments` and `guarantee`. */
+/**
+ * Jacob's re-clean promise. Used in `commitments` and `guarantee`. Was 3
+ * days; Jacob asked for a longer one on Dec 4, 2026, and 30 days matches
+ * the best local competitors. It covers anything missed, not new debris
+ * that falls after the cleaning.
+ */
 const reClean = {
   title: "Missed something? We come back",
-  body: "If we miss something, tell us within 3 days of the cleaning and we will come back and re-clean it at no extra charge.",
+  body: "If we miss something, tell us within 30 days of the cleaning and we will come back and re-clean it at no extra charge.",
 };
 
 export const business: Business = {

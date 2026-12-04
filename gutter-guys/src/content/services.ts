@@ -506,7 +506,7 @@ export const serviceContent: Record<string, ServiceContent> = {
         ],
       },
     ],
-    faqIds: ["window-how-often", "quote"],
+    faqIds: ["window-how-often", "be-home", "quote"],
     guides: [
       "window-cleaning-cost-bay-area",
       "how-often-to-clean-windows-bay-area",
@@ -580,7 +580,7 @@ export const serviceContent: Record<string, ServiceContent> = {
         ],
       },
     ],
-    faqIds: ["dryer-vent-signs", "quote"],
+    faqIds: ["dryer-vent-signs", "be-home", "quote"],
     guides: ["how-often-to-clean-dryer-vents"],
     cta: {
       heading: "Dryer taking forever?",

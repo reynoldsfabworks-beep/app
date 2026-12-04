@@ -8,7 +8,7 @@ costs money. Print this page or keep it on your phone.
 
 The texts below match what the website promises: an arrival window, photos
 when you finish, and a free re-clean if something is missed and the
-customer tells you within 3 days.
+customer tells you within 30 days.
 
 ## The night before
 
@@ -109,7 +109,7 @@ Text them the photos with this:
 
 > Hi [first name], all done! Here are your before and after photos.
 > [Anything you noticed, e.g. "The hanger over the garage is loose, worth
-> keeping an eye on."] If anything was missed, just text me within 3 days
+> keeping an eye on."] If anything was missed, just text me within 30 days
 > and I'll come back and take care of it at no charge.
 
 ## The same evening
