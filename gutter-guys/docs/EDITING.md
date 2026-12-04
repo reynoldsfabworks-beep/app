@@ -62,6 +62,7 @@ what is between quotes or after a colon, and keep the commas.
 | Cities and counties | `gutter-guys/config/areas.ts` | the city lists |
 | What the home page leads with each season | `gutter-guys/src/content/seasonal.ts` | `homeSeasons` |
 | Job buttons on the home page price card (Gutters, Windows, ...) | `gutter-guys/src/content/seasonal.ts` | `jobChipLabels`. The card shows the season's job first, then the next two from `featured` |
+| A short seasonal line under the home page buttons (holiday lights in Nov and Dec) | `gutter-guys/src/content/seasonal.ts` | `homeNotes`. Each one names a task from the handyman list and hides itself if that task is removed |
 | Page wording | `gutter-guys/src/content/` | the page's file |
 
 If a change breaks something, the build stops and the live site keeps the

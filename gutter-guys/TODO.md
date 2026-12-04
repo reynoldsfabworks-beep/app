@@ -15,6 +15,12 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
   fit how you work. Read the window cleaning page too
   (`src/content/services.ts`), and add a line about it to the truck magnet
   if you reprint it.
+- **Home page, first screen.** The price card now lets people pick the
+  job first (in winter: Gutters, Windows, Dryer vent or Something else).
+  In November and December a line under the buttons says you put up
+  holiday lights, with a link to text you a photo. It never names a
+  price. Remove it with `homeNotes` in `src/content/seasonal.ts`, or tell
+  Claude a price to show.
 - **`docs/GOOGLE_PROFILE_KIT.md`**: set up your free Google Business
   Profile with paste-ready text. This is the biggest free source of leads.
 - **`docs/JOB_CHECKLIST.md`**: what to do on every job, with ready-to-send
