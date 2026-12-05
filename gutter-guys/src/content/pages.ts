@@ -82,6 +82,17 @@ const offerList = formatList(offerNouns);
 /** "Bay Area", from the region in config. */
 const area = business.region.replace(/^San Francisco /, "");
 
+/** Each membership price by home size, from config/offers.ts, in words. */
+const membershipPriceWords = () =>
+  [...(membership?.sizes ?? [])]
+    .sort((a, b) => a.maxSqft - b.maxSqft)
+    .map((s, i) =>
+      i === 0
+        ? `$${s.monthly} a month for homes up to ${s.maxSqft.toLocaleString("en-US")} square feet`
+        : `$${s.monthly} up to ${s.maxSqft.toLocaleString("en-US")}`,
+    )
+    .join(" and ");
+
 /**
  * "Gutter Guys, Bay Area gutter cleaning": the brand always travels with its
  * area and service. Jacob asked for the region, not the base city (Dec 2026).
@@ -241,7 +252,7 @@ export const pages = {
     description:
       "One monthly payment covers gutter cleaning, window cleaning, a dryer vent cleaning and trash can cleaning all year. No card on file; stop any time.",
     heading: "Home care membership",
-    answer: `A ${business.name} home care membership is one monthly payment that covers gutter cleaning twice a year, windows inside and out twice a year, a yearly dryer vent cleaning and trash can cleaning every 4 weeks. It is $${membership?.monthly ?? 0} a month for homes up to ${(membership?.maxSqft ?? 0).toLocaleString("en-US")} square feet, with no card on file, and you can stop at any time.`,
+    answer: `A ${business.name} home care membership is one monthly payment for gutters and windows twice a year, a yearly dryer vent cleaning and trash cans every 4 weeks. It is ${membershipPriceWords()}, with no card on file. You can stop any time.`,
   },
   giftView: {
     path: "/gift-certificates/view",

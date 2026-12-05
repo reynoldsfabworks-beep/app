@@ -38,6 +38,8 @@ import { dollars, formatMinutes, getOffer, planAllowed } from "./jobPrice";
 import {
   memberVisitDates,
   membershipCovers,
+  membershipFrom,
+  membershipMaxSqft,
   membershipMisfit,
   membershipShown,
   unpaidDues,
@@ -677,9 +679,11 @@ export type OwnerVisit = {
 
 /** The home care membership in a "Job done" text. */
 export type MemberPitch = {
+  /** The lowest monthly price. */
   monthly: number;
   /** "gutters, windows inside and out, dryer vent and trash cans" */
   covers: string;
+  /** The largest home it covers. */
   maxSqft: number;
   link: string;
 };
@@ -794,9 +798,9 @@ function memberPitcher(
     if (v.job) count(homeKey(v), v.job.plan ? planIdFor(v.id) : v.id);
   for (const p of plans) if (!p.member) count(homeKey(p.customer), p.id);
   const pitch: MemberPitch = {
-    monthly: membership.monthly,
+    monthly: membershipFrom(),
     covers: membershipCovers(),
-    maxSqft: membership.maxSqft,
+    maxSqft: membershipMaxSqft(),
     // The membership page (pages.membership.path).
     link: absoluteUrl("/membership"),
   };

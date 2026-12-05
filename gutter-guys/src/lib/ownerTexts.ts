@@ -110,7 +110,7 @@ export function membershipOfferLine(m: {
   maxSqft: number;
   link: string;
 }): string {
-  return `Since you've had a few jobs with us, you might like our home care membership: your ${m.covers} on a set schedule for ${money(m.monthly)} a month, for homes up to ${m.maxSqft.toLocaleString("en-US")} sq ft. Details and rules: ${m.link}`;
+  return `Since you've had a few jobs with us, you might like our home care membership: your ${m.covers} on a set schedule, from ${money(m.monthly)} a month for homes up to ${m.maxSqft.toLocaleString("en-US")} sq ft. Details and rules: ${m.link}`;
 }
 
 /**

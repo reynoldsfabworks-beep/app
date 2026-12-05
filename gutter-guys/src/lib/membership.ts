@@ -22,7 +22,38 @@ import { zipZone, zoneMiles } from "./zipZones";
 
 /** Offered whenever it is set in config and prices are shown. */
 export const membershipShown = (): boolean =>
-  Boolean(membership) && pricesVisible();
+  Boolean(membership && membership.sizes.length > 0) && pricesVisible();
+
+/** Home sizes and their monthly prices, smallest first. */
+export const membershipSizes = (): { maxSqft: number; monthly: number }[] =>
+  [...(membership?.sizes ?? [])].sort((a, b) => a.maxSqft - b.maxSqft);
+
+/** The monthly price for a home this size, or null when it is too big. */
+export const membershipMonthlyFor = (sqft: number): number | null =>
+  membershipSizes().find((s) => sqft <= s.maxSqft)?.monthly ?? null;
+
+/** The lowest monthly price, for "from $109 a month". */
+export const membershipFrom = (): number => membershipSizes()[0]?.monthly ?? 0;
+
+/** The largest home the membership covers, in square feet. */
+export const membershipMaxSqft = (): number =>
+  membershipSizes().at(-1)?.maxSqft ?? 0;
+
+const sqftText = (n: number) => n.toLocaleString("en-US");
+
+/**
+ * "$109 a month for homes up to 2,000 square feet, and $125 a month for
+ * homes up to 3,000 square feet"
+ */
+export function membershipPrices(): string {
+  const parts = membershipSizes().map(
+    (s) =>
+      `${dollars(s.monthly)} a month for homes up to ${sqftText(s.maxSqft)} square feet`,
+  );
+  return parts.length < 2
+    ? (parts[0] ?? "")
+    : `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}`;
+}
 
 export type MembershipRow = MembershipVisit & {
   /** Visits a year. */
@@ -37,12 +68,13 @@ export type MembershipRow = MembershipVisit & {
 };
 
 /**
- * Each kind of visit with its plan price, for an example home (the largest
- * the price covers, one story). Throws if config names an offer or plan
- * that does not exist, so a typo fails the tests instead of the page.
+ * Each kind of visit with its plan price, for a home (by default the
+ * largest the first price covers, one story). Throws if config names an
+ * offer or plan that does not exist, so a typo fails the tests instead of
+ * the page.
  */
 export function membershipRows(
-  sqft = membership?.maxSqft ?? 2000,
+  sqft = membershipSizes()[0]?.maxSqft ?? 2000,
   stories = 1,
 ): MembershipRow[] {
   if (!membership) return [];
@@ -102,12 +134,12 @@ export function membershipMisfit(home: {
   stories: number;
   zip: string;
 }): string | null {
-  if (!membership) return "The membership is turned off.";
-  const price = dollars(membership.monthly);
-  if (home.sqft > membership.maxSqft)
-    return `Homes over ${membership.maxSqft.toLocaleString("en-US")} square feet don't fit the ${price} price. Offer repeat plans instead.`;
+  if (!membership || membershipSizes().length === 0)
+    return "The membership is turned off.";
+  if (home.sqft > membershipMaxSqft())
+    return `Homes over ${sqftText(membershipMaxSqft())} square feet don't fit a membership price. Offer repeat plans instead.`;
   if (home.stories > membership.maxStories)
-    return `Homes over ${membership.maxStories} stories don't fit the ${price} price. Offer repeat plans instead.`;
+    return `Homes over ${membership.maxStories} stories don't fit a membership price. Offer repeat plans instead.`;
   if (nearOnly()) {
     const zone = zipZone(home.zip);
     if (zone === null || !homeZones.includes(zone))
@@ -124,7 +156,7 @@ export function membershipWho(): string {
   const where = nearOnly()
     ? ` within about ${zoneMiles[Math.max(...homeZones) - 1]} miles of ${business.baseCity}`
     : "";
-  return `Homes up to ${membership.maxSqft.toLocaleString("en-US")} square feet and ${stories}${where}.`;
+  return `Homes up to ${sqftText(membershipMaxSqft())} square feet and ${stories}${where}.`;
 }
 
 /**
@@ -133,10 +165,9 @@ export function membershipWho(): string {
  */
 export function membershipRules(): string[] {
   if (!membership) return [];
-  const m = dollars(membership.monthly);
   const reach = business.phone.texts ? "Call or text" : "Call";
   return [
-    `The membership costs ${m} a month. You pay us once a month, in cash or another way we agree on. Nothing is charged to a card automatically.`,
+    `The membership costs ${membershipPrices()}. You pay us once a month, in cash or another way we agree on. Nothing is charged to a card automatically.`,
     "You pay the first month at your first visit, then once a month after that. If a payment is missed, visits pause until it is paid.",
     membershipWho(),
     `${reach} us to join. We set the dates of your visits with you. If a visit has to move, we set a new date with you.`,

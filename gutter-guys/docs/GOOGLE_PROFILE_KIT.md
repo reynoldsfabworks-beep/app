@@ -13,7 +13,7 @@ have moved, but the steps stay the same.
 ## 1. Create it (about 20 minutes)
 
 1. Go to **business.google.com** and sign in with the Google account you
-   will keep for the business (thegutterguys@gmail.com works).
+   will keep for the business (thegutterguys2026@gmail.com works).
 2. **Business name:** `Gutter Guys`. Exactly that. Do not add words such as
    "Gutter Guys Bay Area Gutter Cleaning": Google suspends profiles that
    stuff keywords into the name.

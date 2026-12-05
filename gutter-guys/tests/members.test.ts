@@ -4,13 +4,18 @@ import { jobsDoneBy, membership } from "@config/offers";
 import { candidateSlots } from "@/lib/booking";
 import { jobSchema } from "@/lib/bookingSchema";
 import { membershipCoversService } from "@/components/content/MembershipNote";
-import { quoteJob, type JobInput } from "@/lib/jobPrice";
+import { MIN_SQFT, quoteJob, type JobInput } from "@/lib/jobPrice";
 import { bookJob } from "@/lib/jobs";
 import {
   dueDates,
   earlyCancel,
+  membershipFrom,
+  membershipMaxSqft,
   membershipMisfit,
+  membershipMonthlyFor,
+  membershipPrices,
   membershipRows,
+  membershipSizes,
   nextDue,
   paidThrough,
   unpaidDues,
@@ -162,7 +167,10 @@ describe("membership payments and the early-cancel rule", () => {
     if (!membership) return;
     expect(membershipMisfit({ sqft: 1800, stories: 1, zip: "94560" })).toBeNull();
     expect(
-      membershipMisfit({ sqft: membership.maxSqft + 1, stories: 1, zip: "94560" }),
+      membershipMisfit({ sqft: membershipMaxSqft(), stories: 2, zip: "94560" }),
+    ).toBeNull();
+    expect(
+      membershipMisfit({ sqft: membershipMaxSqft() + 1, stories: 1, zip: "94560" }),
     ).toMatch(/square feet/);
     expect(
       membershipMisfit({ sqft: 1800, stories: membership.maxStories + 1, zip: "94560" }),
@@ -190,7 +198,8 @@ describe("members on the owner page", () => {
     }
     const [m] = await ownerMembers(deps);
     expect(m.startDate).toBe("2026-12-09");
-    expect(m.monthly).toBe(membership.monthly);
+    expect(m.monthly).toBe(membershipMonthlyFor(1800));
+    expect(m.monthly).toBe(membershipSizes()[0].monthly);
     expect(m.unpaid).toEqual([]);
     // Each visit's value is its plan price for this home.
     const rows = membershipRows(1800, 1);
@@ -200,7 +209,7 @@ describe("members on the owner page", () => {
     // Not in the repeat plans list: they're on the Members tab.
     expect(cal.plans).toEqual([]);
     expect(cal.month.members).toBe(1);
-    expect(cal.month.membersMonthly).toBe(membership.monthly);
+    expect(cal.month.membersMonthly).toBe(m.monthly);
     const repeats = cal.days
       .flatMap((d) => d.items)
       .filter((i): i is OwnerRepeat => i.kind === "repeat");
@@ -210,7 +219,7 @@ describe("members on the owner page", () => {
       "2027-01-06",
     ]);
     expect(trash[0].total).toBe(0);
-    expect(trash[0].member).toEqual({ due: membership.monthly });
+    expect(trash[0].member).toEqual({ due: m.monthly });
     expect(trash[0].plan).toContain("Member:");
     expect(repeats.some((i) => i.date === "2027-01-13")).toBe(true);
 
@@ -230,12 +239,13 @@ describe("members on the owner page", () => {
     if (!r.ok) throw new Error(r.message);
     const pay = (amount: unknown, how = "Cash") =>
       ownerMemberPaid(deps, { id: r.id, amount, date: "2026-12-07", how });
+    const monthly = membershipMonthlyFor(1800)!;
 
     expect((await pay(0)).ok).toBe(false);
     expect((await pay(109, "Bitcoin")).ok).toBe(false);
-    const first = await pay(membership.monthly);
-    expect(first).toEqual({ ok: true, due: "2026-12-09", amount: membership.monthly });
-    const second = await pay(membership.monthly, "Zelle");
+    const first = await pay(monthly);
+    expect(first).toEqual({ ok: true, due: "2026-12-09", amount: monthly });
+    const second = await pay(monthly, "Zelle");
     expect(second.ok && second.due).toBe("2027-01-09");
 
     let [m] = await ownerMembers(deps);
@@ -253,19 +263,66 @@ describe("members on the owner page", () => {
     expect(trash.map((i) => i.member?.due)).toEqual([
       0, // Dec 9: paid
       0, // Jan 6: next payment not due until Jan 9
-      membership.monthly, // Feb 3: January's not paid
+      monthly, // Feb 3: January's not paid
     ]);
   });
 
   it("refuses a home the price does not cover", async () => {
     if (!membership) return;
     const { deps, store } = setup();
-    const big = await ownerAddMember(deps, memberInput({ sqft: membership.maxSqft + 500 }));
+    const big = await ownerAddMember(deps, memberInput({ sqft: membershipMaxSqft() + 1 }));
     expect(big.ok).toBe(false);
     const far = await ownerAddMember(deps, memberInput({ zip: "95814" }));
     expect(far.ok).toBe(false);
     expect(await store.listPlans()).toEqual([]);
     expect(memberSchema.safeParse({ ...memberInput(), agreed: "" }).success).toBe(false);
+    // Too small to price is refused by the form, not by a crash.
+    expect(() => memberInput({ sqft: MIN_SQFT - 1 })).toThrow();
+    expect(() => membershipRows(MIN_SQFT, 1)).not.toThrow();
+  });
+
+  it("charges each home the price of the first size it fits", async () => {
+    if (!membership) return;
+    const sizes = membershipSizes();
+    expect(sizes.length).toBeGreaterThan(0);
+    for (const [i, s] of sizes.entries()) {
+      expect(membershipMonthlyFor(s.maxSqft)).toBe(s.monthly);
+      const next = sizes[i + 1];
+      expect(membershipMonthlyFor(s.maxSqft + 1)).toBe(next ? next.monthly : null);
+      expect(membershipPrices()).toContain(
+        `$${s.monthly} a month for homes up to ${s.maxSqft.toLocaleString("en-US")} square feet`,
+      );
+      // Bigger sizes cost more, never less.
+      if (next) expect(next.monthly).toBeGreaterThan(s.monthly);
+      // The largest one-story home each price covers saves on it.
+      const planYear = membershipRows(s.maxSqft, 1).reduce((t, r) => t + r.year, 0);
+      expect(planYear).toBeGreaterThan(s.monthly * 12);
+    }
+    expect(membershipFrom()).toBe(sizes[0].monthly);
+    expect(membershipMaxSqft()).toBe(sizes.at(-1)!.maxSqft);
+
+    const { deps } = setup();
+    const big = membershipMaxSqft();
+    const r = await ownerAddMember(deps, memberInput({ sqft: big, stories: 2 }));
+    if (!r.ok) throw new Error(r.message);
+    expect(r.warnings.some((w) => /repeat plans/.test(w))).toBe(false);
+    const [m] = await ownerMembers(deps);
+    expect(m.monthly).toBe(membershipMonthlyFor(big));
+    expect((await ownerCalendar(deps)).month.membersMonthly).toBe(m.monthly);
+  });
+
+  it("warns when plans would cost a home less than its membership price", async () => {
+    if (!membership) return;
+    const yearOnPlans = (sqft: number) =>
+      membershipRows(sqft, 1).reduce((t, r) => t + r.year, 0);
+    // Just over a size, a home pays the next price on less work.
+    const cheaper = Array.from({ length: membershipMaxSqft() - MIN_SQFT }, (_, i) => MIN_SQFT + i)
+      .find((sqft) => yearOnPlans(sqft) < (membershipMonthlyFor(sqft) ?? 0) * 12);
+    if (cheaper === undefined) return;
+    const { deps } = setup();
+    const r = await ownerAddMember(deps, memberInput({ sqft: cheaper }));
+    if (!r.ok) throw new Error(r.message);
+    expect(r.warnings.join(" ")).toMatch(/on repeat plans, less than the membership/);
   });
 
   it("stops a member: visits come off, the early-cancel amount is kept", async () => {
@@ -273,12 +330,13 @@ describe("members on the owner page", () => {
     const { deps, store, later } = setup();
     const r = await ownerAddMember(deps, memberInput());
     if (!r.ok) throw new Error(r.message);
-    await ownerMemberPaid(deps, { id: r.id, amount: membership.monthly, date: "2026-12-07", how: "Cash" });
+    const monthly = membershipMonthlyFor(1800)!;
+    await ownerMemberPaid(deps, { id: r.id, amount: monthly, date: "2026-12-07", how: "Cash" });
     later(31); // January 7: trash cans on Dec 9 and Jan 6.
     const [m] = await ownerMembers(deps);
     const trashValue = m.ifStopped.lines.find((l) => l.label.startsWith("Trash"))!;
     expect(trashValue.count).toBe(2);
-    expect(m.ifStopped.owed).toBe(Math.max(0, 2 * trashValue.each - membership.monthly));
+    expect(m.ifStopped.owed).toBe(Math.max(0, 2 * trashValue.each - monthly));
 
     const stopped = await ownerStopMember(deps, { id: r.id, owed: 12.5 });
     expect(stopped).toEqual({ ok: true, owed: 12.5 });
@@ -329,7 +387,8 @@ describe("members on the owner page", () => {
       plan: { label: "Weekly", factor: 0.9, link: "https://example.com/book" },
       member: pitch!,
     });
-    expect(text).toContain(`$${membership.monthly} a month`);
+    expect(text).toContain(`from $${membershipFrom()} a month`);
+    expect(text).toContain(`up to ${membershipMaxSqft().toLocaleString("en-US")} sq ft`);
     expect(text).toContain("Details and rules:");
     // One offer per text: the membership replaces the plan offer.
     expect(text).not.toContain("example.com/book");

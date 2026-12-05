@@ -67,12 +67,12 @@ wrong tries, and lasts 30 days on each device unless you tap **Sign out**.
 
 ## Step 3. Turn on email (free)
 
-1. Make a free account at resend.com **using thegutterguys@gmail.com**.
+1. Make a free account at resend.com **using thegutterguys2026@gmail.com**.
 2. Open **API Keys**, create a key with sending access, and copy it.
 3. In Vercel, **Settings > Environment Variables**, add `RESEND_API_KEY`
    with that key. Tick **Sensitive**.
 
-That's all. Quote requests and bookings now email thegutterguys@gmail.com.
+That's all. Quote requests and bookings now email thegutterguys2026@gmail.com.
 
 ## Step 4. Redeploy and test
 
@@ -80,7 +80,7 @@ That's all. Quote requests and bookings now email thegutterguys@gmail.com.
    **Redeploy** (settings are read when the site is built).
 2. Open `/admin`. It should ask for your password. Sign in.
 3. Open `/book` and book a test job with your own phone number.
-4. Check thegutterguys@gmail.com: the email has the details and a
+4. Check thegutterguys2026@gmail.com: the email has the details and a
    `job.ics` file. Open it on your phone to add it to your calendar.
 5. Back on `/admin`, find the job, then cancel it.
 

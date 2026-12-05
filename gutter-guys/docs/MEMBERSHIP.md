@@ -1,20 +1,29 @@
 # Home care membership
 
 One monthly payment covers a set of visits a year. You approved it on
-December 5, 2026, with the $109 price and the early-cancel rule, and asked
-for it to run without a card processor: people call or text to join and pay
+December 5, 2026, with the $109 price and the early-cancel rule, and left
+the bigger-home price ($125) to Claude the same day. You asked for it to
+run without a card processor: people call or text to join and pay
 you each month in cash or another way you agree on. It is on the site at
 `/membership`, in the footer, on the plans page and in the terms.
 
 ## What it is
 
-- **$109 a month**, for homes up to 2,000 sq ft and 2 stories.
+- **$109 a month** for homes up to 2,000 sq ft, and **$125 a month** for
+  homes from 2,001 to 3,000 sq ft. Up to 2 stories either way.
 - Covers gutter cleaning twice a year, window cleaning inside and out (up
   to 20 windows) twice a year, a dryer vent cleaning once a year and trash
   can cleaning (up to 3 cans) every 4 weeks.
 - On repeat plans, those visits cost **$1,493 a year** for a one-story
   2,000 sq ft home ($1,565 for two stories). The membership is **$1,308 a
   year**, about 12% less, for steady monthly money.
+- For a 3,000 sq ft home, plans cost **$1,691 a year** one-story ($1,799
+  two-story). At $125 the membership is **$1,500 a year**, again about 11%
+  to 17% less.
+- Just over 2,000 sq ft (2,001 to 2,031 sq ft, one story only), plans cost
+  a few dollars a year less than $125 a month. The site says so, and the
+  owner page warns you when you add such a home, so you can tell them and
+  let them choose.
 - Because trash cans come every 4 weeks, only homes within about 35 miles
   of Newark can join (the same rule as other frequent plans).
 
@@ -36,8 +45,8 @@ you each month in cash or another way you agree on. It is on the site at
   you give the price before doing it.
 
 The wording is in `membershipRules` in `src/lib/membership.ts`. Change the
-price, the home size or what it covers in `membership` near the end of
-`config/offers.ts`; the page works out the plan prices itself. Setting
+prices and home sizes (`sizes`: each `maxSqft` with its `monthly`) or what
+it covers in `membership` near the end of `config/offers.ts`; the page works out the plan prices itself. Setting
 `membership` to `null` turns it off and hides the page and the Members tab.
 
 Where people see it: the membership page, the footer, the plans and
@@ -49,9 +58,10 @@ text: it takes the place of the plan offer).
 ## When someone calls or texts to join
 
 1. Check the home: square feet, stories, and that it is within about 35
-   miles of Newark. Bigger homes don't fit the $109 price; offer repeat
-   plans instead, or ask Claude to add a bigger-home price. The owner page
-   refuses a home that doesn't fit.
+   miles of Newark. Homes over 3,000 sq ft or 2 stories don't fit a
+   membership price; offer repeat plans instead. When you type the square
+   feet on the owner page, it shows that home's price and what the same
+   visits cost on plans. It refuses a home that doesn't fit.
 2. Read them the rules above, or text them the page link
    (`thegutter-guys.com/membership`).
 3. Pick the first day of each kind of visit together: trash cans every 4
@@ -64,9 +74,9 @@ text: it takes the place of the plan offer).
    something already booked, the page tells you.
 5. Tap **Text the welcome note**. It lists their first visits and the rules
    link, and asks them to reply YES, so you have their OK in writing.
-6. The first $109 is due on their earliest first visit, then the same day
-   each month. When a payment is due, their next visit on your calendar
-   says "collect $109 membership payment". Tap **Record payment** when
+6. The first month ($109 or $125) is due on their earliest first visit,
+   then the same day each month. When a payment is due, their next visit
+   on your calendar says "collect $109 membership payment" (or $125). Tap **Record payment** when
    they pay (cash, check, Zelle, Venmo, card or other), and **Receipt
    text** if they'd like a receipt. **Undo last payment** fixes a mistake.
 7. The line at the top of **Members** shows who has paid this month. A late

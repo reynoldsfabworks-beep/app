@@ -4,8 +4,14 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { business } from "@config/business";
 import { membership } from "@config/offers";
 import { addDays, formatDay, localParts } from "@/lib/booking";
-import { dollars } from "@/lib/jobPrice";
-import { earlyCancel, membershipRows } from "@/lib/membership";
+import { dollars, MIN_SQFT } from "@/lib/jobPrice";
+import {
+  earlyCancel,
+  membershipMaxSqft,
+  membershipMonthlyFor,
+  membershipPrices,
+  membershipRows,
+} from "@/lib/membership";
 import type { OwnerMember } from "@/lib/members";
 import {
   memberPaymentText,
@@ -58,7 +64,12 @@ function sampleMember(): OwnerMember {
     planId: `sample-${i}`,
   }));
   const payments = [
-    { due: start, amount: membership?.monthly ?? 0, date: start, how: "Cash" },
+    {
+      due: start,
+      amount: membershipMonthlyFor(1800) ?? 0,
+      date: start,
+      how: "Cash",
+    },
   ];
   return {
     id: "sample-member",
@@ -68,7 +79,7 @@ function sampleMember(): OwnerMember {
     address: "7 Sample Way, Newark, CA 94560",
     sqft: 1800,
     stories: 1,
-    monthly: membership?.monthly ?? 0,
+    monthly: membershipMonthlyFor(1800) ?? 0,
     agreed: "By text",
     notes: "Trash pickup is Tuesday.",
     startDate: start,
@@ -106,6 +117,8 @@ export function AdminMembers({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState<OwnerMember | null>(null);
+  // The home in the add form, to show its price as it is typed.
+  const [home, setHome] = useState({ sqft: 0, stories: 1 });
 
   /** Loads the list; returns it, or null when it could not be loaded. */
   const load = useCallback(async (): Promise<OwnerMember[] | null> => {
@@ -160,6 +173,7 @@ export function AdminMembers({
     if (demo) {
       setMessage("Preview only: the member was not saved.");
       form.reset();
+      setHome({ sqft: 0, stories: 1 });
       return;
     }
     setBusy(true);
@@ -177,6 +191,7 @@ export function AdminMembers({
       return;
     }
     form.reset();
+    setHome({ sqft: 0, stories: 1 });
     const warnings = r.body.warnings ?? [];
     setMessage(
       [
@@ -303,12 +318,12 @@ export function AdminMembers({
         <form onSubmit={add} className="mt-4" aria-label="Add a member">
           <p className="text-muted">
             For someone who called or texted to join. Read them the rules (or
-            text them the membership page) first. Homes up to{" "}
-            {membership.maxSqft.toLocaleString("en-US")} sq ft and{" "}
+            text them the membership page) first. It costs{" "}
+            {membershipPrices()}, for homes up to{" "}
             {membership.maxStories}{" "}
             {membership.maxStories === 1 ? "story" : "stories"}. Their visits
-            go on your calendar from the days you pick, and the first{" "}
-            {dollars(membership.monthly)} is due on the earliest one.
+            go on your calendar from the days you pick, and the first monthly
+            payment is due on the earliest one.
           </p>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <Field id={id("name")} name="name" label="Name" max={100} />
@@ -351,10 +366,14 @@ export function AdminMembers({
                 name="sqft"
                 type="number"
                 inputMode="numeric"
-                min={300}
-                max={membership.maxSqft}
+                min={MIN_SQFT}
+                max={membershipMaxSqft()}
                 step={1}
                 required
+                aria-describedby={id("price")}
+                onChange={(e) =>
+                  setHome((h) => ({ ...h, sqft: Number(e.target.value) || 0 }))
+                }
                 className={inputClass}
               />
             </div>
@@ -366,6 +385,9 @@ export function AdminMembers({
                 id={id("stories")}
                 name="stories"
                 required
+                onChange={(e) =>
+                  setHome((h) => ({ ...h, stories: Number(e.target.value) }))
+                }
                 className={inputClass}
               >
                 {Array.from({ length: membership.maxStories }, (_, i) => (
@@ -376,6 +398,8 @@ export function AdminMembers({
               </select>
             </div>
           </div>
+
+          <HomePrice id={id("price")} sqft={home.sqft} stories={home.stories} />
 
           <h3 className="mt-6 text-xl">First visit of each kind</h3>
           <p className="mt-1 text-muted">
@@ -883,5 +907,35 @@ function PastMember({ m, onRemove }: { m: OwnerMember; onRemove: () => void }) {
         </button>
       </p>
     </li>
+  );
+}
+
+/** This home's monthly price, and what the same visits cost on plans. */
+function HomePrice({
+  id,
+  sqft,
+  stories,
+}: {
+  id: string;
+  sqft: number;
+  stories: number;
+}) {
+  const monthly = sqft >= MIN_SQFT ? membershipMonthlyFor(sqft) : null;
+  const planYear =
+    monthly === null
+      ? 0
+      : membershipRows(sqft, stories).reduce((s, r) => s + r.year, 0);
+  return (
+    <p id={id} className="mt-4 font-semibold">
+      {sqft < MIN_SQFT
+        ? "Enter the square feet to see this home's price."
+        : monthly === null
+          ? `Homes over ${membershipMaxSqft().toLocaleString("en-US")} sq ft don't fit a membership price. Offer repeat plans instead.`
+          : `This home pays ${dollars(monthly)} a month (${dollars(monthly * 12)} a year). The same visits on repeat plans cost ${dollars(planYear)} a year${
+              planYear < monthly * 12
+                ? ", less than the membership. Let them know, so they can choose."
+                : "."
+            }`}
+    </p>
   );
 }

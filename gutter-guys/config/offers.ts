@@ -924,21 +924,27 @@ export type MembershipVisit = {
 /**
  * Home care membership: one monthly payment covers a set of visits a year.
  * Jacob approved the idea, the $109 price and the early-cancel rule on
- * Dec 5, 2026. People join by calling or texting, and pay Jacob each month
- * in cash or another way they agree on. Nothing is charged to a card
+ * Dec 5, 2026. The $125 price for homes of 2,001 to 3,000 sq ft was set the
+ * same day at the same saving as the $109 size (Jacob: "whatever you think
+ * is best"). People join by calling or texting, and pay Jacob each month in
+ * cash or another way they agree on. Nothing is charged to a card
  * automatically, and there is no card processor. null turns it off and
  * hides the page. See docs/MEMBERSHIP.md.
  */
 export const membership: {
-  /** Dollars a month. */
-  monthly: number;
-  /** Largest home (square feet) and most stories the price covers. */
-  maxSqft: number;
+  /**
+   * Dollars a month by home size, smallest first: a home pays the price of
+   * the first size it fits (square feet up to maxSqft).
+   */
+  sizes: { maxSqft: number; monthly: number }[];
+  /** Most stories the prices cover. */
   maxStories: 1 | 2 | 3;
   visits: MembershipVisit[];
 } | null = {
-  monthly: 109,
-  maxSqft: 2000,
+  sizes: [
+    { maxSqft: 2000, monthly: 109 },
+    { maxSqft: 3000, monthly: 125 },
+  ],
   maxStories: 2,
   visits: [
     {

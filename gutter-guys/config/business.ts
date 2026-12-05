@@ -289,7 +289,8 @@ export const business: Business = {
     keepDays: 30,
   },
 
-  email: "thegutterguys@gmail.com",
+  // Jacob switched to this address on Dec 5, 2026 (was thegutterguys@gmail.com).
+  email: "thegutterguys2026@gmail.com",
 
   // Open 24 hours: Jacob takes calls and texts any time. Shown as
   // "Open 24 hours, 7 days a week".

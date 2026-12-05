@@ -189,7 +189,7 @@ right away, without a redeploy.
 ## Quote form email (Resend)
 
 1. Create a free Resend account **with the business email**
-   (thegutterguys@gmail.com).
+   (thegutterguys2026@gmail.com).
 2. Create an API key with sending access.
 3. Put it in `RESEND_API_KEY` on Vercel and redeploy. Quote requests now
    reach the business email.

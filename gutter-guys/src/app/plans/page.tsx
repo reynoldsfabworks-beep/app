@@ -22,7 +22,7 @@ import { pages } from "@/content/pages";
 import { jobsOnline } from "@/lib/cta";
 import { pricesVisible } from "@/lib/format";
 import { dollars, planFromPrice } from "@/lib/jobPrice";
-import { membershipShown } from "@/lib/membership";
+import { membershipFrom, membershipShown } from "@/lib/membership";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 import { zoneMiles } from "@/lib/zipZones";
@@ -187,7 +187,7 @@ export default function PlansPage() {
         <Section
           id="membership"
           heading="Want it all on one monthly bill?"
-          intro={`The home care membership covers gutters and windows twice a year, a yearly dryer vent cleaning and trash cans every 4 weeks, for ${dollars(membership.monthly)} a month.`}
+          intro={`The home care membership covers gutters and windows twice a year, a yearly dryer vent cleaning and trash cans every 4 weeks, from ${dollars(membershipFrom())} a month.`}
           tone="white"
         >
           <p className="max-w-2xl text-lg">

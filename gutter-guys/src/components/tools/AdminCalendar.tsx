@@ -137,7 +137,7 @@ function sample(): OwnerCalendar {
     address: "7 Sample Way, Newark, CA 94560",
     plan: "Member: Trash can cleaning, up to 3 cans, every 4 weeks",
     total: 0,
-    member: { due: membership?.monthly ?? 0 },
+    member: { due: membership?.sizes[0]?.monthly ?? 0 },
     job: "Trash can cleaning",
   };
   const days: OwnerDay[] = [
@@ -215,7 +215,7 @@ function sample(): OwnerCalendar {
     booked: 742,
     plansMonthly: 38,
     members: membership ? 1 : 0,
-    membersMonthly: membership?.monthly ?? 0,
+    membersMonthly: membership?.sizes[0]?.monthly ?? 0,
   };
   return {
     days,

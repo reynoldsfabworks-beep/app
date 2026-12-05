@@ -103,17 +103,15 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     trade referral card. Printing is your call.
   - `docs/TRADE_PARTNERS.md` (trade referral swaps) and a weekly
     before-and-after photo routine in `docs/GOOGLE_PROFILE_KIT.md`.
-- **Home care membership is live on the branch:** $109 a month and the
-  early-cancel rule (approved Dec 5, 2026). No card processor: people call
+- **Home care membership is live on the branch:** $109 a month (up to
+  2,000 sq ft), $125 a month (2,001 to 3,000 sq ft) and the early-cancel
+  rule (approved Dec 5, 2026; you left the $125 to Claude). No card processor: people call
   or text to join and pay you monthly in cash or another way you agree on.
   The owner page has a **Members** tab: add a member and their visits go
   on your calendar, record payments, send reminder and receipt texts, and
   stop a membership with the early-cancel amount worked out. Steps in
   `docs/MEMBERSHIP.md`. Have a lawyer read its rules once when you can
   (`docs/LEGAL_REVIEW.md` section 19).
-- **Waiting on you:** a bigger-home membership price (for example about
-  $125 a month for homes up to 3,000 sq ft). Not added until you pick the
-  number.
 
 ## Before launch
 
@@ -148,11 +146,17 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    washing, solar panels, driveways and concrete, yard care): they
    describe how the job is done.
 7. **Quote form email.** Make a free Resend account with
-   thegutterguys@gmail.com and add its API key in Vercel as `RESEND_API_KEY`.
-   That is the only setting needed: emails go to thegutterguys@gmail.com.
+   thegutterguys2026@gmail.com and add its API key in Vercel as `RESEND_API_KEY`.
+   That is the only setting needed: emails go to thegutterguys2026@gmail.com.
    Until then the live form asks people to call.
-8. **Email address.** Done: thegutterguys@gmail.com. Quote requests and
-   bookings go there (set `QUOTE_TO_EMAIL` only to send them somewhere else).
+8. **Email address.** Done: thegutterguys2026@gmail.com (switched from
+   thegutterguys@gmail.com on Dec 5, 2026). Quote requests and bookings go
+   there (set `QUOTE_TO_EMAIL` only to send them somewhere else). If you
+   already opened a Resend account with the old address, change its email
+   in Resend to the new one (or open a new account and swap the API key in
+   Vercel): until your domain is verified, Resend only delivers to the
+   address the account was opened with. Update the email on your Google
+   Business Profile and other listings too.
 9. **Legal name.** Done: "Reynolds Fabworks LLC", the name on your LLC
    filing. The footer, contact page and terms now say "Reynolds Fabworks
    LLC, doing business as Gutter Guys". Because you trade as "Gutter Guys",

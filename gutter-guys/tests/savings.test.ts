@@ -370,7 +370,10 @@ describe("home care membership", () => {
   it("states the price, how it is paid and how to stop", () => {
     if (!membership) return;
     const rules = membershipRules().join(" ");
-    expect(rules).toContain(`$${membership.monthly} a month`);
+    for (const s of membership.sizes)
+      expect(rules).toContain(
+        `$${s.monthly} a month for homes up to ${s.maxSqft.toLocaleString("en-US")} square feet`,
+      );
     expect(rules).toContain("Nothing is charged to a card automatically");
     expect(rules).toContain("stop at any time");
     expect(rules).toContain("at least 30 days");

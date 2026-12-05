@@ -4,6 +4,7 @@ import { pages } from "@/content/pages";
 import { dollars } from "@/lib/jobPrice";
 import {
   membershipCovers,
+  membershipFrom,
   membershipShown,
   membershipWho,
 } from "@/lib/membership";
@@ -34,7 +35,7 @@ export function MembershipNote({
   return (
     <p className={className}>
       Want it all on a set schedule? Our home care membership covers your{" "}
-      {membershipCovers()} for {dollars(membership.monthly)} a month.{" "}
+      {membershipCovers()} from {dollars(membershipFrom())} a month.{" "}
       {membershipWho()}{" "}
       <Link href={pages.membership.path} className="font-semibold underline">
         See what the membership covers

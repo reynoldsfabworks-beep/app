@@ -12,9 +12,11 @@ import { table } from "@/content/types";
 import { dollars } from "@/lib/jobPrice";
 import {
   membershipPlanYear,
+  membershipPrices,
   membershipRows,
   membershipRules,
   membershipShown,
+  membershipSizes,
   membershipWho,
 } from "@/lib/membership";
 import { pageMetadata } from "@/lib/seo";
@@ -54,23 +56,47 @@ function JoinButtons({
  */
 export default function MembershipPage() {
   if (!membership || !membershipShown()) notFound();
-  const rows = membershipRows();
-  const planYear = membershipPlanYear(rows);
-  const memberYear = membership.monthly * 12;
-  const monthly = dollars(membership.monthly);
+  const sq = (n: number) => n.toLocaleString("en-US");
+  // The largest one-story home each price covers, as an example.
+  const examples = membershipSizes().map((s) => {
+    const rows = membershipRows(s.maxSqft, 1);
+    return {
+      ...s,
+      rows,
+      planYear: membershipPlanYear(rows),
+      memberYear: s.monthly * 12,
+    };
+  });
+  const saves = examples.filter((e) => e.planYear > e.memberYear);
 
   const covers = table(
-    `What a ${membership.maxSqft.toLocaleString("en-US")} square foot, one-story home gets each year`,
-    ["Visit", "Visits a year", "Plan price a visit", "On plans, a year"],
+    `What one-story homes of ${examples.map((e) => sq(e.maxSqft)).join(" and ")} square feet get each year`,
     [
-      ...rows.map((r) => [
+      "Visit",
+      "Visits a year",
+      ...examples.map((e) => `On plans, ${sq(e.maxSqft)} sq ft home`),
+    ],
+    [
+      ...examples[0].rows.map((r, i) => [
         r.label,
         String(r.perYear),
-        dollars(r.perVisit),
-        dollars(r.year),
+        ...examples.map(
+          (e) =>
+            `${dollars(e.rows[i].year)} (${dollars(e.rows[i].perVisit)} a visit)`,
+        ),
       ]),
-      ["All of it on repeat plans", "", "", dollars(planYear)],
-      ["With the membership", "", "", `${dollars(memberYear)} (${monthly} a month)`],
+      [
+        "All of it on repeat plans",
+        "",
+        ...examples.map((e) => dollars(e.planYear)),
+      ],
+      [
+        "With the membership",
+        "",
+        ...examples.map(
+          (e) => `${dollars(e.memberYear)} (${dollars(e.monthly)} a month)`,
+        ),
+      ],
     ],
   );
 
@@ -91,17 +117,26 @@ export default function MembershipPage() {
         tone="white"
       >
         <div className="max-w-4xl">
+          <p className="mb-6 max-w-3xl text-lg">
+            It costs {membershipPrices()}.
+          </p>
           <BlockView block={covers} />
-          {planYear > memberYear ? (
+          {saves.length > 0 ? (
             <p className="mt-4 max-w-3xl">
-              For this home, that is {dollars(planYear - memberYear)} a year
-              less than the same visits on our repeat plans. A smaller home
-              pays less on plans, so the membership saves it less. If your
-              home is much smaller, compare with our{" "}
+              That is{" "}
+              {saves
+                .map(
+                  (e) =>
+                    `${dollars(e.planYear - e.memberYear)} a year less for the ${sq(e.maxSqft)} square foot home`,
+                )
+                .join(" and ")}{" "}
+              than the same visits on our repeat plans. A smaller home pays
+              less on plans, so the membership saves it less, and near the
+              low end of a size it may not save at all. Compare with our{" "}
               <Link href={pages.plans.path} className="font-semibold underline">
                 repeat plans
               </Link>
-              .
+              , and we&apos;ll tell you which costs less for your home.
             </p>
           ) : null}
         </div>
@@ -135,7 +170,7 @@ export default function MembershipPage() {
       <CtaBand
         location="membership-cta"
         heading="Ready to join?"
-        body={`${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display} with your address. We check that your home fits and set your first visits. You pay ${monthly} at the first one.`}
+        body={`${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display} with your address. We check that your home fits, tell you its price and set your first visits. You pay the first month at the first one.`}
         service=""
         actions={<JoinButtons location="membership-cta" tone="dark" />}
       />

@@ -8,11 +8,12 @@ import {
   TIME_RE,
   zonedTimeToUtc,
 } from "./booking";
-import { getOffer } from "./jobPrice";
+import { dollars, getOffer, MIN_SQFT } from "./jobPrice";
 import {
   earlyCancel,
   memberVisitDates,
   membershipMisfit,
+  membershipMonthlyFor,
   membershipRows,
   nextDue,
   paidThrough,
@@ -84,7 +85,7 @@ export const memberSchema = z.object({
   sqft: z.coerce
     .number()
     .int("Use whole square feet.")
-    .min(300, "Enter the home's square feet.")
+    .min(MIN_SQFT, `Homes start at ${MIN_SQFT} square feet. Enter the home's square feet.`)
     .max(20000, "Check the square feet."),
   stories: z.coerce.number().int().min(1).max(3),
   visits: z.array(
@@ -145,6 +146,7 @@ export async function ownerAddMember(
     };
 
   const rows = membershipRows(input.sqft, input.stories);
+  const monthly = membershipMonthlyFor(input.sqft) ?? 0;
   const id = deps.newId("m");
   const customer = {
     name: input.name,
@@ -165,6 +167,12 @@ export async function ownerAddMember(
   }));
 
   const warnings: string[] = [];
+  // Near the bottom of a size, plans can cost less than the membership.
+  const planYear = rows.reduce((s, r) => s + r.year, 0);
+  if (planYear < monthly * 12)
+    warnings.push(
+      `For this home, the same visits cost ${dollars(planYear)} a year on repeat plans, less than the membership's ${dollars(monthly * 12)}. Let them know, so they can choose.`,
+    );
   for (const [i, v] of visits.entries()) {
     const start = zonedTimeToUtc(v.firstDate, v.time, b.timeZone);
     const end = start + (rows[i].minutes + b.bufferMinutes) * 60_000;
@@ -203,7 +211,7 @@ export async function ownerAddMember(
     ...customer,
     sqft: input.sqft,
     stories: input.stories,
-    monthly: membership.monthly,
+    monthly,
     startDate: visits.map((v) => v.firstDate).sort()[0],
     visits,
     payments: [],
