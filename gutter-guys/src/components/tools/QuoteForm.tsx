@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { business } from "@config/business";
+import { offers } from "@config/offers";
 import { trackEvent } from "@/lib/analytics";
 import {
   MAX_PHOTO_BYTES,
@@ -113,7 +114,10 @@ export function QuoteForm({
   // Carry over the service (?service=) from links on other pages.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const s = params.get("service");
+    // A /book?offer= link (from a listing or post) names an offer instead.
+    const s =
+      params.get("service") ??
+      offers.find((o) => o.id === params.get("offer"))?.service;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration
     if (s && serviceOptions.some((o) => o.value === s)) setService(s);
     // From the ZIP code box on other pages. The field is uncontrolled.

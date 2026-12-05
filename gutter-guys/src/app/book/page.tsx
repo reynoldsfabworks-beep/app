@@ -13,9 +13,12 @@ import { dollars } from "@/lib/jobPrice";
 import { pageMetadata } from "@/lib/seo";
 import { zoneMiles } from "@/lib/zipZones";
 
-const copy = pages.book;
 /** "live" or "demo": customers book jobs online. "off": the quote form. */
 const mode = bookingMode();
+const online = mode !== "off";
+// Until online booking is set up, links to /book (listings, posts) get the
+// photo quote form, with the quote page's words so nothing promises booking.
+const copy = online ? pages.book : { ...pages.quote, path: pages.book.path };
 
 export const metadata = pageMetadata(copy);
 
@@ -38,13 +41,14 @@ const points = [
 ];
 
 export default function BookPage() {
-  const online = mode !== "off";
   return (
     <>
       <PageIntro
         heading={copy.heading}
         answer={copy.answer}
-        trail={[{ name: "Book online", path: copy.path }]}
+        trail={[
+          { name: online ? "Book online" : "Get a price", path: copy.path },
+        ]}
       >
         <CallButton location="book-intro" />
         <TextButton location="book-intro-text" tone="dark" />
@@ -56,41 +60,61 @@ export default function BookPage() {
             aria-labelledby="book-how"
             className="grid content-start gap-6"
           >
-            <div className="rounded-card bg-white p-6 ring-1 ring-line">
-              <h2 id="book-how" className="text-xl">
-                How booking works
-              </h2>
-              <ul className="mt-4 grid gap-3">
-                {points.map((t) => (
-                  <li key={t} className="flex gap-3">
-                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-sky">
-                      <CheckIcon className="size-4" />
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {online ? (
+              <div className="rounded-card bg-white p-6 ring-1 ring-line">
+                <h2 id="book-how" className="text-xl">
+                  How booking works
+                </h2>
+                <ul className="mt-4 grid gap-3">
+                  {points.map((t) => (
+                    <li key={t} className="flex gap-3">
+                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-sky">
+                        <CheckIcon className="size-4" />
+                      </span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="rounded-card bg-white p-6 ring-1 ring-line">
+                <h2 id="book-how" className="text-xl">
+                  Our prices
+                </h2>
+                <p className="mt-3">
+                  Our prices are listed on our{" "}
+                  <Link
+                    href={pages.pricing.path}
+                    className="font-semibold underline"
+                  >
+                    pricing page
+                  </Link>
+                  . Send your details and we reply with the price for your home.
+                </p>
+              </div>
+            )}
             <div className="rounded-card bg-white p-6 ring-1 ring-line">
               <h2 className="text-xl">Ways to pay less</h2>
               <WaysToSave className="mt-4" sameVisit />
             </div>
-            <div className="surface-dark rounded-card bg-navy p-6 text-white">
-              <p className="flex items-center gap-2 font-display text-xl">
-                <PhoneIcon className="size-5" /> Job not listed?
-              </p>
-              <p className="mt-2 text-steel-light">
-                <Link href="/quote" className="text-white underline">
-                  Send photos for a price
-                </Link>
-                {business.phone.texts
-                  ? `, or text them to ${business.phone.display}.`
-                  : `, or call ${business.phone.display}.`}
-              </p>
-              <div className="mt-4">
-                <CallButton location="book-aside" />
+            {online ? (
+              <div className="surface-dark rounded-card bg-navy p-6 text-white">
+                <p className="flex items-center gap-2 font-display text-xl">
+                  <PhoneIcon className="size-5" /> Job not listed?
+                </p>
+                <p className="mt-2 text-steel-light">
+                  <Link href="/quote" className="text-white underline">
+                    Send photos for a price
+                  </Link>
+                  {business.phone.texts
+                    ? `, or text them to ${business.phone.display}.`
+                    : `, or call ${business.phone.display}.`}
+                </p>
+                <div className="mt-4">
+                  <CallButton location="book-aside" />
+                </div>
               </div>
-            </div>
+            ) : null}
           </aside>
         </div>
       </div>
