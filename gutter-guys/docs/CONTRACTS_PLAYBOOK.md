@@ -160,8 +160,13 @@ use it;** after that, you fill in the blanks for each client.
 - Don't pay agents per referral without asking a lawyer first. Agents
   have their own disclosure rules, and it can put them in a bad spot.
 - If agents want to give a clean as a closing gift, they can book and pay
-  for it directly. If you ever sell gift certificates, California law
-  bars expiration dates on most of them (Civil Code section 1749.5).
+  for it directly, or buy a gift certificate for the buyers (Gift
+  certificates tab on your owner page; they never expire, as California
+  law requires).
+- Hand agents the closing card (`print/cards/`): "Welcome home" on the
+  front, the move-in special and a QR code to book it on the back, and
+  lines for a gift certificate code and the agent's name.
+- Trade referrals with other trades: see `docs/TRADE_PARTNERS.md`.
 
 ## 10. The move-in special (your buddy's idea): live
 

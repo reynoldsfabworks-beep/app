@@ -63,6 +63,8 @@ export type Measure =
       default: number;
       /** Work minutes for each one. */
       minutesEach: number;
+      /** How to count or measure, under the price line. */
+      hint?: string;
     }
   /** Hours of work at an hourly rate. */
   | {
@@ -129,6 +131,11 @@ export type Offer = {
   planOnly?: boolean;
   /** A discount when all the listed extras are chosen. */
   bundle?: { label: string; extras: string[]; factor: number };
+  /**
+   * Only booked for days between these dates each year, as "MM-DD". `to`
+   * may fall in the next year ("12-26" to "01-31").
+   */
+  season?: { from: string; to: string };
 };
 
 const p = business.pricing;
@@ -174,6 +181,23 @@ const windowPlans: Plan[] = [
  * always costs less than booking each job on its own.
  */
 const moveIn = { price: 750, upToSqFt: 2000, gutterFactor: 0.9 };
+
+/**
+ * Holiday lights (approved by Jacob, December 5, 2026): we hang the
+ * customer's own lights along the roofline, and take them down after the
+ * holidays. Lights we supply are quoted from photos. Bay Area installers
+ * charge about $2 to $5 a foot to hang lights, usually with a $150 to $300
+ * minimum, and about $0.50 to $1 a foot to take them down (Dec 2026,
+ * docs/PRICING.md).
+ */
+const holidayLights = {
+  hangPerFoot: 3,
+  hangMinimum: 199,
+  takeDownPerFoot: 1,
+  takeDownMinimum: 99,
+};
+const rooflineHint =
+  "Measure along the edge of the roof where the lights go, or pace it off on the ground below.";
 const moveInPerSqFt: Record<Stories, number> = {
   1: p.perSqFt[1] * moveIn.gutterFactor,
   2: p.perSqFt[2] * moveIn.gutterFactor,
@@ -778,6 +802,57 @@ export const offers: Offer[] = [
     // by size, as above.
     baseMinutes: 45 + 160 + 45 + 90 + 30,
   },
+  {
+    id: "holiday-light-hanging",
+    name: "Holiday light hanging",
+    blurb: "We hang your own lights along the roofline, priced by the foot.",
+    includes:
+      "Your lights tested, hung along the roofline with plastic clips (no nails or staples), plugged in and checked.",
+    prep: "Please leave your lights, cords and timer by the front door, and check that an outdoor outlet works. Unlock any side gates.",
+    season: { from: "11-01", to: "12-23" },
+    measure: {
+      kind: "count",
+      label: "Length of roofline",
+      unit: "foot",
+      units: "feet",
+      first: holidayLights.hangPerFoot,
+      each: holidayLights.hangPerFoot,
+      min: 20,
+      max: 500,
+      default: 80,
+      // About 100 feet an hour, ladder moves included.
+      minutesEach: 0.6,
+      hint: rooflineHint,
+    },
+    extras: [],
+    minimum: holidayLights.hangMinimum,
+    baseMinutes: 30,
+  },
+  {
+    id: "holiday-light-takedown",
+    name: "Holiday light takedown",
+    blurb: "After the holidays, we take your lights down and pack them up.",
+    includes:
+      "Your lights and clips taken down, coiled, packed up and left where you choose.",
+    prep: "Please leave out a box or bin for the lights, and say in the notes where to leave them.",
+    season: { from: "12-26", to: "01-31" },
+    measure: {
+      kind: "count",
+      label: "Length of roofline",
+      unit: "foot",
+      units: "feet",
+      first: holidayLights.takeDownPerFoot,
+      each: holidayLights.takeDownPerFoot,
+      min: 20,
+      max: 500,
+      default: 80,
+      minutesEach: 0.3,
+      hint: rooflineHint,
+    },
+    extras: [],
+    minimum: holidayLights.takeDownMinimum,
+    baseMinutes: 20,
+  },
 ];
 
 /**
@@ -815,6 +890,88 @@ export const referral: {
   friendPercent: number;
   referrerPercent: number;
 } | null = { friendPercent: 10, referrerPercent: 10 };
+
+/**
+ * Second plan at the same home (approved by Jacob, Dec 5, 2026). Once a
+ * home (same street address and ZIP code) has two or more repeat plans,
+ * every visit of each plan costs this much less. When it is down to one
+ * plan, that plan goes back to its full price. null turns it off.
+ */
+export const secondPlan: { percent: number } | null = { percent: 5 };
+
+/**
+ * Paying for a plan's first year up front (approved by Jacob, Dec 5, 2026;
+ * the 5% was Claude's pick). Every visit of the first year costs this much
+ * less, and the whole year is paid at the first visit. Visits not done yet
+ * are refunded if the plan stops. null turns it off.
+ */
+export const prepayYear: { percent: number } | null = { percent: 5 };
+
+/** One kind of visit a membership covers. */
+export type MembershipVisit = {
+  /** An offer id above; its plan price is what the visit is worth. */
+  offer: string;
+  /** The plan of that offer the visits follow, e.g. "twice-a-year". */
+  plan: string;
+  /** For offers priced by count: how many (windows, cans). */
+  qty?: number;
+  /** Plain words for the page, e.g. "Gutter cleaning, twice a year". */
+  label: string;
+};
+
+/**
+ * Home care membership: one monthly charge to a card on file covers a set
+ * of visits a year. Jacob said yes to the idea on Dec 5, 2026; the price
+ * and the early-cancel rule were Claude's proposal and still need his yes.
+ *
+ * It stays hidden on the live site until signUpUrl and manageUrl are both
+ * filled in: a card processor's subscription sign-up link and its page
+ * where members cancel or change their card (for example a Stripe Payment
+ * Link and the Stripe customer portal). Have a lawyer check the terms first:
+ * California's automatic renewal law (Business and Professions Code
+ * sections 17600 to 17606) applies. See docs/MEMBERSHIP.md.
+ */
+export const membership: {
+  /** Dollars a month. */
+  monthly: number;
+  /** Largest home (square feet) and most stories the price covers. */
+  maxSqft: number;
+  maxStories: 1 | 2 | 3;
+  visits: MembershipVisit[];
+  signUpUrl: string;
+  manageUrl: string;
+} | null = {
+  monthly: 109,
+  maxSqft: 2000,
+  maxStories: 2,
+  visits: [
+    {
+      offer: "gutter-cleaning",
+      plan: "twice-a-year",
+      label: "Gutter cleaning, twice a year",
+    },
+    {
+      offer: "window-cleaning",
+      plan: "twice-a-year",
+      qty: 20,
+      label: "Window cleaning inside and out, up to 20 windows, twice a year",
+    },
+    {
+      offer: "dryer-vent-cleaning",
+      plan: "yearly",
+      qty: 1,
+      label: "Dryer vent cleaning, once a year",
+    },
+    {
+      offer: "trash-can-cleaning",
+      plan: "every-4-weeks",
+      qty: 3,
+      label: "Trash can cleaning, up to 3 cans, every 4 weeks",
+    },
+  ],
+  signUpUrl: "",
+  manageUrl: "",
+};
 
 /** Online jobs must be done by this time ("HH:MM"), so work ends in daylight. */
 export const jobsDoneBy = "18:00";

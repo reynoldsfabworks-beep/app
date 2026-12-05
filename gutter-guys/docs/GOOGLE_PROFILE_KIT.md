@@ -112,6 +112,29 @@ photos from your phone are better than polished ones.
 
 Never show a customer's face, house number or license plate.
 
+### Your weekly photo routine (10 minutes, every Monday)
+
+Profiles that add photos every week tend to show up more in Maps. Make it
+a habit:
+
+1. **On every job:** take one "before" and one "after" from the same spot
+   (stand in the same place, same angle). Gutters full then clear, half a
+   driveway washed, a window half done, a can before and after.
+2. **Monday morning:** pick the best pair from last week. Put them side
+   by side with your phone's photo editor or a free collage app, or post
+   them as two photos.
+3. **Upload** to the profile under Photos, and use the pair in that
+   week's post (section 4). In the text, name the job and the city, not
+   the street: "Gutter cleaning in Fremont: 3 bags of leaves out of one
+   run." Never the house number.
+4. **Ask first** if anything in the photo could identify the home or a
+   person. If the customer would rather not, skip it.
+5. Keep the originals in one phone album ("Gutter Guys before and
+   after"). Claude can add the best ones to the website on request.
+
+Holiday lights (November and December) make great photos: the house lit
+up at dusk, taken from the street with no house number showing.
+
 ## 4. Posts (one a week, two minutes each)
 
 Paste one of these, add a photo and pick the **Book** or **Learn more**
@@ -133,6 +156,18 @@ button with the link shown.
    inside and out from $149, or add the outside windows to a gutter
    cleaning for $6 a window." Link:
    `https://thegutter-guys.com/book?offer=window-cleaning`
+6. **Holiday lights (November to December 23).** "We hang your own
+   holiday lights along the roofline: $3 a foot, $199 at least, with
+   plastic clips and no nails. Takedown after the holidays is $1 a foot."
+   Link: `https://thegutter-guys.com/book?offer=holiday-light-hanging`
+7. **Light takedown (December 26 to January 31).** "Lights still up? We
+   take them down, coil them and pack them up: $1 a foot, $99 at least."
+   Link: `https://thegutter-guys.com/book?offer=holiday-light-takedown`
+8. **Gift certificates.** "A gift for the home that has everything:
+   gutters, windows or holiday lights. Any amount, never expires." Link:
+   `https://thegutter-guys.com/gift-certificates`
+9. **Before and after (any week).** Your best pair from the week, the job
+   and the city. Link: `https://thegutter-guys.com/book`
 
 ## 5. Reviews: the race you can win
 

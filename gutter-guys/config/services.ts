@@ -282,7 +282,8 @@ export const handyman = {
       tasks: [
         {
           name: "Christmas light installation",
-          description: "Holiday lights put up for the season.",
+          description:
+            "Your own holiday lights hung along the roofline, and taken down after the holidays.",
         },
         {
           name: "Permanent lighting installation",

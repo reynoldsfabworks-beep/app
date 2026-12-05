@@ -14,6 +14,7 @@ import { brandLine, pages } from "@/content/pages";
 import { countyPath } from "@/lib/areas";
 import { formatHours } from "@/lib/hours";
 import { bayAreaYear } from "@/lib/season";
+import { membershipShown } from "@/lib/membership";
 
 /** Year read inside a cached function so pages stay static and refresh daily. */
 async function currentYear(): Promise<number> {
@@ -142,6 +143,18 @@ export async function SiteFooter() {
             <li>
               <Link href={pages.plans.path} className={linkClass}>
                 Repeat plans
+              </Link>
+            </li>
+            {membershipShown() ? (
+              <li>
+                <Link href={pages.membership.path} className={linkClass}>
+                  Home care membership
+                </Link>
+              </li>
+            ) : null}
+            <li>
+              <Link href={pages.giftCertificates.path} className={linkClass}>
+                Gift certificates
               </Link>
             </li>
           </ul>

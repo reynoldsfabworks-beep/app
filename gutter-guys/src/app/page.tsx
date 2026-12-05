@@ -124,7 +124,14 @@ export default async function HomePage() {
               <p className="max-w-xl text-lg text-steel-light">
                 <span className="font-semibold text-white">{note.lead}:</span>{" "}
                 {note.text}{" "}
-                {business.phone.texts ? (
+                {note.offer && jobsOnline() ? (
+                  <Link
+                    href={`/book?offer=${note.offer}`}
+                    className="font-semibold text-white underline"
+                  >
+                    See your price and book
+                  </Link>
+                ) : business.phone.texts ? (
                   <TextLink
                     location="hero-note"
                     body={note.textBody}

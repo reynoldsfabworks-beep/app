@@ -37,6 +37,8 @@ update it.
 | Dog waste, weekly | $20 a visit, $5 each extra dog | | $15 to $30 a weekly visit; one San Jose company charges $18 |
 | Gutter guards | $0.85 / $1.00 / $1.20 per sq ft, cleaning included | $400 | Your own prices |
 | Gutter repair | Priced after photos or a look | | |
+| Holiday light hanging (customer's own lights) | $3 a foot of roofline, plastic clips, no nails or staples | $199 | Not checked against local installers yet; ask Claude to research before next season |
+| Holiday light takedown | $1 a foot, coiled and packed up | $99 | Not checked yet |
 
 Why a few of these are where they are:
 
@@ -81,12 +83,23 @@ Why a few of these are where they are:
 | Trash cans every 4 weeks | 25% off each visit ($15 a can) | `plans` |
 | Dog waste every 2 weeks | Costs 1.4 times a weekly visit, since more builds up | `plans` |
 | Neighbor deal | $20 off each home when a neighbor in the same ZIP code books the same day through the customer's link | `neighborDiscount` (0 turns it off) |
+| Second plan at the same home (approved Dec 5, 2026) | Once a home has two or more repeat plans, every visit of each plan is 5% less. The older plan gets the lower price too, and your owner email lists it. When the home is down to one plan, it goes back to full price | `secondPlan` (`null` turns it off) |
+| First year paid up front (approved Dec 5, 2026; the 5% was Claude's pick) | A plan's whole first year paid at the first visit: every visit that year is another 5% off. Weekly mowing at $47 a visit comes to 52 visits at $45, $2,340 for the year. Visits not done yet are refunded if the plan stops; your owner page works out the refund | `prepayYear` (`null` turns it off) |
+| Home care membership (idea approved Dec 5, 2026; price not yet) | $109 a month for homes up to 2,000 sq ft and 2 stories: gutters and 20 windows inside and out twice a year, the dryer vent once a year, 3 trash cans every 4 weeks. On repeat plans those visits cost $1,493 a year for a one-story 2,000 sq ft home; the membership is $1,308. Hidden until you add a card processor's links and a lawyer checks the terms: see `docs/MEMBERSHIP.md` | `membership` |
 | Move-in special (approved Dec 5, 2026) | $750 for homes up to 2,000 sq ft on 1 or 2 stories: gutters, 20 windows inside and out, the dryer vent, a two-car driveway and 3 trash cans. Bigger and 3-story homes: the gutters are priced by size at 10% off, the rest stays the same. Booked separately for a 2,000 sq ft two-story home, the same jobs cost $868. More windows ($11 each), a three-car driveway (+$70) and more cans ($10 each) cost the same as on their own | `moveIn` in `config/offers.ts` |
 
 A repeat plan is booked one visit at a time: the customer books the first
 visit, and each later one shows on your owner page as a repeat. Nobody is
 charged automatically; you get paid at each visit the way you do now.
 Customers can stop a plan any time from the link in their email.
+
+Holiday lights (approved Dec 5, 2026): hanging is booked online from
+November 1 to December 23 and takedown from December 26 to January 31. The
+clips are on you: check what your supplier charges for plastic all-in-one clips;
+about one clip a foot is used. Lights
+the customer wants you to supply are quoted from photos, since the price of
+the lights themselves varies a lot. The numbers are in `holidayLights` near
+the end of `config/offers.ts`.
 
 ## Trip fees
 

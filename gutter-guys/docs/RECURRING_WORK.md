@@ -89,20 +89,21 @@ street is one stop after another.
 - If you must move a visit, text before they notice.
 - A customer who stops a plan: ask once, kindly, why. Fix it if you can.
 
-## Ideas that need your yes first
+## Savings that keep plans going (approved December 5, 2026)
 
-These cost money, change prices or need a lawyer, so none of them are on
-the site:
-
-1. **Monthly membership with autopay.** One monthly price covering, for
-   example, gutters twice a year, windows twice a year, the dryer vent and
-   trash cans every month. Smooth income, but it needs a card processor
-   (fees of about 3%) and California's automatic renewal law (Business and
-   Professions Code 17600 and after) has strict rules on sign-up wording,
-   consent and online cancelling. Have a lawyer look before launching.
-2. **Extra savings for a second plan**, for example 5% more off each plan
-   when a home has two or more.
-3. **Pay for the year up front** for a lower price.
+- **Second plan at the same home:** once a home has two or more plans,
+  each plan is 5% less, the older one included. Your owner email tells
+  you which plans changed price, so you can let the customer know. If one
+  stops, the other goes back to full price and your owner page says so.
+- **First year paid up front:** the customer ticks a box when booking a
+  plan, every visit that year is another 5% off, and you collect the
+  year at the first visit. Repeat visits that year show "paid up front"
+  on your owner page with nothing to collect. If they stop the plan, the
+  owner page shows the refund for the visits not done.
+- **Home care membership:** built, but hidden until you pick a card
+  processor and a lawyer checks the terms. See `docs/MEMBERSHIP.md`.
+- **Gift certificates:** a gift that turns into a first job. See
+  `/gift-certificates` and the Gift certificates tab of your owner page.
 
 The move-in special (your buddy's idea) is live: see
 `docs/CONTRACTS_PLAYBOOK.md` section 10.

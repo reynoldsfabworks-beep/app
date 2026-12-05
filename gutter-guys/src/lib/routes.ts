@@ -7,6 +7,7 @@ import { pages } from "@/content/pages";
 import { serviceContent } from "@/content/services";
 import { allCities, cityPath, countyPath } from "./areas";
 import { quoteVisitsOnline } from "./bookingStatus";
+import { membershipOpen } from "./membership";
 
 export type IndexableRoute = {
   path: string;
@@ -55,6 +56,21 @@ export function indexableRoutes(): IndexableRoute[] {
       label: "Repeat plans",
       lastModified: contentDates.plans,
     },
+    {
+      path: pages.giftCertificates.path,
+      label: "Gift certificates",
+      lastModified: contentDates.giftCertificates,
+    },
+    // Only once members can sign up and cancel online.
+    ...(membershipOpen()
+      ? [
+          {
+            path: pages.membership.path,
+            label: "Home care membership",
+            lastModified: contentDates.membership,
+          },
+        ]
+      : []),
     {
       path: pages.guides.path,
       label: "Guides",

@@ -41,6 +41,10 @@ const firstStart = business.booking?.startTimes[0];
 const existing = (...ids: string[]) =>
   ids.filter((id) => offers.some((o) => o.id === id));
 const remindable = offers.some((o) => o.remindMonths);
+const hasMoveIn = offers.some((o) => o.id === "move-in-special");
+/** Wash water from trash areas: where it goes, before any price. */
+const washWater =
+  "Wash water from trash areas is dirty, so it must never reach a storm drain. Before we quote, we look at where the area drains and plan how the water is blocked and collected, and the quote says how.";
 
 export const audiences: Audience[] = [
   {
@@ -89,7 +93,7 @@ export const audiences: Audience[] = [
         heading: "Just bought a home? Get it all done at once",
         blocks: [
           p(
-            "New owners often want a fresh start before they settle in. The move-in special does it in one visit: the gutters, 20 windows inside and out, the dryer vent, a two-car driveway and 3 trash cans, for less than booking each job on its own. A housewarming gift from an agent can be booked the same way.",
+            "New owners often want a fresh start before they settle in. The move-in special does it in one visit: the gutters, 20 windows inside and out, the dryer vent, a two-car driveway and 3 trash cans, for less than booking each job on its own. A housewarming gift from an agent can be booked the same way, or give the buyers a gift certificate to use whenever they like.",
           ),
           p(
             `${online ? "Book the move-in special online to see your price, or " : ""}${online ? callOrText : `${callOrText[0].toUpperCase()}${callOrText.slice(1)}`} ${phone} with the address and anything else you need, and we plan it all for as few trips as possible.`,
@@ -140,6 +144,18 @@ export const audiences: Audience[] = [
           ),
         ],
       },
+      ...(hasMoveIn
+        ? [
+            {
+              heading: "Turning over a rental?",
+              blocks: [
+                p(
+                  "Between tenants, the move-in special gets the outside and the windows ready in one visit: the gutters, 20 windows inside and out, the dryer vent, a two-car driveway and 3 trash cans, for less than booking each job on its own. Book it for the address and put the move-out date and how to get in in the notes.",
+                ),
+              ],
+            },
+          ]
+        : []),
       {
         heading: "Do tenants need to be home?",
         blocks: [
@@ -171,6 +187,7 @@ export const audiences: Audience[] = [
       "dryer-vent-cleaning",
       "window-cleaning",
       "trash-can-cleaning",
+      "move-in-special",
     ),
     faqIds: ["be-home", "how-often", "dryer-vent-signs", "save", "pay"],
     cta: {
@@ -207,6 +224,15 @@ export const audiences: Audience[] = [
             "Any time it must be done by, such as before you open",
           ),
           p("We reply with a price per visit."),
+        ],
+      },
+      {
+        heading: "Can you wash the dumpster area too?",
+        blocks: [
+          p(
+            "Yes. For restaurants, cafes and shops, we can pressure wash the trash enclosure or dumpster area and the ground around it, with the windows or on its own, every month or as often as it needs. Send a photo of the area with your storefront photos.",
+          ),
+          p(washWater),
         ],
       },
       ...(firstStart
@@ -252,6 +278,10 @@ export const audiences: Audience[] = [
             "Siding, stucco, trim and fences soft washed to lift dirt, mildew and cobwebs.",
           ),
         ],
+      },
+      {
+        heading: "Where does the wash water from trash areas go?",
+        blocks: [p(washWater)],
       },
       {
         heading: "How does a service contract work?",

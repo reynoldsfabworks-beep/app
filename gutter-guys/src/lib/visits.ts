@@ -28,6 +28,11 @@ import {
   type BlockInput,
   type VisitData,
 } from "./bookingSchema";
+import {
+  isPrepaid,
+  removeSecondPlanSaving,
+  unusedPrepaid,
+} from "./homePlans";
 import { dollars, formatMinutes, getOffer, planAllowed } from "./jobPrice";
 import type { DayEntry, PlanRecord, Store, VisitRecord } from "./store";
 import { absoluteUrl } from "./site";
@@ -541,14 +546,32 @@ async function removeVisit(
   });
 }
 
-/** Stops a repeat plan. The customer's details in it are deleted. */
+/**
+ * Stops a repeat plan. The customer's details in it are deleted. Returns
+ * what the owner must follow up on: a refund for visits paid up front, and
+ * another plan at the home that went back to its full price.
+ */
 async function stopPlan(
   deps: Deps,
   plan: PlanRecord,
   by: "customer" | "owner",
-): Promise<void> {
+): Promise<string[]> {
   await deps.store.removePlan(plan.id);
-  if (by !== "customer") return;
+  const today = localParts(deps.now(), settings().timeZone).date;
+  const unused = unusedPrepaid(plan, today);
+  const back = await removeSecondPlanSaving(deps.store, plan);
+  const notes = [
+    ...(unused
+      ? [
+          `Paid up front: refund ${dollars(unused.refund)} for ${unused.visits} ${unused.visits === 1 ? "visit" : "visits"} not done yet.`,
+        ]
+      : []),
+    ...back.map(
+      (p) =>
+        `Their ${p.name.toLowerCase()} plan is the only one left at this home, so it goes back to ${dollars(p.perVisit)} a visit.`,
+    ),
+  ];
+  if (by !== "customer") return notes;
   await deps.notify({
     to: "owner",
     subject: `Plan stopped: ${plan.name}, ${plan.customer.city}`,
@@ -559,8 +582,10 @@ async function stopPlan(
       `Name:   ${plan.customer.name}`,
       `Phone:  ${plan.customer.phone}`,
       `Where:  ${addressOf(plan.customer)}`,
+      ...(notes.length > 0 ? ["", ...notes] : []),
     ].join("\n"),
   });
+  return notes;
 }
 
 /**
@@ -610,6 +635,12 @@ export type OwnerVisit = {
     length: string;
     plan?: string;
     neighborOff?: number;
+    /** Dollars off for the home's second plan. */
+    secondPlanOff?: number;
+    /** The plan's first year, to collect at this visit. */
+    prepaid?: { visits: number; total: number };
+    /** A gift certificate the customer gave when booking. */
+    gift?: { code: string; balance: number };
     /** What the customer should get ready, for the reminder text. */
     prep?: string;
     /**
@@ -633,6 +664,8 @@ export type OwnerRepeat = {
   address: string;
   plan: string;
   total: number;
+  /** Paid for up front with the plan's first year: nothing to collect. */
+  prepaid?: boolean;
   /** The job's name and what the customer should get ready, for the reminder text. */
   job?: string;
   prep?: string;
@@ -648,6 +681,8 @@ export type OwnerPlan = {
   address: string;
   perVisit: number;
   since: string;
+  /** Savings on this plan: the second-plan saving, a year paid up front. */
+  notes: string[];
 };
 
 export type OwnerBlock = {
@@ -727,6 +762,18 @@ function ownerVisit(v: VisitRecord, tz: string): OwnerVisit {
             length: formatMinutes(v.job.minutes),
             ...(v.job.plan ? { plan: v.job.plan.label } : {}),
             ...(v.job.neighborOff ? { neighborOff: v.job.neighborOff } : {}),
+            ...(v.job.secondPlanOff
+              ? { secondPlanOff: v.job.secondPlanOff }
+              : {}),
+            ...(v.job.prepaid
+              ? {
+                  prepaid: {
+                    visits: v.job.prepaid.visits,
+                    total: v.job.prepaid.total,
+                  },
+                }
+              : {}),
+            ...(v.job.gift ? { gift: v.job.gift } : {}),
             ...(getOffer(v.job.offer)?.prep
               ? { prep: getOffer(v.job.offer)?.prep }
               : {}),
@@ -881,7 +928,9 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
       phone: r.plan.customer.phone,
       address: addressOf(r.plan.customer),
       plan: `${r.plan.name}, ${r.plan.label.toLowerCase()}`,
-      total: r.plan.perVisit,
+      ...(isPrepaid(r.plan, r.date)
+        ? { total: 0, prepaid: true }
+        : { total: r.plan.perVisit }),
       job: r.plan.name,
       ...(getOffer(r.plan.offer)?.prep
         ? { prep: getOffer(r.plan.offer)?.prep }
@@ -916,6 +965,18 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
         address: addressOf(p.customer),
         perVisit: p.perVisit,
         since: formatDay(p.firstDate),
+        notes: [
+          ...(p.fullPerVisit !== undefined
+            ? [
+                `Second-plan saving: ${dollars(p.fullPerVisit - p.perVisit)} off each visit`,
+              ]
+            : []),
+          ...(p.prepaid && p.prepaid.until >= today
+            ? [
+                `Paid up front through ${formatDay(p.prepaid.until)} (${dollars(p.prepaid.total)})`,
+              ]
+            : []),
+        ],
       })),
     ...reminders,
     referrals,
@@ -987,16 +1048,15 @@ export async function ownerReminderDone(
   return { ok: await deps.store.removeReminder(id) };
 }
 
-/** Owner stops a repeat plan. */
+/** Owner stops a repeat plan. `notes` says what to follow up on. */
 export async function ownerStopPlan(
   deps: Deps,
   id: string,
-): Promise<{ ok: boolean }> {
+): Promise<{ ok: boolean; notes?: string[] }> {
   if (!/^p_[0-9a-f]{20}$/.test(id)) return { ok: false };
   const plan = await deps.store.getPlan(id);
   if (!plan) return { ok: false };
-  await stopPlan(deps, plan, "owner");
-  return { ok: true };
+  return { ok: true, notes: await stopPlan(deps, plan, "owner") };
 }
 
 /** Owner cancels a visit. Returns whether the customer was emailed. */

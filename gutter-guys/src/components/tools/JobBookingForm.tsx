@@ -7,7 +7,9 @@ import {
   jobsDoneBy,
   neighborDiscount,
   offers,
+  prepayYear,
   referral,
+  secondPlan,
   tripFees,
   type Offer,
 } from "@config/offers";
@@ -23,6 +25,7 @@ import {
   type JobLength,
 } from "@/lib/booking";
 import { jobSchema } from "@/lib/bookingSchema";
+import { prepayFor } from "@/lib/homePlans";
 import {
   MAX_SQFT,
   MIN_SQFT,
@@ -30,9 +33,11 @@ import {
   formatMinutes,
   fromPrice,
   getOffer,
+  inSeason,
   planAllowed,
   priceText,
   quoteJob,
+  seasonText,
   type JobInput,
   type JobQuote,
   type QuoteError,
@@ -71,6 +76,7 @@ type Field =
   | "street"
   | "city"
   | "notes"
+  | "gift"
   | "consent";
 const fieldOrder: Field[] = [
   "offer",
@@ -87,6 +93,7 @@ const fieldOrder: Field[] = [
   "street",
   "city",
   "notes",
+  "gift",
   "consent",
 ];
 type Errors = Partial<Record<Field, string>>;
@@ -105,6 +112,8 @@ type Booked = {
     length: string;
     plan?: { label: string; perVisit: number };
     savings?: { label: string; amount: number }[];
+    prepaid?: { visits: number; perVisit: number; total: number };
+    gift?: { code: string; balance: number };
   };
   /** The customer's own referral code, for their share link. */
   refCode?: string;
@@ -207,6 +216,8 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
   const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
   const [failMessage, setFailMessage] = useState("");
   const [booked, setBooked] = useState<Booked | null>(null);
+  /** Pay for the plan's first year up front. */
+  const [prepay, setPrepay] = useState(false);
 
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -217,6 +228,13 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
   const zone = zip5 ? zipZone(zip5) : null;
   const priced = offer ? quoteJob({ ...input, zip: zip5 || undefined }) : null;
   const quote = priced?.ok ? priced.quote : null;
+  // The year paid up front, before any second-plan saving (the server
+  // works out the exact amount).
+  const year =
+    quote?.plan && prepayYear
+      ? prepayFor(quote.total, quote.plan.everyWeeks)
+      : null;
+  const prepaying = prepay && Boolean(year);
   const minutes = quote?.minutes ?? 0;
   const length: JobLength | null = minutes
     ? { workMinutes: minutes, doneBy: jobsDoneBy }
@@ -357,6 +375,8 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
       notes: text("notes"),
       consent: text("consent"),
       remind: text("remind"),
+      prepay: prepaying ? "yes" : "",
+      gift: text("gift"),
       company: text("company"),
     });
     if (!parsed.success) {
@@ -408,6 +428,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
           ...(friendOff
             ? { savings: [{ label: "Friend referral", amount: friendOff }] }
             : {}),
+          ...(prepaying && year ? { prepaid: year } : {}),
         },
         emailed: false,
         ics: { uid: "preview@gutter-guys", start: 0, end: 0 },
@@ -453,6 +474,11 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
         return fail("zip", quoteMessages.zone[1]);
       if (body.error === "plan_zone")
         return fail("plan", quoteMessages.plan_zone[1]);
+      if (body.error === "gift")
+        return fail(
+          "gift",
+          "We could not find that gift certificate code, or nothing is left on it. Check the code, or leave it blank and show it to us at the job.",
+        );
       if (body.error === "too_long")
         return fail(
           "qty",
@@ -503,7 +529,13 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  const days = slotsByDay(slots.list);
+  // Seasonal jobs (holiday lights) only on days in their season.
+  const days = slotsByDay(
+    offer?.season
+      ? slots.list.filter((s) => inSeason(offer, s.date))
+      : slots.list,
+  );
+  const season = offer ? seasonText(offer) : null;
   const chosen = slots.list.find((s) => s.id === slotId);
   const m = offer?.measure;
   const zoneNote =
@@ -591,6 +623,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                   <span className="block text-sm text-muted">
                     From {dollars(fromPrice(o))}
                     {o.planOnly ? " a visit" : ""}
+                    {o.season ? `. Booked ${seasonText(o)}` : ""}
                   </span>
                 </span>
               </label>
@@ -731,6 +764,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                     : m.first === m.each
                       ? `${priceText(m.first)} a ${m.unit}, ${m.min} to ${m.max} ${m.units}.`
                       : `${priceText(m.first)} for the first ${m.unit}, ${priceText(m.each)} each after that.`}
+                  {m.kind === "count" && m.hint ? ` ${m.hint}` : ""}
                 </p>
                 <FieldError
                   id={`${fieldId("qty")}-error`}
@@ -870,6 +904,32 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                   id={`${fieldId("plan")}-error`}
                   message={errors.plan}
                 />
+                {input.plan && year && prepayYear ? (
+                  <label className="mt-4 flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={prepay}
+                      onChange={(e) => setPrepay(e.target.checked)}
+                      className="mt-1 size-5 shrink-0 accent-navy"
+                    />
+                    <span>
+                      Pay for the first year up front and save another{" "}
+                      {prepayYear.percent}% on every visit that year:{" "}
+                      {year.visits} {year.visits === 1 ? "visit" : "visits"}{" "}
+                      for {dollars(year.total)}, paid at the first visit.
+                      <span className="block text-sm text-muted">
+                        If you stop the plan, we refund the visits you have not
+                        had.
+                      </span>
+                    </span>
+                  </label>
+                ) : null}
+                {input.plan && secondPlan ? (
+                  <p className="mt-3 text-sm text-muted">
+                    Already have a plan with us at this address? Each plan costs{" "}
+                    {secondPlan.percent}% less. It shows in your confirmation.
+                  </p>
+                ) : null}
               </fieldset>
             ) : null}
 
@@ -952,8 +1012,10 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
               tabIndex={-1}
               className="mt-5 font-semibold"
             >
-              No open times for a job this long in the next {b.maxDaysAhead}{" "}
-              days. Please {verb}{" "}
+              {season && offer
+                ? `We book ${offer.name.toLowerCase()} for ${season}, and there are no open times in that stretch in the next ${b.maxDaysAhead} days.`
+                : `No open times for a job this long in the next ${b.maxDaysAhead} days.`}{" "}
+              Please {verb}{" "}
               <a href={`tel:${business.phone.e164}`} className="underline">
                 {business.phone.display}
               </a>{" "}
@@ -1120,6 +1182,17 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                 message={errors.notes}
               />
             </div>
+            <TextField
+              id={fieldId("gift")}
+              name="gift"
+              label="Gift certificate code"
+              autoComplete="off"
+              maxLength={20}
+              optional
+              error={errors.gift}
+              describedBy={describedBy("gift", true)}
+              hint="Have one? Its code starts with GIFT. We take it off your total when we finish."
+            />
           </div>
 
           {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
@@ -1451,6 +1524,25 @@ function BookedPanel({
             <dd>
               {booked.job.plan.label}, {dollars(booked.job.plan.perVisit)} each
               visit, on the same weekday and window
+            </dd>
+          </>
+        ) : null}
+        {booked.job.prepaid ? (
+          <>
+            <dt className="font-semibold">First year</dt>
+            <dd>
+              {booked.job.prepaid.visits} visits for{" "}
+              {dollars(booked.job.prepaid.total)}, paid at the first visit. If
+              you stop the plan, we refund the visits you have not had.
+            </dd>
+          </>
+        ) : null}
+        {booked.job.gift ? (
+          <>
+            <dt className="font-semibold">Gift certificate</dt>
+            <dd>
+              {booked.job.gift.code}: {dollars(booked.job.gift.balance)} left.
+              We take it off your total when we finish.
             </dd>
           </>
         ) : null}

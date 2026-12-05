@@ -11,7 +11,7 @@ import { isAlwaysOpen } from "@/lib/hours";
 import { quoteVisitsOnline } from "@/lib/bookingStatus";
 import { enabledServices, handyman } from "@config/services";
 import { counties } from "@config/areas";
-import { tripFees } from "@config/offers";
+import { membership, tripFees } from "@config/offers";
 import { workPromise } from "@/lib/workPromise";
 import { startingPriceFor } from "@/lib/startingPrice";
 import { zoneMiles } from "@/lib/zipZones";
@@ -227,6 +227,28 @@ export const pages = {
       "Put gutters, windows, lawn mowing, trash cans and dog waste on a schedule. The same weekday each visit, most plans cost less, and you can stop any time.",
     heading: "Repeat plans for your home",
     answer: `${business.name} repeat plans put the jobs that keep coming back on a schedule: gutters, windows, lawn mowing, yard work, trash cans and dog waste. Each visit comes on the same weekday and arrival window, most plans cost less per visit, you pay one visit at a time, and you can stop any time with no fee.`,
+  },
+  giftCertificates: {
+    path: "/gift-certificates",
+    title: "Gift Certificates for Gutter, Window and Home Care",
+    description: `Give a Bay Area home a clean: ${business.name} gift certificates for gutters, windows, holiday lights and more. Any amount, no expiration and no fees.`,
+    heading: "Gift certificates",
+    answer: `A ${business.name} gift certificate pays for any job we do: gutters, windows, holiday lights, dryer vents, washing and more. ${callOrText} ${phone} with the amount and who it is for, pay any way you like, and we text you a link to print or forward. It never expires and has no fees.`,
+  },
+  membership: {
+    path: "/membership",
+    title: "Home Care Membership: Gutters, Windows, Vents and Cans",
+    description:
+      "One monthly charge covers gutter cleaning, window cleaning, a dryer vent cleaning and trash can cleaning all year. Cancel online at any time.",
+    heading: "Home care membership",
+    answer: `A ${business.name} home care membership is one monthly charge that covers gutter cleaning twice a year, windows inside and out twice a year, a yearly dryer vent cleaning and trash can cleaning every 4 weeks. It is $${membership?.monthly ?? 0} a month for homes up to ${(membership?.maxSqft ?? 0).toLocaleString("en-US")} square feet, and you can cancel online at any time.`,
+  },
+  giftView: {
+    path: "/gift-certificates/view",
+    title: "Your Gift Certificate",
+    description: `A ${business.name} gift certificate: how much is left, who it is for, and how to use it.`,
+    heading: "Your gift certificate",
+    answer: `Print this page or forward its link. To use it, book online and enter the code, or tell us the code when we come.`,
   },
   realEstate: {
     path: "/real-estate",

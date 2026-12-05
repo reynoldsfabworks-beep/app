@@ -104,6 +104,14 @@ export const jobSchema = z.object({
   ref: z.string().max(40).default(""),
   /** "yes" when the customer ticked "text me when it's due again". */
   remind: z.string().max(5).optional(),
+  /** "yes" to pay for a plan's first year up front. */
+  prepay: z.string().max(5).optional(),
+  /** A gift certificate code, as typed. */
+  gift: z
+    .string()
+    .trim()
+    .max(20, "That gift certificate code is too long.")
+    .default(""),
   ...contactFields,
 });
 

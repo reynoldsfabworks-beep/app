@@ -12,10 +12,12 @@ import { jobSchema, visitSchema } from "@/lib/bookingSchema";
 import {
   defaultInput,
   fromPrice,
+  inSeason,
   planAllowed,
   priceLines,
   priceText,
   quoteJob,
+  seasonText,
   sameVisitExtras,
   serviceFromPrice,
   type JobInput,
@@ -500,5 +502,54 @@ describe("move-in special", () => {
     expect(extra("more-cans").price).toBe(
       drive.extras.find((e) => e.id === "trash-cans-same-visit")!.price,
     );
+  });
+});
+
+/* ---------- Holiday lights ---------- */
+
+describe("holiday lights", () => {
+  const hang = offers.find((o) => o.id === "holiday-light-hanging")!;
+  const takeDown = offers.find((o) => o.id === "holiday-light-takedown")!;
+
+  it("costs $3 a foot to hang ($199 at least) and $1 a foot to take down ($99 at least)", () => {
+    expect(fromPrice(hang)).toBe(199);
+    expect(fromPrice(takeDown)).toBe(99);
+    expect(ok({ offer: hang.id, qty: 100, extras: {} }).total).toBe(300);
+    expect(ok({ offer: hang.id, qty: 40, extras: {} }).total).toBe(199);
+    expect(ok({ offer: takeDown.id, qty: 150, extras: {} }).total).toBe(150);
+    expect(ok({ offer: takeDown.id, qty: 60, extras: {} }).total).toBe(99);
+  });
+
+  it("books hanging from November 1 to December 23 and takedown from December 26 to January 31", () => {
+    expect(inSeason(hang, "2026-11-01")).toBe(true);
+    expect(inSeason(hang, "2026-12-23")).toBe(true);
+    expect(inSeason(hang, "2026-12-24")).toBe(false);
+    expect(inSeason(hang, "2026-10-31")).toBe(false);
+    expect(inSeason(takeDown, "2026-12-26")).toBe(true);
+    expect(inSeason(takeDown, "2027-01-31")).toBe(true);
+    expect(inSeason(takeDown, "2027-02-01")).toBe(false);
+    expect(inSeason(takeDown, "2026-12-20")).toBe(false);
+    expect(seasonText(hang)).toBe("November 1 to December 23");
+    expect(seasonText(takeDown)).toBe("December 26 to January 31");
+    expect(priceLines(takeDown).basis).toContain(
+      "Booked December 26 to January 31",
+    );
+  });
+
+  it("refuses a day outside the season on the server", async () => {
+    const { deps } = setup();
+    const length = {
+      workMinutes: ok({ offer: takeDown.id, qty: 80, extras: {} }).minutes,
+      doneBy: jobsDoneBy,
+    };
+    const all = candidateSlots(business.booking!, NOW, length);
+    const early = all.find((s) => s.date < "2026-12-26")!;
+    const late = all.find((s) => s.date >= "2026-12-26")!;
+    const job = { offer: takeDown.id, qty: "80" };
+    expect(await bookJob(deps, jobData(early.id, job))).toMatchObject({
+      ok: false,
+      error: "slot_gone",
+    });
+    expect((await bookJob(deps, jobData(late.id, job))).ok).toBe(true);
   });
 });

@@ -19,6 +19,9 @@ import { randomBytes } from "node:crypto";
  *   gg:remind       hash of "remind me when it's due again" requests, kept
  *                   only for customers who ticked that box (deleted once the
  *                   owner sends the reminder, or a while after it was due)
+ *   gg:gifts        hash of gift certificates the owner issued, by code. They
+ *                   never expire (California Civil Code section 1749.5); the
+ *                   owner deletes one when it is refunded or used up.
  */
 
 /** One busy stretch on a day: a booked visit or time the owner blocked. */
@@ -53,6 +56,15 @@ export type JobDetails = {
   referredBy?: string;
   /** Dollars off from the customer's own referral credit. */
   creditOff?: number;
+  /** Dollars off because the home already has another repeat plan. */
+  secondPlanOff?: number;
+  /**
+   * The plan's first year, paid up front at this visit: how many visits,
+   * the price of each, the dollars off this visit, and the total to collect.
+   */
+  prepaid?: { visits: number; perVisit: number; off: number; total: number };
+  /** A gift certificate code given when booking, and its balance then. */
+  gift?: { code: string; balance: number };
 };
 
 /**
@@ -90,6 +102,16 @@ export type PlanRecord = {
   heldMinutes: number;
   /** Price of each repeat visit, trip fee included. */
   perVisit: number;
+  /**
+   * Price of each visit before the second-plan saving. Set while the home
+   * has two or more plans; perVisit goes back to it when only one is left.
+   */
+  fullPerVisit?: number;
+  /**
+   * The first year was paid up front: visits covered, the price of each,
+   * what was collected, and the date of the last visit it covers.
+   */
+  prepaid?: { visits: number; perVisit: number; total: number; until: string };
   customer: {
     name: string;
     phone: string;
@@ -141,6 +163,25 @@ export type ReminderRecord = {
   lastDate: string;
   /** When the job is usually due again: "2027-12-10". */
   due: string;
+  createdAt: number;
+};
+
+/** A gift certificate the owner issued after the buyer paid. */
+export type GiftRecord = {
+  /** "GIFT-" and two groups of four letters and digits: "GIFT-7KQM-2XHP". */
+  code: string;
+  /** Dollars paid for it. */
+  amount: number;
+  /** Dollars left to use. */
+  balance: number;
+  /** Who it is for and who it is from, as printed on it. */
+  to: string;
+  from: string;
+  message: string;
+  /** The buyer's phone, for the owner only. Never shown on the certificate. */
+  buyerPhone: string;
+  /** Each time some of it was used: the day and the dollars. */
+  uses: { date: string; amount: number }[];
   createdAt: number;
 };
 
@@ -202,6 +243,12 @@ export interface Store {
   putReminder(r: ReminderRecord): Promise<void>;
   /** True when the reminder was there. */
   removeReminder(id: string): Promise<boolean>;
+  /** Every gift certificate. */
+  listGifts(): Promise<GiftRecord[]>;
+  getGift(code: string): Promise<GiftRecord | null>;
+  putGift(g: GiftRecord): Promise<void>;
+  /** True when the gift certificate was there. */
+  removeGift(code: string): Promise<boolean>;
 }
 
 export class StoreError extends Error {
@@ -318,6 +365,14 @@ const isReminder = (r: unknown): r is ReminderRecord =>
   typeof (r as ReminderRecord).phone === "string" &&
   typeof (r as ReminderRecord).due === "string" &&
   typeof (r as ReminderRecord).lastDate === "string";
+
+const isGift = (g: unknown): g is GiftRecord =>
+  typeof g === "object" &&
+  g !== null &&
+  typeof (g as GiftRecord).code === "string" &&
+  typeof (g as GiftRecord).amount === "number" &&
+  typeof (g as GiftRecord).balance === "number" &&
+  Array.isArray((g as GiftRecord).uses);
 
 const isReferral = (r: unknown): r is ReferralRecord =>
   typeof r === "object" &&
@@ -492,6 +547,26 @@ export function redisStore(cfg: StoreConfig): Store {
     async removeReminder(id) {
       return Number(await run(cfg, ["HDEL", "gg:remind", id])) > 0;
     },
+    async listGifts() {
+      const flat = await run(cfg, ["HGETALL", "gg:gifts"]);
+      const list = Array.isArray(flat) ? flat : [];
+      const out: GiftRecord[] = [];
+      for (let j = 1; j < list.length; j += 2) {
+        const g = parse<GiftRecord>(list[j]);
+        if (isGift(g)) out.push(g);
+      }
+      return out;
+    },
+    async getGift(code) {
+      const g = parse<GiftRecord>(await run(cfg, ["HGET", "gg:gifts", code]));
+      return isGift(g) ? g : null;
+    },
+    async putGift(g) {
+      await run(cfg, ["HSET", "gg:gifts", g.code, JSON.stringify(g)]);
+    },
+    async removeGift(code) {
+      return Number(await run(cfg, ["HDEL", "gg:gifts", code])) > 0;
+    },
   };
 }
 
@@ -510,6 +585,7 @@ export function memoryStore(): Store & {
   const plans = new Map<string, PlanRecord>();
   const reminders = new Map<string, ReminderRecord>();
   const referrals = new Map<string, ReferralRecord>();
+  const gifts = new Map<string, GiftRecord>();
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
   return {
     dump: () => ({ days, visits }),
@@ -599,6 +675,19 @@ export function memoryStore(): Store & {
     },
     async removeReminder(id) {
       return reminders.delete(id);
+    },
+    async listGifts() {
+      return [...gifts.values()].map(clone);
+    },
+    async getGift(code) {
+      const g = gifts.get(code);
+      return g ? clone(g) : null;
+    },
+    async putGift(g) {
+      gifts.set(g.code, clone(g));
+    },
+    async removeGift(code) {
+      return gifts.delete(code);
     },
   };
 }

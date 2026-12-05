@@ -18,6 +18,13 @@ import {
   storeFailure,
 } from "@/lib/bookingApi";
 import { blockSchema } from "@/lib/bookingSchema";
+import {
+  addGift,
+  giftSchema,
+  ownerGifts,
+  removeGift,
+  spendGift,
+} from "@/lib/gifts";
 import { ownerPassword } from "@/lib/bookingStatus";
 import {
   REVIEWS_TAG,
@@ -51,6 +58,10 @@ import {
  *   reviews                       -> every review the owner added
  *   addReview    { author, city?, rating, body, date, source, confirm }
  *   removeReview { id }
+ *   gifts                         -> every gift certificate
+ *   addGift    { amount, to, from, message?, buyerPhone, paid }
+ *   useGift    { code, amount, date }
+ *   removeGift { code }
  */
 export async function POST(request: Request) {
   await connection();
@@ -161,6 +172,35 @@ export async function POST(request: Request) {
         // Pages that show reviews rebuild on their next visit.
         if (r.ok) revalidateTag(REVIEWS_TAG, { expire: 0 });
         return json(r, r.ok ? 200 : 409);
+      }
+      case "gifts":
+        return json({ ok: true, gifts: await ownerGifts(deps.store) });
+      case "addGift": {
+        const parsed = giftSchema.safeParse(body);
+        if (!parsed.success)
+          return json(
+            {
+              ok: false,
+              error: "invalid",
+              message: parsed.error.issues[0]?.message,
+            },
+            400,
+          );
+        const r = await addGift(deps.store, parsed.data, deps.now());
+        return json(r, r.ok ? 200 : 500);
+      }
+      case "useGift": {
+        const r = await spendGift(
+          deps.store,
+          String(body.code ?? ""),
+          body.amount,
+          body.date,
+        );
+        return json(r, r.ok ? 200 : 400);
+      }
+      case "removeGift": {
+        const r = await removeGift(deps.store, String(body.code ?? ""));
+        return json(r, r.ok ? 200 : 404);
       }
       case "removeReview": {
         const r = await removeReview(deps.store, String(body.id ?? ""));

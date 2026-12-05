@@ -114,6 +114,11 @@ export type HomeNote = {
   text: string;
   /** The text message the link starts. */
   textBody: string;
+  /**
+   * An offer in config/offers.ts to book online instead, when online
+   * booking is on.
+   */
+  offer?: string;
 };
 
 export const homeNotes: HomeNote[] = [
@@ -121,8 +126,17 @@ export const homeNotes: HomeNote[] = [
     months: [11, 12],
     task: "Christmas light installation",
     lead: "Holiday lights",
-    text: "We put them up for the season.",
+    text: "We hang your lights along the roofline, and take them down in January.",
     textBody: `Hi ${business.name}, I would like a price for holiday lights. Here is a photo of the front of my house:`,
+    offer: "holiday-light-hanging",
+  },
+  {
+    months: [1],
+    task: "Christmas light installation",
+    lead: "Holiday lights",
+    text: "We take them down and pack them up for next year.",
+    textBody: `Hi ${business.name}, I would like a price to take down my holiday lights. Here is a photo of the front of my house:`,
+    offer: "holiday-light-takedown",
   },
 ];
 

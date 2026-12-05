@@ -81,18 +81,21 @@ export function TextButton({
   tone = "light",
   className = "",
   label = "Text us photos",
+  body = `Hi ${business.name}, I would like a price. Here are photos of the job:`,
 }: {
   location: string;
   tone?: "light" | "dark";
   className?: string;
   label?: string;
+  /** Starts the text message. */
+  body?: string;
 }) {
   if (!business.phone.texts) return null;
   const colors = outline[tone];
   return (
     <TextLink
       location={location}
-      body={`Hi ${business.name}, I would like a price. Here are photos of the job:`}
+      body={body}
       className={`${base} ${colors} ${className}`}
     >
       <MessageIcon className="size-5" />

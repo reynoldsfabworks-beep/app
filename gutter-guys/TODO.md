@@ -23,10 +23,9 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
   `docs/LEGAL_REVIEW.md` section 15 about door codes and insurance.
 - **Home page, first screen.** The price card now lets people pick the
   job first (in winter: Gutters, Windows, Dryer vent or Something else).
-  In November and December a line under the buttons says you put up
-  holiday lights, with a link to text you a photo. It never names a
-  price. Remove it with `homeNotes` in `src/content/seasonal.ts`, or tell
-  Claude a price to show.
+  From November to January a line under the buttons points to holiday
+  light hanging (then takedown after Christmas), booked online. Remove it
+  with `homeNotes` in `src/content/seasonal.ts`.
 - **Owner page texts.** Each job on `/admin` now has **Reminder text**
   and **On my way** buttons, and each day has its total and **Route for
   the day**. Read the wording once (`src/lib/ownerTexts.ts`); it signs
@@ -85,8 +84,29 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
   Link for agents: `thegutter-guys.com/book?offer=move-in-special`.
 - **Mailbox repair and replacement** is on the handyman list. Call 811
   before digging a post hole; see `docs/LEGAL_REVIEW.md` section 14.
-- **Waiting on your yes:** a monthly membership with autopay, extra
-  savings for a second plan, and the holiday light prices.
+- **Approved Dec 5, 2026 and live on the branch:**
+  - Holiday lights: hanging $3 a foot ($199 at least), booked Nov 1 to
+    Dec 23; takedown $1 a foot ($99 at least), booked Dec 26 to Jan 31.
+    Clips are on you. Ask your insurance agent whether it is covered
+    (`docs/LEGAL_REVIEW.md` section 19).
+  - Gift certificates: `/gift-certificates`. People text or call to buy;
+    after they pay, make the certificate on the **Gift certificates** tab
+    of `/admin` and text them the link. Take money off after each job on
+    the same tab.
+  - Second plan at the same home: 5% off each plan.
+  - First year paid up front: another 5% off (Claude picked 5%; change
+    `prepayYear` in `config/offers.ts` if you want another number).
+  - Turnover pointer to the move-in special on `/property-managers`, and
+    dumpster-area washing on the storefront and HOA pages (quoted from
+    photos; wash water must not reach a storm drain).
+  - Print files in `print/cards/`: a closing gift card for agents and a
+    trade referral card. Printing is your call.
+  - `docs/TRADE_PARTNERS.md` (trade referral swaps) and a weekly
+    before-and-after photo routine in `docs/GOOGLE_PROFILE_KIT.md`.
+- **Waiting on you:** the home care membership is built but hidden. Say
+  yes to the price ($109 a month, Claude's proposal) and the early-cancel
+  rule, pick a card processor, have a lawyer check the terms, then add the
+  two links. Steps in `docs/MEMBERSHIP.md`.
 
 ## Before launch
 

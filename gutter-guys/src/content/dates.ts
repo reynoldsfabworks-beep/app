@@ -19,5 +19,7 @@ export const contentDates = {
   cookies: "2026-12-04",
   accessibility: "2026-12-03",
   audiences: "2026-12-04",
-  plans: "2026-12-04",
+  plans: "2026-12-05",
+  giftCertificates: "2026-12-05",
+  membership: "2026-12-05",
 } as const;

@@ -26,6 +26,7 @@ import type {
   OwnerVisit,
 } from "@/lib/visits";
 import type { OwnerReferral } from "@/lib/referrals";
+import { AdminGifts } from "./AdminGifts";
 import { AdminReviews } from "./AdminReviews";
 import {
   cardClass,
@@ -54,7 +55,7 @@ const timeLabel = (t: string) => {
 };
 
 type Phase = "checking" | "signed-out" | "ready" | "not-set-up";
-type View = "calendar" | "reviews";
+type View = "calendar" | "reviews" | "gifts";
 
 const tz = () => business.booking?.timeZone ?? "America/Los_Angeles";
 const todayLocal = () => localParts(Date.now(), tz()).date;
@@ -165,6 +166,7 @@ function sample(): OwnerCalendar {
       address: "9 Example Ct, Union City, CA 94587",
       perVisit: 35,
       since: formatDay(d(-25)),
+      notes: [],
     },
   ];
   const dueAgain: OwnerReminder[] = [
@@ -332,11 +334,14 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
       setMessage("Preview only: nothing was changed.");
       return;
     }
-    const r = await ownerApi("stopPlan", { id: p.id });
+    const r = await ownerApi<{ notes?: string[] }>("stopPlan", { id: p.id });
     if (r.status === 401) return setPhase("signed-out");
     setMessage(
       r.body.ok
-        ? `Stopped the plan for ${p.customer}. Please call or text them at ${p.phone} to let them know.`
+        ? [
+            `Stopped the plan for ${p.customer}. Please call or text them at ${p.phone} to let them know.`,
+            ...(r.body.notes ?? []),
+          ].join(" ")
         : "That plan could not be stopped. Try Refresh.",
     );
     await load();
@@ -508,6 +513,7 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
         >
           {tab("calendar", "Calendar")}
           {tab("reviews", "Reviews")}
+          {tab("gifts", "Gift certificates")}
         </div>
         <button
           type="button"
@@ -520,6 +526,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
 
       {view === "reviews" ? (
         <AdminReviews demo={demo} onSignedOut={onReviewsSignedOut} />
+      ) : view === "gifts" ? (
+        <AdminGifts demo={demo} onSignedOut={onReviewsSignedOut} />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -713,7 +721,12 @@ function VisitItem({
       <p className="font-display text-lg">
         {v.when}{" "}
         <span className="font-sans text-base font-semibold">
-          · {v.job ? `Job, ${dollars(v.job.total)}` : "Quote visit"}
+          ·{" "}
+          {v.job
+            ? v.job.prepaid
+              ? `Job, collect ${dollars(v.job.prepaid.total)} for the year`
+              : `Job, ${dollars(v.job.total)}`
+            : "Quote visit"}
         </span>
       </p>
       <p className="mt-1 text-lg font-semibold">{v.name}</p>
@@ -731,11 +744,24 @@ function VisitItem({
               v.job.neighborOff
                 ? `Neighbor deal ${dollars(-v.job.neighborOff)}`
                 : "",
+              v.job.secondPlanOff
+                ? `Second plan ${dollars(-v.job.secondPlanOff)}`
+                : "",
               v.job.plan ? `Plan: ${v.job.plan}` : "",
+              v.job.prepaid
+                ? `First year paid up front: ${v.job.prepaid.visits} visits`
+                : "",
             ]
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {v.job.gift ? (
+            <p className="mt-1 font-semibold">
+              Gift certificate {v.job.gift.code}:{" "}
+              {dollars(v.job.gift.balance)} left when they booked. Take it off
+              on the Gift certificates tab.
+            </p>
+          ) : null}
         </>
       ) : (
         <p className="mt-1">{v.services.join(", ")}</p>
@@ -764,7 +790,7 @@ function VisitItem({
           when={v.when}
           job={v.job ? v.job.name : "quote visit"}
           prep={v.job?.prep}
-          total={v.job?.total}
+          total={v.job?.prepaid ? v.job.prepaid.total : v.job?.total}
           plan={v.job?.planPitch}
         />
         {v.email ? (
@@ -821,7 +847,8 @@ function RepeatItem({ r }: { r: OwnerRepeat }) {
       <p className="font-display text-lg">
         {r.when}{" "}
         <span className="font-sans text-base font-semibold">
-          · Plan visit, {dollars(r.total)}
+          · Plan visit,{" "}
+          {r.prepaid ? "paid up front" : dollars(r.total)}
         </span>
       </p>
       <p className="mt-1 text-lg font-semibold">{r.name}</p>
@@ -849,7 +876,7 @@ function RepeatItem({ r }: { r: OwnerRepeat }) {
           when={r.when}
           job={r.job ?? "visit"}
           prep={r.prep}
-          total={r.total}
+          total={r.prepaid ? undefined : r.total}
         />
       </p>
     </li>
@@ -886,7 +913,9 @@ function PlansList({
               {p.customer} · {p.phone}
             </p>
             <p className="mt-1">{p.address}</p>
-            <p className="mt-1 text-muted">Since {p.since}</p>
+            <p className="mt-1 text-muted">
+              {[`Since ${p.since}`, ...p.notes].join(" · ")}
+            </p>
             {confirming === p.id ? (
               <div className="mt-3 flex flex-wrap gap-3">
                 <button

@@ -46,10 +46,16 @@ describe("home page job picker", () => {
 });
 
 describe("seasonal home notes", () => {
-  it("holiday lights show in November and December only", () => {
-    expect(homeNoteFor(12)?.lead).toBe("Holiday lights");
-    expect(homeNoteFor(11)?.lead).toBe("Holiday lights");
-    for (const m of [1, 3, 6, 9, 10]) expect(homeNoteFor(m)).toBeUndefined();
+  it("holiday lights show from November to January only", () => {
+    expect(homeNoteFor(12)?.offer).toBe("holiday-light-hanging");
+    expect(homeNoteFor(11)?.offer).toBe("holiday-light-hanging");
+    expect(homeNoteFor(1)?.offer).toBe("holiday-light-takedown");
+    for (const m of [2, 3, 6, 9, 10]) expect(homeNoteFor(m)).toBeUndefined();
+  });
+
+  it("each note's offer can be booked", () => {
+    for (const n of homeNotes)
+      if (n.offer) expect(getOffer(n.offer)).toBeDefined();
   });
 
   it("each note is about a task on the handyman list", () => {

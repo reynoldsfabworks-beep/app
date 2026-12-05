@@ -72,6 +72,37 @@ const plural = (n: number, one: string, many: string) =>
 
 export const getOffer = (id: string) => offers.find((o) => o.id === id);
 
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** True when the offer can be booked for this date ("2026-12-10"). */
+export function inSeason(offer: Offer, date: string): boolean {
+  if (!offer.season) return true;
+  const day = date.slice(5);
+  const { from, to } = offer.season;
+  return from <= to ? day >= from && day <= to : day >= from || day <= to;
+}
+
+/** "November 1 to December 23", for offers booked only part of the year. */
+export function seasonText(offer: Offer): string | null {
+  if (!offer.season) return null;
+  const monthDay = (md: string) =>
+    `${MONTH_NAMES[Number(md.slice(0, 2)) - 1]} ${Number(md.slice(3))}`;
+  return `${monthDay(offer.season.from)} to ${monthDay(offer.season.to)}`;
+}
+
 /** True when a plan can be booked in a zone (unknown zone: shown, checked later). */
 export function planAllowed(plan: Plan, zone: number | null): boolean {
   if (plan.everyWeeks >= plansEverywhereAtLeastWeeks) return true;
@@ -313,6 +344,7 @@ export function priceLines(offer: Offer): PriceLines {
     );
   if (!offer.planOnly && !(m.kind === "home" && m.base !== undefined))
     basis.push(`Smallest visit ${dollars(offer.minimum)}`);
+  if (offer.season) basis.push(`Booked ${seasonText(offer)}`);
   const unitOf = m.kind === "count" ? m.unit : "";
   const extras = offer.extras.map(
     (e) =>

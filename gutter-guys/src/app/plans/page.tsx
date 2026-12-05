@@ -2,6 +2,7 @@ import Link from "next/link";
 import { business } from "@config/business";
 import {
   homeZones,
+  membership,
   offers,
   plansEverywhereAtLeastWeeks,
   type Offer,
@@ -21,6 +22,7 @@ import { pages } from "@/content/pages";
 import { jobsOnline } from "@/lib/cta";
 import { pricesVisible } from "@/lib/format";
 import { dollars, planFromPrice } from "@/lib/jobPrice";
+import { membershipShown } from "@/lib/membership";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 import { zoneMiles } from "@/lib/zipZones";
@@ -178,6 +180,24 @@ export default function PlansPage() {
               <Link href={pages.terms.path}>terms of use</Link>.
             </p>
           </div>
+        </Section>
+      ) : null}
+
+      {membershipShown() && membership ? (
+        <Section
+          id="membership"
+          heading="Want it all on one monthly bill?"
+          intro={`The home care membership covers gutters and windows twice a year, a yearly dryer vent cleaning and trash cans every 4 weeks, for ${dollars(membership.monthly)} a month.`}
+          tone="white"
+        >
+          <p className="max-w-2xl text-lg">
+            <Link
+              href={pages.membership.path}
+              className="font-semibold underline"
+            >
+              See what the membership covers
+            </Link>
+          </p>
         </Section>
       ) : null}
 

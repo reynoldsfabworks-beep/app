@@ -64,6 +64,12 @@ what is between quotes or after a colon, and keep the commas.
 | "Before we come" line in the booking email and on the booked screen | `gutter-guys/config/offers.ts` | `prep` on each job |
 | How long until a job is due again (the optional reminder box on the booking form) | `gutter-guys/config/offers.ts` | `remindMonths` on each job; leave it out for no box |
 | Move-in special: the price, the home size it covers, the gutter discount | `gutter-guys/config/offers.ts` | `moveIn` (`price: 750`, `upToSqFt: 2000`, `gutterFactor: 0.9`); what's included is the `move-in-special` job lower down |
+| Holiday light prices and minimums | `gutter-guys/config/offers.ts` | `holidayLights` (`hangPerFoot: 3`, `hangMinimum: 199`, `takeDownPerFoot: 1`, `takeDownMinimum: 99`) |
+| When a job can be booked (holiday lights only, for now) | `gutter-guys/config/offers.ts` | `season` on the job (`from: "11-01"`, `to: "12-23"`, month and day) |
+| Second-plan saving (5%), or turn it off | `gutter-guys/config/offers.ts` | `secondPlan` (`null` turns it off) |
+| First year paid up front (5%), or turn it off | `gutter-guys/config/offers.ts` | `prepayYear` (`null` turns it off) |
+| Home care membership: price, what it covers, its sign-up and cancel links | `gutter-guys/config/offers.ts` | `membership`. It stays hidden until both `signUpUrl` and `manageUrl` are filled in. See `docs/MEMBERSHIP.md` |
+| Gift certificates | Your owner page, **Gift certificates** tab | Make one after the buyer pays, text them the link, and take money off after a job |
 | Friend referral percentages, or turn referrals off | `gutter-guys/config/offers.ts` | `referral` (`null` turns it off) |
 | How customers pay you, in the "Job done" text | `gutter-guys/config/business.ts` | `paymentNote` |
 | Ways to pay in the "How can I pay?" answer and for search engines | `gutter-guys/config/business.ts` | `paymentMethods` |

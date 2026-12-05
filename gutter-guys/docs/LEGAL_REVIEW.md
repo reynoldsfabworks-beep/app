@@ -674,6 +674,57 @@ with no quote. Points to know:
   "Today we noticed" box for something you really saw from the street.
   Printing them costs money, so that is your call.
 
+## 19. Holiday lights, gift certificates, plan savings and the membership
+
+Added December 5, 2026.
+
+- **Holiday lights.** You hang the customer's own lights with plastic
+  clips and plug them into an outdoor outlet. Don't hardwire anything, add
+  outlets or run cords through windows: that is electrical work. Keep
+  ladders and lights at least 10 feet from overhead power lines (Cal/OSHA
+  and utility rules), check each strand before hanging, and don't use
+  nails or staples. Ask your insurance agent whether holiday light hanging
+  is covered (section 10). Lights you supply are quoted from photos.
+- **Gift certificates (Civil Code section 1749.5).** In California a gift
+  certificate can't have an expiration date or a service fee, and a
+  balance under $10 must be paid in cash if the holder asks. The site, the
+  certificate page and the terms say all three. The law has narrow
+  exceptions; ask a lawyer whether 1749.5(b)(1) changes anything for
+  certificates you sell. Federal rules (the CARD Act and Regulation E)
+  mostly cover cards from banks and stores; paper or link certificates
+  that never expire fit them easily. Unused balances generally don't have
+  to be turned over to the state in California when the certificate never
+  expires (Code of Civil Procedure section 1520.5), but keep the list on
+  your owner page as your record. The owner page keeps the buyer's phone
+  number so you can resend a lost link; delete a certificate once it is
+  used up and no longer needed.
+- **Second plan and the year paid up front.** These are plain discounts on
+  visits you already price online. The year paid up front is money for
+  work not done yet: refund the visits not done if the plan stops (the
+  owner page works out the amount, and the terms promise it). Keep a
+  record of what you collected. If the business ever closes or stops a
+  service, refund prepaid visits.
+- **Home care membership.** This one does charge a card again and again,
+  so California's automatic renewal law (Business and Professions Code
+  sections 17600 to 17606, updated in 2025) applies in full: the terms
+  must be clear and next to the Join button, the customer must agree to
+  them on purpose, they must get a confirmation with the terms and how to
+  cancel, they must be able to cancel online as easily as they joined, you
+  must remind them once a year, and you must give notice before a price
+  change. The page and terms are written for this, and the membership
+  stays hidden until both links are set. Have a lawyer read the rules in
+  `src/lib/membership.ts` and the sign-up page your card processor shows,
+  especially the early-cancel rule (members who cancel in the first year
+  pay the difference if the visits they got are worth more than they
+  paid). See `docs/MEMBERSHIP.md`.
+- **Dumpster and trash enclosure washing.** Wash water from dumpster areas
+  is dirty and must never reach a storm drain (section 11; the Bay Area
+  stormwater permit treats this as an illegal discharge). Block the drain,
+  collect the water with a mat and vacuum, and dump it into a sanitary
+  sewer drain with the owner's OK or haul it. Price the collection gear
+  into the quote. Some cities require a permit or a certified method for
+  commercial wash water; check with the city before your first job.
+
 ---
 
 ## Checklist
@@ -705,5 +756,10 @@ with no quote. Points to know:
 - [ ] Never put door hangers in mailboxes, and skip "No soliciting" homes (section 18)
 - [ ] Before the first storefront job, ask your insurance agent about business properties and certificates of insurance (section 18)
 - [ ] Ask a lawyer before ever charging a card automatically for a plan (section 18)
+- [ ] Ask your insurance agent whether holiday light hanging is covered, and never hardwire (section 19)
+- [ ] Ask a lawyer to check the gift certificate rules (section 19)
+- [ ] Refund prepaid visits not done when a plan stops (section 19)
+- [ ] Have a lawyer check the membership terms and sign-up page before adding its links (section 19)
+- [ ] Never let dumpster-area wash water reach a storm drain; check city rules first (section 19)
 - [ ] Only real reviews on the site, each with the customer's OK, and never remove one for being negative (section 7)
 - [ ] Keep proof of your Encon Electronics training (section 14)

@@ -8,7 +8,14 @@
  * docs/LEGAL_REVIEW.md.
  */
 import { business } from "@config/business";
-import { neighborDiscount, referral } from "@config/offers";
+import {
+  neighborDiscount,
+  prepayYear,
+  referral,
+  secondPlan,
+} from "@config/offers";
+import { CASH_BACK_UNDER } from "@/lib/giftRules";
+import { membershipRules, membershipShown } from "@/lib/membership";
 import { formatMoney, legalNameLine } from "@/lib/format";
 import { MAX_PHOTOS } from "@/lib/quoteSchema";
 import { workTermsText } from "@/lib/workPromise";
@@ -220,6 +227,39 @@ export const termsOfUse: LegalDoc = {
           `Plans that come more often than twice a year are only for homes within about ${zoneMiles[0]} miles of ${business.baseCity}.`,
           "If a visit falls on a day we cannot work, because of weather or safety, we contact you to move it.",
           "If we need to change a plan's price, we tell you before the next visit, and you can stop the plan.",
+          ...(secondPlan
+            ? [
+                `Once a home has two or more plans with us, each plan's visits cost ${secondPlan.percent}% less. If only one plan is left, it goes back to its full price.`,
+              ]
+            : []),
+          ...(prepayYear
+            ? [
+                `You can pay for a plan's first year up front when you book. Every visit that year then costs another ${prepayYear.percent}% less. You pay at the first visit. If you stop the plan, we refund the visits that year you did not get.`,
+              ]
+            : []),
+        ),
+      ],
+    },
+    ...(membershipShown()
+      ? [
+          {
+            id: "membership",
+            heading: "How does the home care membership work?",
+            blocks: [ul(...membershipRules())],
+          },
+        ]
+      : []),
+    {
+      id: "gift-certificates",
+      heading: "How do gift certificates work?",
+      blocks: [
+        ul(
+          "We issue a gift certificate once the buyer has paid. It comes as a link the buyer can send or print.",
+          "Gift certificates never expire and have no fees.",
+          "They work for any job we do. Use one when you book online with its code, or tell us the code at the job. What is not used stays on it for next time.",
+          `If less than ${formatMoney(CASH_BACK_UNDER)} is left on one, we pay it to you in cash if you ask.`,
+          `If the link is lost, ${business.phone.texts ? "call or text" : "call"} us and we will send it again.`,
+          "Apart from that, gift certificates are not exchanged for cash unless the law requires it.",
         ),
       ],
     },

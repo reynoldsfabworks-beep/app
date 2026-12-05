@@ -266,6 +266,21 @@
     }
   }
 
+  /* Printing (a gift certificate): just the page's own content. */
+  @media print {
+    body > a:first-child,
+    body > header,
+    body > footer,
+    .mobile-call-bar,
+    .print-hidden {
+      display: none !important;
+    }
+
+    body {
+      padding-bottom: 0 !important;
+    }
+  }
+
   /* FAQ disclosure marker */
   .faq-item summary {
     list-style: none;
