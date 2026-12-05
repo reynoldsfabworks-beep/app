@@ -6,9 +6,11 @@ import {
   plansEverywhereAtLeastWeeks,
   type MembershipVisit,
 } from "@config/offers";
+import { addDays, addMonths, repeatDates } from "./booking";
 import { pricesVisible } from "./format";
 import { dollars, quoteJob } from "./jobPrice";
-import { zoneMiles } from "./zipZones";
+import type { MemberRecord, MemberVisit } from "./store";
+import { zipZone, zoneMiles } from "./zipZones";
 
 /**
  * The home care membership (config/offers.ts): what its visits are worth on
@@ -29,6 +31,9 @@ export type MembershipRow = MembershipVisit & {
   perVisit: number;
   /** perVisit times perYear. */
   year: number;
+  everyWeeks: number;
+  /** Work minutes at the home each visit. */
+  minutes: number;
 };
 
 /**
@@ -54,7 +59,14 @@ export function membershipRows(
     });
     if (!r.ok) throw new Error(`Membership visit ${v.offer} has no price: ${r.error}`);
     const perYear = Math.round(52 / plan.everyWeeks);
-    return { ...v, perYear, perVisit: r.quote.total, year: r.quote.total * perYear };
+    return {
+      ...v,
+      perYear,
+      perVisit: r.quote.total,
+      year: r.quote.total * perYear,
+      everyWeeks: plan.everyWeeks,
+      minutes: r.quote.minutes,
+    };
   });
 }
 
@@ -72,6 +84,37 @@ const nearOnly = () =>
       return plan && plan.everyWeeks < plansEverywhereAtLeastWeeks;
     }),
   );
+
+/** "gutters, windows inside and out, dryer vent and trash cans" */
+export function membershipCovers(): string {
+  const parts = membership?.visits.map((v) => v.short) ?? [];
+  return parts.length < 2
+    ? (parts[0] ?? "")
+    : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+/**
+ * Why a home can't join at the monthly price, or null when it can: too
+ * big, too tall, or too far for visits every few weeks.
+ */
+export function membershipMisfit(home: {
+  sqft: number;
+  stories: number;
+  zip: string;
+}): string | null {
+  if (!membership) return "The membership is turned off.";
+  const price = dollars(membership.monthly);
+  if (home.sqft > membership.maxSqft)
+    return `Homes over ${membership.maxSqft.toLocaleString("en-US")} square feet don't fit the ${price} price. Offer repeat plans instead.`;
+  if (home.stories > membership.maxStories)
+    return `Homes over ${membership.maxStories} stories don't fit the ${price} price. Offer repeat plans instead.`;
+  if (nearOnly()) {
+    const zone = zipZone(home.zip);
+    if (zone === null || !homeZones.includes(zone))
+      return `That ZIP code is not within about ${zoneMiles[Math.max(...homeZones) - 1]} miles of ${business.baseCity}, so the membership can't cover it.`;
+  }
+  return null;
+}
 
 /** Who can join, in plain words. */
 export function membershipWho(): string {
@@ -102,4 +145,101 @@ export function membershipRules(): string[] {
     "If the price changes, we tell you at least 30 days before, and you can stop before it does.",
     "Work beyond what the membership covers, such as more windows or cans, is priced the usual way, and we tell you the price before we do it.",
   ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Members on the owner page: payments and the early-cancel rule       */
+/* ------------------------------------------------------------------ */
+
+type Billing = Pick<MemberRecord, "startDate" | "payments">;
+
+/** The k-th payment's due date: the start day, then the same day each month. */
+export const dueDate = (startDate: string, k: number) =>
+  addMonths(startDate, k);
+
+/** Due dates from the start through `until`, inclusive. */
+export function dueDates(startDate: string, until: string): string[] {
+  const out: string[] = [];
+  for (let k = 0; k < 1200; k++) {
+    const d = dueDate(startDate, k);
+    if (d > until) break;
+    out.push(d);
+  }
+  return out;
+}
+
+const isPaid = (m: Billing, due: string) =>
+  m.payments.some((p) => p.due === due);
+
+/** Payments due by `today` that were not paid yet, oldest first. */
+export const unpaidDues = (m: Billing, today: string): string[] =>
+  dueDates(m.startDate, today).filter((d) => !isPaid(m, d));
+
+/** The payment to record next: the oldest unpaid one, or the next one ahead. */
+export function nextDue(m: Billing): string {
+  for (let k = 0; k < 1200; k++) {
+    const d = dueDate(m.startDate, k);
+    if (!isPaid(m, d)) return d;
+  }
+  return dueDate(m.startDate, 1200);
+}
+
+/**
+ * The last day covered by payments made in a row from the start, or null
+ * when the first month is not paid yet.
+ */
+export function paidThrough(m: Billing): string | null {
+  let k = 0;
+  while (k < 1200 && isPaid(m, dueDate(m.startDate, k))) k += 1;
+  return k === 0 ? null : addDays(dueDate(m.startDate, k), -1);
+}
+
+/** Days of one kind of member visit from `from` to `to`, the first visit included. */
+export function memberVisitDates(
+  v: Pick<MemberVisit, "firstDate" | "everyWeeks">,
+  from: string,
+  to: string,
+): string[] {
+  const first =
+    v.firstDate >= from && v.firstDate <= to ? [v.firstDate] : [];
+  return [...first, ...repeatDates(v.firstDate, v.everyWeeks, from, to)];
+}
+
+export type EarlyCancel = {
+  /** Still in the first 12 months, when the rule applies. */
+  firstYear: boolean;
+  /** Each kind of visit on the calendar so far, and its plan price. */
+  lines: { label: string; count: number; each: number; total: number }[];
+  /** What those visits cost on repeat plans. */
+  worth: number;
+  /** Everything the member paid. */
+  paid: number;
+  /** What they owe if they stop today: worth minus paid, never below 0. */
+  owed: number;
+};
+
+/**
+ * The early-cancel rule if a member stops on `today`: in the first 12
+ * months, add up what the visits on the calendar so far (today included)
+ * cost on repeat plans; anything above what they paid is owed. The owner
+ * checks the visits really happened before asking for it.
+ */
+export function earlyCancel(
+  m: Pick<MemberRecord, "startDate" | "payments" | "visits">,
+  today: string,
+): EarlyCancel {
+  const firstYear = today < addMonths(m.startDate, 12);
+  const lines = m.visits.map((v) => {
+    const count = memberVisitDates(v, v.firstDate, today).length;
+    return { label: v.label, count, each: v.value, total: count * v.value };
+  });
+  const worth = lines.reduce((s, l) => s + l.total, 0);
+  const paid = Math.round(m.payments.reduce((s, p) => s + p.amount, 0) * 100) / 100;
+  return {
+    firstYear,
+    lines,
+    worth,
+    paid,
+    owed: firstYear ? Math.max(0, Math.round((worth - paid) * 100) / 100) : 0,
+  };
 }

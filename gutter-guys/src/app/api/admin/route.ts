@@ -27,6 +27,15 @@ import {
 } from "@/lib/gifts";
 import { ownerPassword } from "@/lib/bookingStatus";
 import {
+  memberSchema,
+  ownerAddMember,
+  ownerMemberPaid,
+  ownerMembers,
+  ownerMemberUndoPaid,
+  ownerRemoveMember,
+  ownerStopMember,
+} from "@/lib/members";
+import {
   REVIEWS_TAG,
   addReview,
   ownerReviews,
@@ -62,6 +71,13 @@ import {
  *   addGift    { amount, to, from, message?, buyerPhone, paid }
  *   useGift    { code, amount, date }
  *   removeGift { code }
+ *   members                       -> every home care member
+ *   addMember  { name, phone, email?, street, city, zip, sqft, stories,
+ *                visits: [{ date, time }], agreed, notes? }
+ *   memberPaid { id, amount, date, how }
+ *   memberUndoPaid { id }         -> takes off the last payment
+ *   stopMember { id, owed }
+ *   removeMember { id }
  */
 export async function POST(request: Request) {
   await connection();
@@ -200,6 +216,38 @@ export async function POST(request: Request) {
       }
       case "removeGift": {
         const r = await removeGift(deps.store, String(body.code ?? ""));
+        return json(r, r.ok ? 200 : 404);
+      }
+      case "members":
+        return json({ ok: true, members: await ownerMembers(deps) });
+      case "addMember": {
+        const parsed = memberSchema.safeParse(body);
+        if (!parsed.success)
+          return json(
+            {
+              ok: false,
+              error: "invalid",
+              message: parsed.error.issues[0]?.message,
+            },
+            400,
+          );
+        const r = await ownerAddMember(deps, parsed.data);
+        return json(r, r.ok ? 200 : 400);
+      }
+      case "memberPaid": {
+        const r = await ownerMemberPaid(deps, body);
+        return json(r, r.ok ? 200 : 400);
+      }
+      case "memberUndoPaid": {
+        const r = await ownerMemberUndoPaid(deps, String(body.id ?? ""));
+        return json(r, r.ok ? 200 : 404);
+      }
+      case "stopMember": {
+        const r = await ownerStopMember(deps, body);
+        return json(r, r.ok ? 200 : 400);
+      }
+      case "removeMember": {
+        const r = await ownerRemoveMember(deps, String(body.id ?? ""));
         return json(r, r.ok ? 200 : 404);
       }
       case "removeReview": {

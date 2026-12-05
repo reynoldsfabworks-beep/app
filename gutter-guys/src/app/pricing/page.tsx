@@ -4,6 +4,7 @@ import { homeZones, offers, tripFees } from "@config/offers";
 import { enabledServices } from "@config/services";
 import { BlockView } from "@/components/content/Blocks";
 import { FaqList } from "@/components/content/FaqList";
+import { MembershipNote } from "@/components/content/MembershipNote";
 import { WaysToSave } from "@/components/content/WaysToSave";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
@@ -22,6 +23,7 @@ import {
   rateLine,
 } from "@/lib/format";
 import { dollars, fromPrice, priceLines } from "@/lib/jobPrice";
+import { membershipShown } from "@/lib/membership";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 import { zoneMiles } from "@/lib/zipZones";
@@ -266,6 +268,16 @@ export default function PricingPage() {
               See every repeat plan and what each visit costs
             </Link>
           </p>
+        </Section>
+      ) : null}
+
+      {membershipShown() ? (
+        <Section
+          id="membership"
+          heading="Is there a monthly option?"
+          tone={nextTone()}
+        >
+          <MembershipNote className="max-w-3xl text-lg" />
         </Section>
       ) : null}
 

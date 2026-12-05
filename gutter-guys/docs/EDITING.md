@@ -17,12 +17,16 @@ Go to `https://thegutter-guys.com/admin` on your phone and sign in.
 | Drive the day's jobs in order | **Route for the day** next to the date (opens Google Maps) |
 | Rebook customers who asked for a reminder | **Due again**, **Send text**, then **Sent** (shows from 3 weeks before the job is due) |
 | Add a customer who asked in person for a reminder | **Due again**, **Add a customer who asked you in person** |
-| Thank a customer, send the total and how to pay | **Job done** under the job (opens a text) |
+| Thank a customer, send the total and how to pay | **Job done** under the job (opens a text). For a home with two or more jobs or plans, it also mentions the home care membership |
 | Use a referral credit on a job booked by phone | **Referral credits**, take 10% off, tap **Used one** |
 | See the month at a glance | The line under the heading: jobs booked online this month and what repeat plans bring in |
 | Stop a customer's repeat plan | **Repeat plans**, **Stop plan** |
 | Ask for a Google review | **Recent jobs**, **Ask for a review** (opens a text) |
 | Take time off, or block a job you booked by phone | **Block time off** |
+| Add a home care member who called or texted to join | **Members** tab, **Add a member**, then **Text the welcome note** (it asks them to reply YES to the rules) |
+| See who has paid this month, record a payment | **Members** tab: the line at the top, then **Record payment** under the member (**Receipt text** sends a thank-you) |
+| Remind a member to pay | **Members** tab, **Payment reminder text** (shows when a payment is late) |
+| Stop a membership | **Members** tab, **Stop membership**: it shows what they owe under the early-cancel rule; change it if a visit was skipped |
 | Add a customer review | **Reviews** tab, fill in the form, **Add review** |
 | Take a review down | **Reviews** tab, **Remove** under it |
 

@@ -106,9 +106,14 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 - **Home care membership is live on the branch:** $109 a month and the
   early-cancel rule (approved Dec 5, 2026). No card processor: people call
   or text to join and pay you monthly in cash or another way you agree on.
-  What to do when someone joins or stops is in `docs/MEMBERSHIP.md`. Have
-  a lawyer read its rules once when you can (`docs/LEGAL_REVIEW.md`
-  section 19).
+  The owner page has a **Members** tab: add a member and their visits go
+  on your calendar, record payments, send reminder and receipt texts, and
+  stop a membership with the early-cancel amount worked out. Steps in
+  `docs/MEMBERSHIP.md`. Have a lawyer read its rules once when you can
+  (`docs/LEGAL_REVIEW.md` section 19).
+- **Waiting on you:** a bigger-home membership price (for example about
+  $125 a month for homes up to 3,000 sq ft). Not added until you pick the
+  number.
 
 ## Before launch
 

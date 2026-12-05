@@ -5,6 +5,7 @@ import { beforeAfter, jobPhotos } from "@config/photos";
 import { enabledServices, getService } from "@config/services";
 import { Sections } from "@/components/content/Blocks";
 import { FaqList } from "@/components/content/FaqList";
+import { MembershipNote } from "@/components/content/MembershipNote";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { ServicesGrid } from "@/components/home/ServicesGrid";
 import { CtaBand } from "@/components/layout/CtaBand";
@@ -156,6 +157,7 @@ export default async function ServicePage({
             ) : null}
           </div>
         </div>
+        <MembershipNote service={service.slug} className="mt-8 max-w-3xl text-lg" />
       </Section>
 
       <Section

@@ -917,6 +917,8 @@ export type MembershipVisit = {
   qty?: number;
   /** Plain words for the page, e.g. "Gutter cleaning, twice a year". */
   label: string;
+  /** A few words for texts, e.g. "gutters". */
+  short: string;
 };
 
 /**
@@ -943,24 +945,28 @@ export const membership: {
       offer: "gutter-cleaning",
       plan: "twice-a-year",
       label: "Gutter cleaning, twice a year",
+      short: "gutters",
     },
     {
       offer: "window-cleaning",
       plan: "twice-a-year",
       qty: 20,
       label: "Window cleaning inside and out, up to 20 windows, twice a year",
+      short: "windows inside and out",
     },
     {
       offer: "dryer-vent-cleaning",
       plan: "yearly",
       qty: 1,
       label: "Dryer vent cleaning, once a year",
+      short: "dryer vent",
     },
     {
       offer: "trash-can-cleaning",
       plan: "every-4-weeks",
       qty: 3,
       label: "Trash can cleaning, up to 3 cans, every 4 weeks",
+      short: "trash cans",
     },
   ],
 };

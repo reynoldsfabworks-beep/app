@@ -39,7 +39,10 @@ export const prepaidUntil = (firstDate: string, visits: number, everyWeeks: numb
 export const isPrepaid = (plan: PlanRecord, date: string) =>
   Boolean(plan.prepaid && date <= plan.prepaid.until);
 
-/** Other active plans at the same home. */
+/**
+ * Other active plans at the same home. A member's visits are not plans
+ * here: the membership price already covers them.
+ */
 export async function plansAtHome(
   store: Store,
   home: { street: string; zip: string },
@@ -47,7 +50,7 @@ export async function plansAtHome(
 ): Promise<PlanRecord[]> {
   const key = homeKey(home);
   return (await store.listPlans()).filter(
-    (p) => p.id !== exceptId && homeKey(p.customer) === key,
+    (p) => p.id !== exceptId && !p.member && homeKey(p.customer) === key,
   );
 }
 

@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { business, type Booking } from "@config/business";
-import { homeZones } from "@config/offers";
+import { homeZones, membership } from "@config/offers";
 import {
   addDays,
   addMonths,
@@ -29,12 +29,26 @@ import {
   type VisitData,
 } from "./bookingSchema";
 import {
+  homeKey,
   isPrepaid,
   removeSecondPlanSaving,
   unusedPrepaid,
 } from "./homePlans";
 import { dollars, formatMinutes, getOffer, planAllowed } from "./jobPrice";
-import type { DayEntry, PlanRecord, Store, VisitRecord } from "./store";
+import {
+  memberVisitDates,
+  membershipCovers,
+  membershipMisfit,
+  membershipShown,
+  unpaidDues,
+} from "./membership";
+import type {
+  DayEntry,
+  MemberRecord,
+  PlanRecord,
+  Store,
+  VisitRecord,
+} from "./store";
 import { absoluteUrl } from "./site";
 import { ownerReferrals, undoReferrals, type OwnerReferral } from "./referrals";
 import { zipZone } from "./zipZones";
@@ -62,11 +76,11 @@ export type Deps = {
   /** Sends one email. Never throws; false when it was not sent. */
   notify: (m: Notice) => Promise<boolean>;
   now: () => number;
-  /** Random id for a visit ("v_...") or time off ("b_..."). */
-  newId: (prefix: "v" | "b" | "r") => string;
+  /** Random id for a visit ("v_..."), time off ("b_..."), a referral ("r_...") or a member ("m_..."). */
+  newId: (prefix: "v" | "b" | "r" | "m") => string;
 };
 
-export const newId = (prefix: "v" | "b" | "r") =>
+export const newId = (prefix: "v" | "b" | "r" | "m") =>
   `${prefix}_${randomBytes(10).toString("hex")}`;
 
 export const settings = (): Booking => {
@@ -117,6 +131,11 @@ export type Repeat = {
 };
 
 /** Repeat visits of every active plan from `from` to `to`. */
+/**
+ * Repeat visits of plans from `from` to `to`. A plan's first visit is a
+ * booked visit of its own, so it is left out, except for a member's
+ * visits, which have no booked first visit.
+ */
 export function planRepeats(
   plans: PlanRecord[],
   from: string,
@@ -124,7 +143,10 @@ export function planRepeats(
   timeZone: string,
 ): Repeat[] {
   return plans.flatMap((plan) =>
-    repeatDates(plan.firstDate, plan.everyWeeks, from, to).map((date) => {
+    (plan.member
+      ? memberVisitDates(plan, from, to)
+      : repeatDates(plan.firstDate, plan.everyWeeks, from, to)
+    ).map((date) => {
       const start = zonedTimeToUtc(date, plan.time, timeZone);
       return { plan, date, start, end: start + plan.heldMinutes * 60_000 };
     }),
@@ -648,7 +670,18 @@ export type OwnerVisit = {
      * with a booking link, offered in the "Job done" text.
      */
     planPitch?: { label: string; factor: number; link: string };
+    /** The home care membership, for homes with two or more jobs or plans. */
+    memberPitch?: MemberPitch;
   };
+};
+
+/** The home care membership in a "Job done" text. */
+export type MemberPitch = {
+  monthly: number;
+  /** "gutters, windows inside and out, dryer vent and trash cans" */
+  covers: string;
+  maxSqft: number;
+  link: string;
 };
 
 /** A repeat visit of a plan. Not stored on its own: it repeats from the first visit. */
@@ -669,6 +702,13 @@ export type OwnerRepeat = {
   /** The job's name and what the customer should get ready, for the reminder text. */
   job?: string;
   prep?: string;
+  /**
+   * A home care member's visit: nothing to collect for the visit itself.
+   * `due` is any monthly payment due by that day and not paid yet.
+   */
+  member?: { due: number };
+  /** The home care membership, for homes with two or more plans. */
+  memberPitch?: MemberPitch;
 };
 
 /** An active repeat plan, for the owner's list of plans. */
@@ -735,7 +775,47 @@ function planPitch(
   };
 }
 
-function ownerVisit(v: VisitRecord, tz: string): OwnerVisit {
+/**
+ * Offers the membership in the "Job done" text to homes that are not
+ * members and have two or more jobs or plans on record, within reach.
+ */
+function memberPitcher(
+  visits: VisitRecord[],
+  plans: PlanRecord[],
+  members: MemberRecord[],
+): (home: { street: string; zip: string }) => MemberPitch | undefined {
+  if (!membership || !membershipShown()) return () => undefined;
+  const memberHomes = new Set(members.map(homeKey));
+  const work = new Map<string, Set<string>>();
+  const count = (home: string, what: string) =>
+    work.set(home, (work.get(home) ?? new Set<string>()).add(what));
+  // A plan's first visit and the plan count once.
+  for (const v of visits)
+    if (v.job) count(homeKey(v), v.job.plan ? planIdFor(v.id) : v.id);
+  for (const p of plans) if (!p.member) count(homeKey(p.customer), p.id);
+  const pitch: MemberPitch = {
+    monthly: membership.monthly,
+    covers: membershipCovers(),
+    maxSqft: membership.maxSqft,
+    // The membership page (pages.membership.path).
+    link: absoluteUrl("/membership"),
+  };
+  return (home) => {
+    const key = homeKey(home);
+    if (memberHomes.has(key) || (work.get(key)?.size ?? 0) < 2)
+      return undefined;
+    // Only the distance matters here; the text names the home size.
+    if (membershipMisfit({ sqft: 0, stories: 1, zip: home.zip }))
+      return undefined;
+    return pitch;
+  };
+}
+
+function ownerVisit(
+  v: VisitRecord,
+  tz: string,
+  memberPitch?: MemberPitch,
+): OwnerVisit {
   const pitch =
     v.job && !v.job.plan ? planPitch(v.job.offer, v.zip) : undefined;
   return {
@@ -778,6 +858,7 @@ function ownerVisit(v: VisitRecord, tz: string): OwnerVisit {
               ? { prep: getOffer(v.job.offer)?.prep }
               : {}),
             ...(pitch ? { planPitch: pitch } : {}),
+            ...(memberPitch ? { memberPitch } : {}),
           },
         }
       : {}),
@@ -822,6 +903,9 @@ export type OwnerMonth = {
   booked: number;
   /** What the active repeat plans bring in, on average, each month. */
   plansMonthly: number;
+  /** Active home care members, and what they pay each month together. */
+  members: number;
+  membersMonthly: number;
 };
 
 /** Average visits a month for a plan that repeats every `weeks` weeks. */
@@ -866,13 +950,17 @@ async function dueReminders(
 export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
   const b = settings();
   const today = localParts(deps.now(), b.timeZone).date;
-  const [days, past, plans, reminders, referrals] = await Promise.all([
-    busyOn(deps.store, today, addDays(today, OWNER_DAYS_AHEAD)),
-    busyOn(deps.store, addDays(today, -b.keepDays), addDays(today, -1)),
-    deps.store.listPlans(),
-    dueReminders(deps, today),
-    ownerReferrals(deps.store, deps.now()),
-  ]);
+  const [days, past, plans, reminders, referrals, allMembers] =
+    await Promise.all([
+      busyOn(deps.store, today, addDays(today, OWNER_DAYS_AHEAD)),
+      busyOn(deps.store, addDays(today, -b.keepDays), addDays(today, -1)),
+      deps.store.listPlans(),
+      dueReminders(deps, today),
+      ownerReferrals(deps.store, deps.now()),
+      deps.store.listMembers(),
+    ]);
+  const members = allMembers.filter((m) => !m.stopped);
+  const memberById = new Map(members.map((m) => [m.id, m]));
   const visitIds = [...Object.values(days), ...Object.values(past)].flatMap(
     (d) =>
       Object.entries(d)
@@ -884,6 +972,8 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
       .filter((v): v is VisitRecord => v !== null)
       .map((v) => [v.id, v]),
   );
+
+  const pitchFor = memberPitcher([...records.values()], plans, members);
 
   const byDate = new Map<string, (OwnerVisit | OwnerBlock | OwnerRepeat)[]>();
   const add = (date: string, item: OwnerVisit | OwnerBlock | OwnerRepeat) =>
@@ -903,7 +993,7 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
         continue;
       }
       const v = records.get(id);
-      if (v) add(date, ownerVisit(v, b.timeZone));
+      if (v) add(date, ownerVisit(v, b.timeZone, pitchFor(v)));
     }
   }
   for (const r of planRepeats(
@@ -912,6 +1002,10 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
     addDays(today, OWNER_REPEAT_DAYS),
     b.timeZone,
   )) {
+    const m = r.plan.member ? memberById.get(r.plan.member) : undefined;
+    // A member's visits are deleted when they stop; skip any left behind.
+    if (r.plan.member && !m) continue;
+    const pitch = m ? undefined : pitchFor(r.plan.customer);
     add(r.date, {
       kind: "repeat",
       id: r.plan.id,
@@ -927,10 +1021,18 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
       name: r.plan.customer.name,
       phone: r.plan.customer.phone,
       address: addressOf(r.plan.customer),
-      plan: `${r.plan.name}, ${r.plan.label.toLowerCase()}`,
-      ...(isPrepaid(r.plan, r.date)
-        ? { total: 0, prepaid: true }
-        : { total: r.plan.perVisit }),
+      plan: m
+        ? `Member: ${m.visits.find((x) => x.planId === r.plan.id)?.label ?? r.plan.name}`
+        : `${r.plan.name}, ${r.plan.label.toLowerCase()}`,
+      ...(m
+        ? {
+            total: 0,
+            member: { due: unpaidDues(m, r.date).length * m.monthly },
+          }
+        : isPrepaid(r.plan, r.date)
+          ? { total: 0, prepaid: true }
+          : { total: r.plan.perVisit }),
+      ...(pitch ? { memberPitch: pitch } : {}),
       job: r.plan.name,
       ...(getOffer(r.plan.offer)?.prep
         ? { prep: getOffer(r.plan.offer)?.prep }
@@ -943,7 +1045,7 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
     .map((id) => records.get(id))
     .filter((v): v is VisitRecord => v !== undefined)
     .sort((x, y) => y.start - x.start)
-    .map((v) => ownerVisit(v, b.timeZone));
+    .map((v) => ownerVisit(v, b.timeZone, pitchFor(v)));
 
   return {
     days: [...byDate]
@@ -955,6 +1057,7 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
       })),
     recent,
     plans: plans
+      .filter((p) => !p.member)
       .sort((x, y) => x.createdAt - y.createdAt)
       .map((p) => ({
         id: p.id,
@@ -980,7 +1083,7 @@ export async function ownerCalendar(deps: Deps): Promise<OwnerCalendar> {
       })),
     ...reminders,
     referrals,
-    month: monthSummary(today, [...records.values()], plans),
+    month: monthSummary(today, [...records.values()], plans, members),
   };
 }
 
@@ -989,6 +1092,7 @@ function monthSummary(
   today: string,
   visits: VisitRecord[],
   plans: PlanRecord[],
+  members: MemberRecord[],
 ): OwnerMonth {
   const thisMonth = visits.filter(
     (v) => v.job && v.date.slice(0, 7) === today.slice(0, 7),
@@ -1000,6 +1104,8 @@ function monthSummary(
     plansMonthly: Math.round(
       plans.reduce((sum, p) => sum + p.perVisit * perMonth(p.everyWeeks), 0),
     ),
+    members: members.length,
+    membersMonthly: members.reduce((sum, m) => sum + m.monthly, 0),
   };
 }
 
@@ -1055,7 +1161,8 @@ export async function ownerStopPlan(
 ): Promise<{ ok: boolean; notes?: string[] }> {
   if (!/^p_[0-9a-f]{20}$/.test(id)) return { ok: false };
   const plan = await deps.store.getPlan(id);
-  if (!plan) return { ok: false };
+  // A member's visits stop with the membership, on the Members tab.
+  if (!plan || plan.member) return { ok: false };
   return { ok: true, notes: await stopPlan(deps, plan, "owner") };
 }
 

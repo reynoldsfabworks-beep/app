@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { business } from "@config/business";
-import { offers, referral } from "@config/offers";
+import { membership, offers, referral } from "@config/offers";
 import { addDays, formatDay, formatMonth, localParts } from "@/lib/booking";
 import { dollars } from "@/lib/jobPrice";
 import {
@@ -16,6 +16,7 @@ import {
   telOf,
 } from "@/lib/ownerTexts";
 import type {
+  MemberPitch,
   OwnerBlock,
   OwnerCalendar,
   OwnerDay,
@@ -27,6 +28,7 @@ import type {
 } from "@/lib/visits";
 import type { OwnerReferral } from "@/lib/referrals";
 import { AdminGifts } from "./AdminGifts";
+import { AdminMembers } from "./AdminMembers";
 import { AdminReviews } from "./AdminReviews";
 import {
   cardClass,
@@ -55,7 +57,7 @@ const timeLabel = (t: string) => {
 };
 
 type Phase = "checking" | "signed-out" | "ready" | "not-set-up";
-type View = "calendar" | "reviews" | "gifts";
+type View = "calendar" | "members" | "reviews" | "gifts";
 
 const tz = () => business.booking?.timeZone ?? "America/Los_Angeles";
 const todayLocal = () => localParts(Date.now(), tz()).date;
@@ -124,6 +126,20 @@ function sample(): OwnerCalendar {
     total: 35,
     job: "Trash can cleaning",
   };
+  const memberVisit: OwnerRepeat = {
+    kind: "repeat",
+    id: "sample-member",
+    date: d(3),
+    start: 1,
+    when: "10 am to 12 pm",
+    name: "Member Customer",
+    phone: "(510) 555-0104",
+    address: "7 Sample Way, Newark, CA 94560",
+    plan: "Member: Trash can cleaning, up to 3 cans, every 4 weeks",
+    total: 0,
+    member: { due: membership?.monthly ?? 0 },
+    job: "Trash can cleaning",
+  };
   const days: OwnerDay[] = [
     {
       date: d(1),
@@ -143,7 +159,11 @@ function sample(): OwnerCalendar {
       day: formatDay(d(2)),
       items: [block(2, "All day", "Day off")],
     },
-    { date: d(3), day: formatDay(d(3)), items: [repeat] },
+    {
+      date: d(3),
+      day: formatDay(d(3)),
+      items: membership ? [repeat, memberVisit] : [repeat],
+    },
     {
       date: d(4),
       day: formatDay(d(4)),
@@ -194,6 +214,8 @@ function sample(): OwnerCalendar {
     jobs: 3,
     booked: 742,
     plansMonthly: 38,
+    members: membership ? 1 : 0,
+    membersMonthly: membership?.monthly ?? 0,
   };
   return {
     days,
@@ -512,6 +534,7 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
           className="flex flex-wrap gap-2"
         >
           {tab("calendar", "Calendar")}
+          {membership ? tab("members", "Members") : null}
           {tab("reviews", "Reviews")}
           {tab("gifts", "Gift certificates")}
         </div>
@@ -524,7 +547,9 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
         </button>
       </div>
 
-      {view === "reviews" ? (
+      {view === "members" ? (
+        <AdminMembers demo={demo} onSignedOut={onReviewsSignedOut} />
+      ) : view === "reviews" ? (
         <AdminReviews demo={demo} onSignedOut={onReviewsSignedOut} />
       ) : view === "gifts" ? (
         <AdminGifts demo={demo} onSignedOut={onReviewsSignedOut} />
@@ -660,6 +685,7 @@ function ReadyTexts({
   prep,
   total,
   plan,
+  member,
 }: {
   name: string;
   phone: string;
@@ -671,6 +697,8 @@ function ReadyTexts({
   total?: number;
   /** For a one-time job: a plan to offer in the "Job done" text. */
   plan?: { label: string; factor: number; link: string };
+  /** For a home with two or more jobs or plans: the membership. */
+  member?: MemberPitch;
 }) {
   const reminder = reminderText({
     name,
@@ -691,7 +719,7 @@ function ReadyTexts({
         On my way
       </a>
       <a
-        href={smsHref(phone, jobDoneText({ name, total, plan }))}
+        href={smsHref(phone, jobDoneText({ name, total, plan, member }))}
         className="font-semibold underline"
       >
         Job done
@@ -792,6 +820,7 @@ function VisitItem({
           prep={v.job?.prep}
           total={v.job?.prepaid ? v.job.prepaid.total : v.job?.total}
           plan={v.job?.planPitch}
+          member={v.job?.memberPitch}
         />
         {v.email ? (
           <a href={`mailto:${v.email}`} className="font-semibold underline">
@@ -847,8 +876,12 @@ function RepeatItem({ r }: { r: OwnerRepeat }) {
       <p className="font-display text-lg">
         {r.when}{" "}
         <span className="font-sans text-base font-semibold">
-          · Plan visit,{" "}
-          {r.prepaid ? "paid up front" : dollars(r.total)}
+          ·{" "}
+          {r.member
+            ? r.member.due > 0
+              ? `Member visit, collect ${dollars(r.member.due)} membership payment`
+              : "Member visit, nothing to collect"
+            : `Plan visit, ${r.prepaid ? "paid up front" : dollars(r.total)}`}
         </span>
       </p>
       <p className="mt-1 text-lg font-semibold">{r.name}</p>
@@ -876,7 +909,8 @@ function RepeatItem({ r }: { r: OwnerRepeat }) {
           when={r.when}
           job={r.job ?? "visit"}
           prep={r.prep}
-          total={r.prepaid ? undefined : r.total}
+          total={r.prepaid || r.member ? undefined : r.total}
+          member={r.memberPitch}
         />
       </p>
     </li>
@@ -1158,6 +1192,9 @@ function MonthLine({ m }: { m: OwnerMonth }) {
       {m.jobs === 1 ? "job" : "jobs"}, {dollars(m.booked)} booked
       {m.plansMonthly > 0
         ? `. Repeat plans bring in about ${dollars(m.plansMonthly)} a month`
+        : ""}
+      {m.members > 0
+        ? `. ${m.members} home care ${m.members === 1 ? "member pays" : "members pay"} ${dollars(m.membersMonthly)} a month`
         : ""}
       .
     </p>

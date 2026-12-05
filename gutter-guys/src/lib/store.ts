@@ -22,6 +22,10 @@ import { randomBytes } from "node:crypto";
  *   gg:gifts        hash of gift certificates the owner issued, by code. They
  *                   never expire (California Civil Code section 1749.5); the
  *                   owner deletes one when it is refunded or used up.
+ *   gg:members      hash of home care members the owner added, with their
+ *                   payments. A stopped member's visits are deleted; the
+ *                   record stays as a billing record until the owner
+ *                   deletes it.
  */
 
 /** One busy stretch on a day: a booked visit or time the owner blocked. */
@@ -112,6 +116,13 @@ export type PlanRecord = {
    * what was collected, and the date of the last visit it covers.
    */
   prepaid?: { visits: number; perVisit: number; total: number; until: string };
+  /**
+   * The home care member these visits belong to. Member visits cost nothing
+   * each (perVisit is 0: the monthly payment covers them), start on
+   * firstDate itself (there is no booked first visit), and are left out of
+   * the repeat plans list and the second-plan saving.
+   */
+  member?: string;
   customer: {
     name: string;
     phone: string;
@@ -185,6 +196,49 @@ export type GiftRecord = {
   createdAt: number;
 };
 
+/** One kind of visit in a membership, and its calendar plan. */
+export type MemberVisit = {
+  /** Offer id from config/offers.ts. */
+  offer: string;
+  /** "Gutter cleaning, twice a year" */
+  label: string;
+  everyWeeks: number;
+  /** Local date and window start of the first visit of this kind. */
+  firstDate: string;
+  time: string;
+  /** The plan price of one visit for this home, for the early-cancel rule. */
+  value: number;
+  /** The PlanRecord that puts these visits on the calendar. */
+  planId: string;
+};
+
+/** A home care member the owner added. They pay once a month, any way agreed. */
+export type MemberRecord = {
+  /** "m_" plus 20 hex digits. */
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  street: string;
+  city: string;
+  zip: string;
+  sqft: number;
+  stories: number;
+  /** Dollars a month, as agreed when they joined. */
+  monthly: number;
+  /** Day of the first visit. Payments are due that day and the same day each month after. */
+  startDate: string;
+  visits: MemberVisit[];
+  /** Each payment: the due date it pays for, dollars, the day paid and how. */
+  payments: { due: string; amount: number; date: string; how: string }[];
+  /** How they agreed to the rules: "By text". */
+  agreed: string;
+  notes: string;
+  /** Set when they stop: the day, and what they owed under the early-cancel rule. */
+  stopped?: { date: string; owed: number };
+  createdAt: number;
+};
+
 /** A customer review the owner added on the owner page. */
 export type StoredReview = {
   id: string;
@@ -249,6 +303,12 @@ export interface Store {
   putGift(g: GiftRecord): Promise<void>;
   /** True when the gift certificate was there. */
   removeGift(code: string): Promise<boolean>;
+  /** Every home care member, stopped ones included. */
+  listMembers(): Promise<MemberRecord[]>;
+  getMember(id: string): Promise<MemberRecord | null>;
+  putMember(m: MemberRecord): Promise<void>;
+  /** True when the member was there. */
+  removeMember(id: string): Promise<boolean>;
 }
 
 export class StoreError extends Error {
@@ -373,6 +433,15 @@ const isGift = (g: unknown): g is GiftRecord =>
   typeof (g as GiftRecord).amount === "number" &&
   typeof (g as GiftRecord).balance === "number" &&
   Array.isArray((g as GiftRecord).uses);
+
+const isMember = (m: unknown): m is MemberRecord =>
+  typeof m === "object" &&
+  m !== null &&
+  typeof (m as MemberRecord).id === "string" &&
+  typeof (m as MemberRecord).startDate === "string" &&
+  typeof (m as MemberRecord).monthly === "number" &&
+  Array.isArray((m as MemberRecord).visits) &&
+  Array.isArray((m as MemberRecord).payments);
 
 const isReferral = (r: unknown): r is ReferralRecord =>
   typeof r === "object" &&
@@ -567,6 +636,26 @@ export function redisStore(cfg: StoreConfig): Store {
     async removeGift(code) {
       return Number(await run(cfg, ["HDEL", "gg:gifts", code])) > 0;
     },
+    async listMembers() {
+      const flat = await run(cfg, ["HGETALL", "gg:members"]);
+      const list = Array.isArray(flat) ? flat : [];
+      const out: MemberRecord[] = [];
+      for (let j = 1; j < list.length; j += 2) {
+        const m = parse<MemberRecord>(list[j]);
+        if (isMember(m)) out.push(m);
+      }
+      return out;
+    },
+    async getMember(id) {
+      const m = parse<MemberRecord>(await run(cfg, ["HGET", "gg:members", id]));
+      return isMember(m) ? m : null;
+    },
+    async putMember(m) {
+      await run(cfg, ["HSET", "gg:members", m.id, JSON.stringify(m)]);
+    },
+    async removeMember(id) {
+      return Number(await run(cfg, ["HDEL", "gg:members", id])) > 0;
+    },
   };
 }
 
@@ -586,6 +675,7 @@ export function memoryStore(): Store & {
   const reminders = new Map<string, ReminderRecord>();
   const referrals = new Map<string, ReferralRecord>();
   const gifts = new Map<string, GiftRecord>();
+  const members = new Map<string, MemberRecord>();
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
   return {
     dump: () => ({ days, visits }),
@@ -688,6 +778,19 @@ export function memoryStore(): Store & {
     },
     async removeGift(code) {
       return gifts.delete(code);
+    },
+    async listMembers() {
+      return [...members.values()].map(clone);
+    },
+    async getMember(id) {
+      const m = members.get(id);
+      return m ? clone(m) : null;
+    },
+    async putMember(m) {
+      members.set(m.id, clone(m));
+    },
+    async removeMember(id) {
+      return members.delete(id);
     },
   };
 }

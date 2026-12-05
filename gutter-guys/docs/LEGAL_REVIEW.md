@@ -716,7 +716,8 @@ Added December 5, 2026.
   read the rules in `src/lib/membership.ts` once, especially the
   early-cancel rule (members who stop in the first year pay the
   difference if the visits they got are worth more than they paid). Keep
-  a record of each payment. If you ever switch to automatic card charges,
+  a record of each payment (the Members tab on your owner page does). If
+  you ever switch to automatic card charges,
   the whole law applies: ask a lawyer first. See `docs/MEMBERSHIP.md`.
 - **Dumpster and trash enclosure washing.** Wash water from dumpster areas
   is dirty and must never reach a storm drain (section 11; the Bay Area
