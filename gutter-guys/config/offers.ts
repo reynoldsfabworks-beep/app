@@ -900,8 +900,8 @@ export const referral: {
 export const secondPlan: { percent: number } | null = { percent: 5 };
 
 /**
- * Paying for a plan's first year up front (approved by Jacob, Dec 5, 2026;
- * the 5% was Claude's pick). Every visit of the first year costs this much
+ * Paying for a plan's first year up front (approved by Jacob, Dec 5, 2026,
+ * at 5%). Every visit of the first year costs this much
  * less, and the whole year is paid at the first visit. Visits not done yet
  * are refunded if the plan stops. null turns it off.
  */
@@ -921,8 +921,8 @@ export type MembershipVisit = {
 
 /**
  * Home care membership: one monthly charge to a card on file covers a set
- * of visits a year. Jacob said yes to the idea on Dec 5, 2026; the price
- * and the early-cancel rule were Claude's proposal and still need his yes.
+ * of visits a year. Jacob approved the idea, the $109 price and the
+ * early-cancel rule on Dec 5, 2026.
  *
  * It stays hidden on the live site until signUpUrl and manageUrl are both
  * filled in: a card processor's subscription sign-up link and its page

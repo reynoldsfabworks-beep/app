@@ -94,8 +94,8 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     of `/admin` and text them the link. Take money off after each job on
     the same tab.
   - Second plan at the same home: 5% off each plan.
-  - First year paid up front: another 5% off (Claude picked 5%; change
-    `prepayYear` in `config/offers.ts` if you want another number).
+  - First year paid up front: another 5% off (change `prepayYear` in
+    `config/offers.ts` if you want another number).
   - Turnover pointer to the move-in special on `/property-managers`, and
     dumpster-area washing on the storefront and HOA pages (quoted from
     photos; wash water must not reach a storm drain).
@@ -103,10 +103,10 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     trade referral card. Printing is your call.
   - `docs/TRADE_PARTNERS.md` (trade referral swaps) and a weekly
     before-and-after photo routine in `docs/GOOGLE_PROFILE_KIT.md`.
-- **Waiting on you:** the home care membership is built but hidden. Say
-  yes to the price ($109 a month, Claude's proposal) and the early-cancel
-  rule, pick a card processor, have a lawyer check the terms, then add the
-  two links. Steps in `docs/MEMBERSHIP.md`.
+- **Waiting on you:** the home care membership ($109 a month and the
+  early-cancel rule, approved Dec 5, 2026) is built but hidden. Pick a card
+  processor, have a lawyer check the terms, then add the two links. Steps
+  in `docs/MEMBERSHIP.md`.
 
 ## Before launch
 

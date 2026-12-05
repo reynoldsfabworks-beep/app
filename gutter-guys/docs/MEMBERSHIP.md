@@ -1,11 +1,11 @@
 # Home care membership
 
 One monthly charge to the customer's card covers a set of visits a year.
-You said yes to the idea on December 5, 2026. The site has the page and
+You approved it on December 5, 2026, price and early-cancel rule included. The site has the page and
 the rules ready, but **it stays hidden on the live site** until you do the
 steps below. Previews show it so you can read it first.
 
-## What it is now (Claude's proposal, needs your yes)
+## What it is (approved December 5, 2026)
 
 - **$109 a month**, for homes up to 2,000 sq ft and 2 stories.
 - Covers gutter cleaning twice a year, window cleaning inside and out (up
@@ -30,9 +30,7 @@ next to the Join button are in `membershipRules` in
 
 ## Steps to turn it on
 
-1. **Say yes to the price and the early-cancel rule**, or tell Claude what
-   to change.
-2. **Pick a card processor that does subscriptions.** Two easy ones:
+1. **Pick a card processor that does subscriptions.** Two easy ones:
    - **Stripe**: make a Product with a $109 monthly price, then a
      **Payment Link** for it. Turn on "Require customers to accept your
      terms of service" and link it to your terms page. Turn on the
@@ -43,7 +41,7 @@ next to the Join button are in `membershipRules` in
 
    Fees are about 3% of each charge (about $3.20 a month on $109). That
    costs money, so the choice and the sign-up are yours.
-3. **Have a lawyer check it** (see `docs/LEGAL_REVIEW.md` section 19).
+2. **Have a lawyer check it** (see `docs/LEGAL_REVIEW.md` section 19).
    California's automatic renewal law requires:
    - the terms clear and next to the Join button (the page does this);
    - the customer's clear OK to those terms (the processor's checkbox);
@@ -54,7 +52,7 @@ next to the Join button are in `membershipRules` in
    - a reminder once a year of what they pay and how to cancel, and
      notice before any price change (set a yearly reminder for yourself,
      or use the processor's renewal emails).
-4. **Add the two links** to `config/offers.ts`:
+3. **Add the two links** to `config/offers.ts`:
    `signUpUrl` (the Payment Link or checkout link) and `manageUrl` (the
    customer portal or manage link). Or send them to Claude.
 
