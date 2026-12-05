@@ -397,9 +397,33 @@ fine as small jobs. These ones have their own rules:
   - driveway sealcoating
   - larger home repairs
   - stump and tree work
+  - mailbox replacement with a new post set in concrete
 
   Keep each job under $1,000, including materials, with no permit, as
   section 1 explains.
+- **Mailbox repair and replacement** (added December 5, 2026, your
+  request). A single home's mailbox and post is usually well under $1,000.
+  - **Call 811 before you dig a post hole,** at least two working days
+    ahead. California law requires it for any digging (Government Code
+    4216.2), and the call is free. Gas and power lines are often near the
+    curb.
+  - **Curbside boxes must meet Postal Service rules,** or the carrier can
+    skip them. Use a box marked "Approved by the Postmaster General". Set
+    the bottom of the box (or the mail slot) 41 to 45 inches above the
+    road, with the front 6 to 8 inches back from the curb. A custom-built
+    box needs the local postmaster's okay.
+  - **Apartment and HOA cluster mailboxes** belong to the property, but the
+    post office has to approve where they go, and only the Postal Service
+    installs and changes the master lock. Replacing a cluster unit usually
+    passes $1,000 with materials, which needs a license, so quote only
+    repairs under $1,000 on those.
+- **Move-in special** (December 5, 2026, your approval, with 3 trash
+  cans). It says "less than booking each job on its own". That is true at
+  every home size, because the special is priced from your own current
+  prices, and `tests/jobs.test.ts` checks it for homes from 800 to 6,000
+  sq ft. If you raise or cut the single-job prices, the test tells you if
+  the claim stops being true. Never show a made-up "regular price" next
+  to it (B&P Code 17501).
 - **Permanent lighting.** Anything wired into the home's electrical system
   needs a licensed electrician and usually a permit, at any price. Plug-in
   systems avoid that.

@@ -163,21 +163,30 @@ use it;** after that, you fill in the blanks for each client.
   for it directly. If you ever sell gift certificates, California law
   bars expiration dates on most of them (Civil Code section 1749.5).
 
-## 10. The move-in package (your buddy's idea)
+## 10. The move-in special (your buddy's idea): live
+
+**Approved December 5, 2026, with 3 trash cans.** Customers book it
+online like any other job, and it is the first price card on
+`/real-estate`. Hand agents and new owners this link:
+`thegutter-guys.com/book?offer=move-in-special`.
+
+- **$750** for homes up to 2,000 sq ft on one or two stories: gutters, 20
+  windows inside and out, the dryer vent, a two-car driveway and 3 trash
+  cans.
+- Bigger and three-story homes: the gutters are priced by size at 10% off;
+  everything else stays the same. A 3,000 sq ft two-story home comes to
+  $867.
+- More windows, a three-car driveway and more cans cost the same as on
+  their own.
+- Booked separately, the same jobs for a 2,000 sq ft two-story home come
+  to $868, so the special saves the customer $118.
+
+The notes below are how the price was worked out.
+
+### How the price was worked out
 
 New owners want a bunch done at once. With today's website prices, a
 2,000 sq ft two-story home with gutters, windows inside and out (20), the
-dryer vent, a two-car driveway and 2 trash cans adds up to **$848**
-($798 using the same-visit prices for the dryer vent and cans). So
-**$750** is a real deal, about 12% under the separate prices, and still
-about a full day's work for one job.
-
-The real estate page already describes the move-in clean and asks people
-to call or text; it shows no package price. To put a set price on the
-site, say yes to a version like this, and Claude adds it to the booking
-form:
-
-- **Move-in package, from $750**, for homes up to 2,000 sq ft and 2
-  stories: gutters, windows inside and out (up to 20), the dryer vent, a
-  two-car driveway, and 2 trash cans.
-- Bigger homes priced by size, at about 10% under the separate prices.
+dryer vent, a two-car driveway and 2 trash cans added up to $848. You
+asked for 3 cans, which makes it $868, so $750 is about 14% under the
+separate prices, and about a full day's work.

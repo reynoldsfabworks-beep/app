@@ -218,7 +218,7 @@ export const handyman = {
   name: "Handyman Work",
   noun: "handyman work",
   summary:
-    "Repairs, trash can cleaning, dog waste pickup, stump grinding, lighting, gates and more.",
+    "Repairs, mailboxes, trash can cleaning, dog waste pickup, stump grinding, lighting, gates and more.",
   icon: "toolbox" as const,
   groups: [
     {
@@ -236,6 +236,11 @@ export const handyman = {
         {
           name: "Garage door repair and maintenance",
           description: "Repair and upkeep for garage doors and openers.",
+        },
+        {
+          name: "Mailbox repair and replacement",
+          description:
+            "Leaning posts straightened, broken doors and flags fixed, and worn-out mailboxes replaced.",
         },
         {
           name: "Welding repairs",

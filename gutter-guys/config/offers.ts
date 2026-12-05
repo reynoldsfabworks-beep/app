@@ -31,6 +31,12 @@ export type Measure =
   | {
       kind: "home";
       perSqFt: Record<Stories, number>;
+      /**
+       * A set amount added before the per-square-foot price, for packages
+       * whose other jobs do not grow with the home. With it, the price
+       * never goes below the offer's `minimum`.
+       */
+      base?: number;
       /** Work minutes per 1,000 sq ft on one story. */
       minutesPer1000: number;
       /** Multiplies the minutes for taller homes. */
@@ -154,6 +160,25 @@ const windowPlans: Plan[] = [
     factor: 0.85,
   },
 ];
+
+/**
+ * Move-in special (approved by Jacob, December 5, 2026; his friend's idea:
+ * $750, with 3 trash cans). The gutters are priced by the home's size at
+ * 10% off; the rest is the same for every home: 20 windows inside and out,
+ * one dryer vent, a two-car driveway and 3 trash cans. $750 covers homes up
+ * to 2,000 sq ft on one or two stories.
+ *
+ * Booked separately at today's prices, the same jobs for a 2,000 sq ft
+ * two-story home come to $868 (gutters $260, windows $220, dryer vent
+ * $129, driveway $199, cans $60). tests/jobs.test.ts checks the special
+ * always costs less than booking each job on its own.
+ */
+const moveIn = { price: 750, upToSqFt: 2000, gutterFactor: 0.9 };
+const moveInPerSqFt: Record<Stories, number> = {
+  1: p.perSqFt[1] * moveIn.gutterFactor,
+  2: p.perSqFt[2] * moveIn.gutterFactor,
+  3: p.perSqFt[3] * moveIn.gutterFactor,
+};
 
 export const offers: Offer[] = [
   {
@@ -705,6 +730,53 @@ export const offers: Offer[] = [
         factor: 1.4,
       },
     ],
+  },
+  {
+    id: "move-in-special",
+    name: "Move-in special",
+    blurb:
+      "Gutters, 20 windows inside and out, the dryer vent, a two-car driveway and 3 trash cans, in one visit. Less than booking each job on its own.",
+    includes:
+      "Gutters cleaned and downspouts checked, 20 windows washed inside and out, one dryer vent cleared, a two-car driveway pressure washed and 3 trash cans washed, with photos when we finish.",
+    prep: "Please unlock side gates, keep pets in and leave the cans empty. For inside windows and the dryer vent, let us in or put a lockbox code in the notes.",
+    measure: {
+      kind: "home",
+      perSqFt: moveInPerSqFt,
+      base: moveIn.price - moveIn.upToSqFt * moveInPerSqFt[2],
+      // The gutters, as for a gutter cleaning.
+      minutesPer1000: 35,
+      storyFactor: { 1: 1, 2: 1.3, 3: 1.6 },
+    },
+    extras: [
+      {
+        id: "more-windows",
+        label: "More windows, inside and out",
+        price: windowPrice.both,
+        minutes: 8,
+        per: { unit: "window", units: "windows", max: 60, default: 5 },
+        hint: "20 are included. Count each window frame once.",
+      },
+      {
+        id: "three-car-driveway",
+        label: "Three-car driveway instead of two",
+        // The difference between the two sizes in driveway-cleaning.
+        price: 70,
+        minutes: 30,
+      },
+      {
+        id: "more-cans",
+        label: "More trash cans",
+        price: trashCan.withWash,
+        minutes: 10,
+        per: { unit: "can", units: "cans", max: 3, default: 1 },
+        hint: "3 are included.",
+      },
+    ],
+    minimum: moveIn.price,
+    // One setup for the day, then 20 windows (160 min), the dryer vent
+    // (45), the driveway (90) and 3 cans (30). The gutters add their time
+    // by size, as above.
+    baseMinutes: 45 + 160 + 45 + 90 + 30,
   },
 ];
 

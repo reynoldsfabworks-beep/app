@@ -100,9 +100,9 @@ the site:
    (fees of about 3%) and California's automatic renewal law (Business and
    Professions Code 17600 and after) has strict rules on sign-up wording,
    consent and online cancelling. Have a lawyer look before launching.
-2. **Move-in package** (your buddy's idea): one price for the whole
-   outside of a home someone just bought. See the numbers in Claude's
-   reply and in `docs/CONTRACTS_PLAYBOOK.md`.
-3. **Extra savings for a second plan**, for example 5% more off each plan
+2. **Extra savings for a second plan**, for example 5% more off each plan
    when a home has two or more.
-4. **Pay for the year up front** for a lower price.
+3. **Pay for the year up front** for a lower price.
+
+The move-in special (your buddy's idea) is live: see
+`docs/CONTRACTS_PLAYBOOK.md` section 10.

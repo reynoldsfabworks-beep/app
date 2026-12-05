@@ -89,10 +89,10 @@ export const audiences: Audience[] = [
         heading: "Just bought a home? Get it all done at once",
         blocks: [
           p(
-            "New owners often want a fresh start before they settle in. In one trip we can clean the gutters, wash the windows inside and out, clear the dryer vent, pressure wash the driveway and walkways, and wash the trash cans. A housewarming gift from an agent can be booked the same way.",
+            "New owners often want a fresh start before they settle in. The move-in special does it in one visit: the gutters, 20 windows inside and out, the dryer vent, a two-car driveway and 3 trash cans, for less than booking each job on its own. A housewarming gift from an agent can be booked the same way.",
           ),
           p(
-            `${online ? "Book each job online to see each price, or " : ""}${online ? callOrText : `${callOrText[0].toUpperCase()}${callOrText.slice(1)}`} ${phone} with the address and the list, and we plan it all for as few trips as possible.`,
+            `${online ? "Book the move-in special online to see your price, or " : ""}${online ? callOrText : `${callOrText[0].toUpperCase()}${callOrText.slice(1)}`} ${phone} with the address and anything else you need, and we plan it all for as few trips as possible.`,
           ),
         ],
       },
@@ -109,6 +109,7 @@ export const audiences: Audience[] = [
       },
     ],
     offers: existing(
+      "move-in-special",
       "window-cleaning",
       "gutter-cleaning",
       "house-soft-wash",

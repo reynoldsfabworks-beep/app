@@ -80,10 +80,13 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
 - **Service agreement: `docs/SERVICE_AGREEMENT_TEMPLATE.md`.** A draft for
   HOA and property manager contracts. Have a lawyer review it once before
   using it (costs money, your call).
-- **Waiting on your yes:** a set price for the move-in package (your
-  buddy's $750 idea; the math is in `docs/CONTRACTS_PLAYBOOK.md` section
-  10), a monthly membership with autopay, extra savings for a second plan,
-  and the holiday light prices.
+- **Move-in special is live** (approved Dec 5, 2026, with 3 trash cans):
+  $750 for homes up to 2,000 sq ft on one or two stories, booked online.
+  Link for agents: `thegutter-guys.com/book?offer=move-in-special`.
+- **Mailbox repair and replacement** is on the handyman list. Call 811
+  before digging a post hole; see `docs/LEGAL_REVIEW.md` section 14.
+- **Waiting on your yes:** a monthly membership with autopay, extra
+  savings for a second plan, and the holiday light prices.
 
 ## Before launch
 

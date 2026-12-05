@@ -110,7 +110,12 @@ export function quoteJob(
     if (!Number.isFinite(sqft) || sqft < MIN_SQFT || sqft > MAX_SQFT)
       return { ok: false, error: "size" };
     size = `${fmt(sqft)} sq ft, ${plural(stories, "story", "stories")}`;
-    lines.push({ label: offer.name, amount: money(sqft * m.perSqFt[stories]) });
+    // A package (with a base) shows its own price, never a minimum line.
+    const amount = money((m.base ?? 0) + sqft * m.perSqFt[stories]);
+    lines.push({
+      label: offer.name,
+      amount: m.base === undefined ? amount : Math.max(offer.minimum, amount),
+    });
     minutes += (m.minutesPer1000 * sqft * m.storyFactor[stories]) / 1000;
   } else if (m.kind === "choice") {
     const opt = m.options.find((o) => o.id === input.option);
@@ -235,7 +240,7 @@ export function fromPrice(offer: Offer): number {
   const m = offer.measure;
   const base =
     m.kind === "home"
-      ? Math.min(...Object.values(m.perSqFt)) * 1000
+      ? (m.base ?? 0) + Math.min(...Object.values(m.perSqFt)) * 1000
       : m.kind === "choice"
         ? Math.min(...m.options.map((o) => o.price))
         : m.kind === "hours"
@@ -281,7 +286,16 @@ const pctOff = (factor: number) => `${Math.round((1 - factor) * 100)}% off`;
 export function priceLines(offer: Offer): PriceLines {
   const m = offer.measure;
   const basis: string[] = [];
-  if (m.kind === "home")
+  if (m.kind === "home" && m.base !== undefined) {
+    // Packages: the set price, and up to what size it holds on two stories.
+    const upTo =
+      Math.floor(Math.round((offer.minimum - m.base) / m.perSqFt[2]) / 100) *
+      100;
+    basis.push(
+      `${dollars(offer.minimum)} for homes up to ${fmt(upTo)} sq ft on one or two stories`,
+      "Bigger and three-story homes are priced by size, shown when you book",
+    );
+  } else if (m.kind === "home")
     basis.push(
       `${priceText(m.perSqFt[1])} per square foot of the home for one story, ${priceText(m.perSqFt[2])} for two and ${priceText(m.perSqFt[3])} for three`,
     );
@@ -297,7 +311,8 @@ export function priceLines(offer: Offer): PriceLines {
     basis.push(
       `${dollars(m.rate)} per hour, ${plural(m.min, "hour", "hours")} or more`,
     );
-  if (!offer.planOnly) basis.push(`Smallest visit ${dollars(offer.minimum)}`);
+  if (!offer.planOnly && !(m.kind === "home" && m.base !== undefined))
+    basis.push(`Smallest visit ${dollars(offer.minimum)}`);
   const unitOf = m.kind === "count" ? m.unit : "";
   const extras = offer.extras.map(
     (e) =>

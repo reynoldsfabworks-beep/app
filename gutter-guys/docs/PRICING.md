@@ -81,6 +81,7 @@ Why a few of these are where they are:
 | Trash cans every 4 weeks | 25% off each visit ($15 a can) | `plans` |
 | Dog waste every 2 weeks | Costs 1.4 times a weekly visit, since more builds up | `plans` |
 | Neighbor deal | $20 off each home when a neighbor in the same ZIP code books the same day through the customer's link | `neighborDiscount` (0 turns it off) |
+| Move-in special (approved Dec 5, 2026) | $750 for homes up to 2,000 sq ft on 1 or 2 stories: gutters, 20 windows inside and out, the dryer vent, a two-car driveway and 3 trash cans. Bigger and 3-story homes: the gutters are priced by size at 10% off, the rest stays the same. Booked separately for a 2,000 sq ft two-story home, the same jobs cost $868. More windows ($11 each), a three-car driveway (+$70) and more cans ($10 each) cost the same as on their own | `moveIn` in `config/offers.ts` |
 
 A repeat plan is booked one visit at a time: the customer books the first
 visit, and each later one shows on your owner page as a repeat. Nobody is

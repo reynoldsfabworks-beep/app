@@ -438,3 +438,67 @@ describe("same-visit extras", () => {
     expect(sameVisitExtras(solar)).toEqual([]);
   });
 });
+
+describe("move-in special", () => {
+  const offer = offers.find((o) => o.id === "move-in-special")!;
+  const total = (input: JobInput) => {
+    const q = quoteJob(input);
+    if (!q.ok) throw new Error(q.error);
+    return q.quote;
+  };
+  const special = (sqft: number, stories: number) =>
+    total({ offer: offer.id, sqft, stories, extras: {} });
+  const separately = (sqft: number, stories: number) =>
+    total({ offer: "gutter-cleaning", sqft, stories, extras: {} }).total +
+    total({ offer: "window-cleaning", qty: 20, extras: {} }).total +
+    total({ offer: "dryer-vent-cleaning", qty: 1, extras: {} }).total +
+    total({ offer: "driveway-cleaning", option: "two-car", extras: {} })
+      .total +
+    total({ offer: "trash-can-cleaning", qty: 3, extras: {} }).total;
+
+  it("is $750 for homes up to 2,000 sq ft on one or two stories", () => {
+    for (const [sqft, stories] of [
+      [1000, 1],
+      [1500, 2],
+      [2000, 1],
+      [2000, 2],
+    ]) {
+      const q = special(sqft, stories);
+      expect(q.total, `${sqft} ${stories}`).toBe(750);
+      expect(q.minimumApplied).toBe(false);
+      expect(q.lines).toHaveLength(1);
+    }
+    expect(fromPrice(offer)).toBe(750);
+    expect(priceLines(offer).basis[0]).toBe(
+      "$750 for homes up to 2,000 sq ft on one or two stories",
+    );
+    expect(separately(2000, 2)).toBe(868);
+  });
+
+  it("always costs less than booking each job on its own", () => {
+    for (let sqft = 800; sqft <= 6000; sqft += 100)
+      for (const stories of [1, 2, 3])
+        expect(
+          special(sqft, stories).total,
+          `${sqft} sq ft, ${stories} stories`,
+        ).toBeLessThan(separately(sqft, stories));
+    expect(special(3000, 2).total).toBeGreaterThan(750);
+  });
+
+  it("charges the single-job price for anything more", () => {
+    const extra = (id: string) => offer.extras.find((e) => e.id === id)!;
+    const windows = offers.find((o) => o.id === "window-cleaning")!.measure;
+    const drive = offers.find((o) => o.id === "driveway-cleaning")!;
+    const sizes = drive.measure.kind === "choice" ? drive.measure.options : [];
+    const price = (id: string) => sizes.find((o) => o.id === id)!.price;
+    expect(extra("more-windows").price).toBe(
+      windows.kind === "count" ? windows.each : NaN,
+    );
+    expect(extra("three-car-driveway").price).toBe(
+      price("three-car") - price("two-car"),
+    );
+    expect(extra("more-cans").price).toBe(
+      drive.extras.find((e) => e.id === "trash-cans-same-visit")!.price,
+    );
+  });
+});
