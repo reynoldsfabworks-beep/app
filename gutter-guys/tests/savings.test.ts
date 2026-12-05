@@ -23,10 +23,10 @@ import {
 import { quoteJob, type JobInput } from "@/lib/jobPrice";
 import { bookJob } from "@/lib/jobs";
 import {
-  membershipOpen,
   membershipPlanYear,
   membershipRows,
   membershipRules,
+  membershipShown,
 } from "@/lib/membership";
 import { indexableRoutes } from "@/lib/routes";
 import { memoryStore, type PlanRecord } from "@/lib/store";
@@ -361,20 +361,20 @@ describe("home care membership", () => {
     );
   });
 
-  it("stays off the live site until members can join and cancel online", () => {
-    if (!membership) return;
-    const open = Boolean(membership.signUpUrl && membership.manageUrl);
-    expect(membershipOpen()).toBe(open);
+  it("is listed for search engines while it is offered", () => {
     const listed = indexableRoutes().some((r) => r.path === "/membership");
-    expect(listed).toBe(open);
+    expect(listed).toBe(membershipShown());
+    if (membership) expect(membershipShown()).toBe(true);
   });
 
-  it("states the price, how it renews and how to cancel", () => {
+  it("states the price, how it is paid and how to stop", () => {
     if (!membership) return;
     const rules = membershipRules().join(" ");
     expect(rules).toContain(`$${membership.monthly} a month`);
-    expect(rules).toContain("until you cancel");
-    expect(rules).toContain("cancel online at any time");
+    expect(rules).toContain("Nothing is charged to a card automatically");
+    expect(rules).toContain("stop at any time");
     expect(rules).toContain("at least 30 days");
+    // No card processor: nothing about online sign-up or cancel links.
+    expect(rules).not.toMatch(/online|link/i);
   });
 });

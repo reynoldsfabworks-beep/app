@@ -100,8 +100,9 @@ street is one stop after another.
   year at the first visit. Repeat visits that year show "paid up front"
   on your owner page with nothing to collect. If they stop the plan, the
   owner page shows the refund for the visits not done.
-- **Home care membership:** built, but hidden until you pick a card
-  processor and a lawyer checks the terms. See `docs/MEMBERSHIP.md`.
+- **Home care membership:** $109 a month, on the site at `/membership`.
+  People call or text to join and pay you monthly in cash or another way
+  you agree on. See `docs/MEMBERSHIP.md` for what to do when someone joins.
 - **Gift certificates:** a gift that turns into a first job. See
   `/gift-certificates` and the Gift certificates tab of your owner page.
 

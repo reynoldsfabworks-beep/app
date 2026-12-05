@@ -6,12 +6,11 @@ import { BlockView } from "@/components/content/Blocks";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { Section } from "@/components/layout/Section";
-import { CallButton } from "@/components/ui/buttons";
+import { CallButton, TextButton } from "@/components/ui/buttons";
 import { pages } from "@/content/pages";
 import { table } from "@/content/types";
 import { dollars } from "@/lib/jobPrice";
 import {
-  membershipOpen,
   membershipPlanYear,
   membershipRows,
   membershipRules,
@@ -22,20 +21,39 @@ import { pageMetadata } from "@/lib/seo";
 
 const copy = pages.membership;
 
-// Search engines only see it once people can join.
-export const metadata = pageMetadata({ ...copy, noindex: !membershipOpen() });
+export const metadata = pageMetadata(copy);
 
-const buttonClass =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3 text-base font-semibold text-white no-underline transition-colors hover:bg-navy/90";
+const joinText = `Hi ${business.name}, I would like to join the home care membership. My address is: `;
+
+/** Call and text buttons to join, for a dark or light background. */
+function JoinButtons({
+  location,
+  tone,
+}: {
+  location: string;
+  tone: "light" | "dark";
+}) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <CallButton location={location} label="Call to join" />
+      <TextButton
+        location={location}
+        tone={tone}
+        label="Text us to join"
+        body={joinText}
+      />
+    </div>
+  );
+}
 
 /**
  * The home care membership: what it covers, what those visits cost on
- * repeat plans, its rules, and the Join and Cancel links (the card
- * processor's pages). Everything comes from config/offers.ts.
+ * repeat plans, and its rules. People join by calling or texting, and pay
+ * once a month in cash or another way they agree on; nothing is charged
+ * automatically. Everything comes from config/offers.ts.
  */
 export default function MembershipPage() {
   if (!membership || !membershipShown()) notFound();
-  const open = membershipOpen();
   const rows = membershipRows();
   const planYear = membershipPlanYear(rows);
   const memberYear = membership.monthly * 12;
@@ -63,14 +81,7 @@ export default function MembershipPage() {
         answer={copy.answer}
         trail={[{ name: "Home care membership", path: copy.path }]}
       >
-        <div className="flex flex-wrap gap-3">
-          {open ? (
-            <a href="#join" className={buttonClass}>
-              Join for {monthly} a month
-            </a>
-          ) : null}
-          <CallButton location="membership-intro" />
-        </div>
+        <JoinButtons location="membership-intro" tone="dark" />
       </PageIntro>
 
       <Section
@@ -108,36 +119,6 @@ export default function MembershipPage() {
               <li key={rule}>{rule}</li>
             ))}
           </ul>
-          {open ? (
-            <div className="mt-8 rounded-card border border-line bg-white p-6">
-              <p className="text-lg font-semibold">
-                {monthly} a month, charged to your card each month until you
-                cancel. Cancel online at any time.
-              </p>
-              <p className="mt-4 flex flex-wrap items-center gap-4">
-                <a
-                  href={membership.signUpUrl}
-                  className={buttonClass}
-                  rel="noopener"
-                >
-                  Join for {monthly} a month
-                </a>
-                <a
-                  href={membership.manageUrl}
-                  className="font-semibold underline"
-                  rel="noopener"
-                >
-                  Already a member? Cancel or change your card
-                </a>
-              </p>
-            </div>
-          ) : (
-            <p className="mt-8 rounded-card border border-line bg-white p-6">
-              This page shows only in previews for now. It goes live, with its
-              Join and Cancel buttons, once the card processor&apos;s sign-up
-              and cancel links are added to config/offers.ts.
-            </p>
-          )}
           <p className="mt-6">
             The full rules are in our{" "}
             <Link
@@ -153,9 +134,10 @@ export default function MembershipPage() {
 
       <CtaBand
         location="membership-cta"
-        heading="Questions before you join?"
-        body={`${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display}. We are happy to walk through what your home needs.`}
+        heading="Ready to join?"
+        body={`${business.phone.texts ? "Call or text" : "Call"} ${business.phone.display} with your address. We check that your home fits and set your first visits. You pay ${monthly} at the first one.`}
         service=""
+        actions={<JoinButtons location="membership-cta" tone="dark" />}
       />
     </>
   );

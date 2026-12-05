@@ -103,10 +103,12 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
     trade referral card. Printing is your call.
   - `docs/TRADE_PARTNERS.md` (trade referral swaps) and a weekly
     before-and-after photo routine in `docs/GOOGLE_PROFILE_KIT.md`.
-- **Waiting on you:** the home care membership ($109 a month and the
-  early-cancel rule, approved Dec 5, 2026) is built but hidden. Pick a card
-  processor, have a lawyer check the terms, then add the two links. Steps
-  in `docs/MEMBERSHIP.md`.
+- **Home care membership is live on the branch:** $109 a month and the
+  early-cancel rule (approved Dec 5, 2026). No card processor: people call
+  or text to join and pay you monthly in cash or another way you agree on.
+  What to do when someone joins or stops is in `docs/MEMBERSHIP.md`. Have
+  a lawyer read its rules once when you can (`docs/LEGAL_REVIEW.md`
+  section 19).
 
 ## Before launch
 

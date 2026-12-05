@@ -8,24 +8,19 @@ import {
 } from "@config/offers";
 import { pricesVisible } from "./format";
 import { dollars, quoteJob } from "./jobPrice";
-import { showPlaceholders } from "./site";
 import { zoneMiles } from "./zipZones";
 
 /**
  * The home care membership (config/offers.ts): what its visits are worth on
- * repeat plans, whether it is open, and its rules, shared by its page and
- * the terms of use.
+ * repeat plans, whether it is offered, and its rules, shared by its page
+ * and the terms of use. Members join by calling or texting and pay each
+ * month in cash or another way they agree on: nothing is charged
+ * automatically.
  */
 
-/** Open once both the sign-up link and the cancel link are filled in. */
-export const membershipOpen = (): boolean =>
-  Boolean(membership?.signUpUrl && membership.manageUrl);
-
-/** On the live site only when open; previews show it so it can be checked. */
+/** Offered whenever it is set in config and prices are shown. */
 export const membershipShown = (): boolean =>
-  Boolean(membership) &&
-  pricesVisible() &&
-  (membershipOpen() || showPlaceholders);
+  Boolean(membership) && pricesVisible();
 
 export type MembershipRow = MembershipVisit & {
   /** Visits a year. */
@@ -90,21 +85,21 @@ export function membershipWho(): string {
 }
 
 /**
- * The membership's rules: on its page next to the Join button, and in the
- * terms of use. California's automatic renewal law asks for these to be
- * clear before someone signs up; a lawyer should check them.
+ * The membership's rules: on its page, and in the terms of use. They are
+ * shown before anyone joins; a lawyer should read them once.
  */
 export function membershipRules(): string[] {
   if (!membership) return [];
   const m = dollars(membership.monthly);
-  const reach = business.phone.texts ? "call or text" : "call";
+  const reach = business.phone.texts ? "Call or text" : "Call";
   return [
-    `The membership costs ${m} a month. Your card is charged ${m} when you join and again each month until you cancel.`,
+    `The membership costs ${m} a month. You pay us once a month, in cash or another way we agree on. Nothing is charged to a card automatically.`,
+    "You pay the first month at your first visit, then once a month after that. If a payment is missed, visits pause until it is paid.",
     membershipWho(),
-    "After you join, we contact you to set the dates of your visits. If a visit has to move, we set a new date with you.",
-    `You can cancel online at any time with the link in your welcome email or on our membership page, or ${reach} us. Once you cancel, no more charges are made.`,
-    "If you cancel in your first 12 months, we add up what the visits you already got cost on our repeat plans. If that is more than you paid, you pay the difference. If not, nothing more is owed.",
-    "If the price changes, we tell you at least 30 days before, and you can cancel before it does. Once a year we remind you what you pay and how to cancel.",
+    `${reach} us to join. We set the dates of your visits with you. If a visit has to move, we set a new date with you.`,
+    `You can stop at any time: ${reach.toLowerCase()} us before your next monthly payment, and no more payments are owed.`,
+    "If you stop in your first 12 months, we add up what the visits you already got cost on our repeat plans. If that is more than you paid, you pay the difference. If not, nothing more is owed.",
+    "If the price changes, we tell you at least 30 days before, and you can stop before it does.",
     "Work beyond what the membership covers, such as more windows or cans, is priced the usual way, and we tell you the price before we do it.",
   ];
 }

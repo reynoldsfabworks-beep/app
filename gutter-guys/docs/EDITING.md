@@ -68,7 +68,7 @@ what is between quotes or after a colon, and keep the commas.
 | When a job can be booked (holiday lights only, for now) | `gutter-guys/config/offers.ts` | `season` on the job (`from: "11-01"`, `to: "12-23"`, month and day) |
 | Second-plan saving (5%), or turn it off | `gutter-guys/config/offers.ts` | `secondPlan` (`null` turns it off) |
 | First year paid up front (5%), or turn it off | `gutter-guys/config/offers.ts` | `prepayYear` (`null` turns it off) |
-| Home care membership: price, what it covers, its sign-up and cancel links | `gutter-guys/config/offers.ts` | `membership`. It stays hidden until both `signUpUrl` and `manageUrl` are filled in. See `docs/MEMBERSHIP.md` |
+| Home care membership: price, home size, what it covers | `gutter-guys/config/offers.ts` | `membership` (`monthly: 109`; `null` turns it off and hides the page). Its rules are `membershipRules` in `src/lib/membership.ts`. See `docs/MEMBERSHIP.md` |
 | Gift certificates | Your owner page, **Gift certificates** tab | Make one after the buyer pays, text them the link, and take money off after a job |
 | Friend referral percentages, or turn referrals off | `gutter-guys/config/offers.ts` | `referral` (`null` turns it off) |
 | How customers pay you, in the "Job done" text | `gutter-guys/config/business.ts` | `paymentNote` |

@@ -239,9 +239,9 @@ export const pages = {
     path: "/membership",
     title: "Home Care Membership: Gutters, Windows, Vents and Cans",
     description:
-      "One monthly charge covers gutter cleaning, window cleaning, a dryer vent cleaning and trash can cleaning all year. Cancel online at any time.",
+      "One monthly payment covers gutter cleaning, window cleaning, a dryer vent cleaning and trash can cleaning all year. No card on file; stop any time.",
     heading: "Home care membership",
-    answer: `A ${business.name} home care membership is one monthly charge that covers gutter cleaning twice a year, windows inside and out twice a year, a yearly dryer vent cleaning and trash can cleaning every 4 weeks. It is $${membership?.monthly ?? 0} a month for homes up to ${(membership?.maxSqft ?? 0).toLocaleString("en-US")} square feet, and you can cancel online at any time.`,
+    answer: `A ${business.name} home care membership is one monthly payment that covers gutter cleaning twice a year, windows inside and out twice a year, a yearly dryer vent cleaning and trash can cleaning every 4 weeks. It is $${membership?.monthly ?? 0} a month for homes up to ${(membership?.maxSqft ?? 0).toLocaleString("en-US")} square feet, with no card on file, and you can stop at any time.`,
   },
   giftView: {
     path: "/gift-certificates/view",

@@ -704,19 +704,20 @@ Added December 5, 2026.
   owner page works out the amount, and the terms promise it). Keep a
   record of what you collected. If the business ever closes or stops a
   service, refund prepaid visits.
-- **Home care membership.** This one does charge a card again and again,
-  so California's automatic renewal law (Business and Professions Code
-  sections 17600 to 17606, updated in 2025) applies in full: the terms
-  must be clear and next to the Join button, the customer must agree to
-  them on purpose, they must get a confirmation with the terms and how to
-  cancel, they must be able to cancel online as easily as they joined, you
-  must remind them once a year, and you must give notice before a price
-  change. The page and terms are written for this, and the membership
-  stays hidden until both links are set. Have a lawyer read the rules in
-  `src/lib/membership.ts` and the sign-up page your card processor shows,
-  especially the early-cancel rule (members who cancel in the first year
-  pay the difference if the visits they got are worth more than they
-  paid). See `docs/MEMBERSHIP.md`.
+- **Home care membership.** Members pay you once a month in cash or
+  another way you agree on, and nothing is charged to a card
+  automatically, so the parts of California's automatic renewal law
+  (Business and Professions Code sections 17600 to 17606) about charging
+  cards don't come into play. The law also covers "continuous service"
+  that runs until the customer cancels, so keep doing what the site
+  already does: the full rules shown before anyone joins (the page and the
+  terms), an easy way to stop (a call or text), and notice before a price
+  change. Get each member's yes in writing, a text is fine. Have a lawyer
+  read the rules in `src/lib/membership.ts` once, especially the
+  early-cancel rule (members who stop in the first year pay the
+  difference if the visits they got are worth more than they paid). Keep
+  a record of each payment. If you ever switch to automatic card charges,
+  the whole law applies: ask a lawyer first. See `docs/MEMBERSHIP.md`.
 - **Dumpster and trash enclosure washing.** Wash water from dumpster areas
   is dirty and must never reach a storm drain (section 11; the Bay Area
   stormwater permit treats this as an illegal discharge). Block the drain,
@@ -759,7 +760,7 @@ Added December 5, 2026.
 - [ ] Ask your insurance agent whether holiday light hanging is covered, and never hardwire (section 19)
 - [ ] Ask a lawyer to check the gift certificate rules (section 19)
 - [ ] Refund prepaid visits not done when a plan stops (section 19)
-- [ ] Have a lawyer check the membership terms and sign-up page before adding its links (section 19)
+- [ ] Have a lawyer read the membership rules once, and before ever charging cards automatically (section 19)
 - [ ] Never let dumpster-area wash water reach a storm drain; check city rules first (section 19)
 - [ ] Only real reviews on the site, each with the customer's OK, and never remove one for being negative (section 7)
 - [ ] Keep proof of your Encon Electronics training (section 14)

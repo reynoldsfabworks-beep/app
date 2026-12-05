@@ -1,11 +1,12 @@
 # Home care membership
 
-One monthly charge to the customer's card covers a set of visits a year.
-You approved it on December 5, 2026, price and early-cancel rule included. The site has the page and
-the rules ready, but **it stays hidden on the live site** until you do the
-steps below. Previews show it so you can read it first.
+One monthly payment covers a set of visits a year. You approved it on
+December 5, 2026, with the $109 price and the early-cancel rule, and asked
+for it to run without a card processor: people call or text to join and pay
+you each month in cash or another way you agree on. It is on the site at
+`/membership`, in the footer, on the plans page and in the terms.
 
-## What it is (approved December 5, 2026)
+## What it is
 
 - **$109 a month**, for homes up to 2,000 sq ft and 2 stories.
 - Covers gutter cleaning twice a year, window cleaning inside and out (up
@@ -16,57 +17,57 @@ steps below. Previews show it so you can read it first.
   year**, about 12% less, for steady monthly money.
 - Because trash cans come every 4 weeks, only homes within about 35 miles
   of Newark can join (the same rule as other frequent plans).
-- **Early-cancel rule:** a member who cancels in the first 12 months pays
-  the difference if the visits they got are worth more, at plan prices,
-  than what they paid. Without it, someone could join, get two gutter
-  cleanings and both window visits in the first months, and cancel.
-  Schedule the bigger visits spread through the year as well.
 
-Change any of it in `membership` near the end of `config/offers.ts`
-(`monthly`, `maxSqft`, `maxStories`, `visits`). The page works out the
-plan prices itself, so they always match the booking form. The rules shown
-next to the Join button are in `membershipRules` in
-`src/lib/membership.ts`.
+## The rules on the site
 
-## Steps to turn it on
+- **Paying:** once a month, in cash or another way you both agree on. The
+  first month is paid at the first visit. Nothing is ever charged to a
+  card automatically.
+- **Missed payment:** visits pause until it is paid.
+- **Stopping:** any time, by calling or texting before the next monthly
+  payment. No more payments are owed after that.
+- **Early-cancel rule:** if someone stops in the first 12 months, add up
+  what the visits they got cost on your repeat plans. If that is more than
+  they paid, they owe the difference. If not, nothing more is owed. Spread
+  the bigger visits (gutters, windows) through the year, so nobody gets
+  them all in the first two months.
+- **Price changes:** at least 30 days' notice, and they can stop before.
+- **Extra work** (more windows, more cans) is priced the usual way, and
+  you give the price before doing it.
 
-1. **Pick a card processor that does subscriptions.** Two easy ones:
-   - **Stripe**: make a Product with a $109 monthly price, then a
-     **Payment Link** for it. Turn on "Require customers to accept your
-     terms of service" and link it to your terms page. Turn on the
-     **customer portal** so members can cancel and change their card
-     online; its login link is the cancel link.
-   - **Square**: Subscriptions, create a $109 monthly plan, and use its
-     checkout link. Square sends members a link to manage or cancel.
+The wording is in `membershipRules` in `src/lib/membership.ts`. Change the
+price, the home size or what it covers in `membership` near the end of
+`config/offers.ts`; the page works out the plan prices itself. Setting
+`membership` to `null` turns it off and hides the page.
 
-   Fees are about 3% of each charge (about $3.20 a month on $109). That
-   costs money, so the choice and the sign-up are yours.
-2. **Have a lawyer check it** (see `docs/LEGAL_REVIEW.md` section 19).
-   California's automatic renewal law requires:
-   - the terms clear and next to the Join button (the page does this);
-   - the customer's clear OK to those terms (the processor's checkbox);
-   - a confirmation email with the terms and how to cancel (set the
-     processor's receipt or welcome email to include the rules from the
-     page and the cancel link);
-   - online cancel, as easy as joining (the processor's portal);
-   - a reminder once a year of what they pay and how to cancel, and
-     notice before any price change (set a yearly reminder for yourself,
-     or use the processor's renewal emails).
-3. **Add the two links** to `config/offers.ts`:
-   `signUpUrl` (the Payment Link or checkout link) and `manageUrl` (the
-   customer portal or manage link). Or send them to Claude.
+## When someone calls or texts to join
 
-Once both links are in, the page goes live at `/membership`, it joins the
-sitemap, and the footer, the plans page and the terms show it.
+1. Check the home: square feet, stories, and that it is within about 35
+   miles of Newark. Bigger homes don't fit the $109 price; offer repeat
+   plans instead, or ask Claude to add a bigger-home price.
+2. Read them the rules above, or text them the page link
+   (`thegutter-guys.com/membership`), and get a clear yes, by text if you
+   can, so you have a record.
+3. Set the visit dates together: trash cans every 4 weeks on or after
+   pickup day, gutters in late fall and spring, windows twice a year
+   spread apart, the dryer vent any time.
+4. Put the visits on your calendar. On your owner page, block the time,
+   or book each kind of visit as a repeat plan on `/book` with their
+   details and a note "Member: no charge per visit".
+5. Collect $109 at the first visit and once a month after that. Keep a
+   simple list of members, the month each paid, and how.
 
-## Running it
+## When someone stops
 
-- When someone joins, the processor emails you. Call or text them to set
-  the visit dates, and add each visit to your calendar on your owner page
-  (block the time) or book it for them on `/book` with the plan.
-- Each month the processor charges the card. If a charge fails, the
-  processor emails you; pause visits until it is fixed.
-- When someone cancels, check the early-cancel rule: add up the plan
-  prices of the visits they got, subtract what they paid, and if that is
-  more than zero, send them a bill for the difference. If it is zero or
-  less, nothing more is owed.
+Add up the plan prices of the visits they got (the table on the
+membership page has each one) and subtract what they paid. If that is more
+than zero, let them know the amount owed. If not, nothing more is owed.
+Cancel any repeat visits you booked for them.
+
+## If you ever want automatic card payments
+
+Then California's automatic renewal law applies in full (clear terms next
+to the sign-up button, the customer's clear OK, a confirmation email, an
+online cancel and yearly reminders), and you would need a card processor
+such as Stripe or Square (fees of about 3%). Ask Claude to set it up and
+have a lawyer check it first. See `docs/LEGAL_REVIEW.md` section 19.

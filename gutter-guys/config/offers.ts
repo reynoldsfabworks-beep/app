@@ -920,16 +920,12 @@ export type MembershipVisit = {
 };
 
 /**
- * Home care membership: one monthly charge to a card on file covers a set
- * of visits a year. Jacob approved the idea, the $109 price and the
- * early-cancel rule on Dec 5, 2026.
- *
- * It stays hidden on the live site until signUpUrl and manageUrl are both
- * filled in: a card processor's subscription sign-up link and its page
- * where members cancel or change their card (for example a Stripe Payment
- * Link and the Stripe customer portal). Have a lawyer check the terms first:
- * California's automatic renewal law (Business and Professions Code
- * sections 17600 to 17606) applies. See docs/MEMBERSHIP.md.
+ * Home care membership: one monthly payment covers a set of visits a year.
+ * Jacob approved the idea, the $109 price and the early-cancel rule on
+ * Dec 5, 2026. People join by calling or texting, and pay Jacob each month
+ * in cash or another way they agree on. Nothing is charged to a card
+ * automatically, and there is no card processor. null turns it off and
+ * hides the page. See docs/MEMBERSHIP.md.
  */
 export const membership: {
   /** Dollars a month. */
@@ -938,8 +934,6 @@ export const membership: {
   maxSqft: number;
   maxStories: 1 | 2 | 3;
   visits: MembershipVisit[];
-  signUpUrl: string;
-  manageUrl: string;
 } | null = {
   monthly: 109,
   maxSqft: 2000,
@@ -969,8 +963,6 @@ export const membership: {
       label: "Trash can cleaning, up to 3 cans, every 4 weeks",
     },
   ],
-  signUpUrl: "",
-  manageUrl: "",
 };
 
 /** Online jobs must be done by this time ("HH:MM"), so work ends in daylight. */

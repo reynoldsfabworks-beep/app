@@ -7,7 +7,7 @@ import { pages } from "@/content/pages";
 import { serviceContent } from "@/content/services";
 import { allCities, cityPath, countyPath } from "./areas";
 import { quoteVisitsOnline } from "./bookingStatus";
-import { membershipOpen } from "./membership";
+import { membershipShown } from "./membership";
 
 export type IndexableRoute = {
   path: string;
@@ -61,8 +61,7 @@ export function indexableRoutes(): IndexableRoute[] {
       label: "Gift certificates",
       lastModified: contentDates.giftCertificates,
     },
-    // Only once members can sign up and cancel online.
-    ...(membershipOpen()
+    ...(membershipShown()
       ? [
           {
             path: pages.membership.path,
