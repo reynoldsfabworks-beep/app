@@ -206,6 +206,16 @@ export const LeafIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const DumpsterIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 10l1.5-4h15l1.5 4z" />
+    <path d="M4 10h16l-1.5 9h-13z" />
+    <path d="M9 13v3M12 13v3M15 13v3" />
+    <circle cx="7.5" cy="21" r="1" />
+    <circle cx="16.5" cy="21" r="1" />
+  </Icon>
+);
+
 const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.Element> = {
   gutter: GutterIcon,
   downspout: DownspoutIcon,
@@ -219,6 +229,7 @@ const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.El
   window: WindowIcon,
   driveway: DrivewayIcon,
   leaf: LeafIcon,
+  dumpster: DumpsterIcon,
 };
 
 export function ServiceIcon({ name, ...p }: IconProps & { name: ServiceConfig["icon"] }) {

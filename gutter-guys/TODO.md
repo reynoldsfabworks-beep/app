@@ -130,7 +130,11 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    and landscaping (mowing, trimming, weeding, mulch, leaves), and window
    cleaning (inside and out, screens, tracks, skylights). Windows,
    driveways and yard care each have their own section on the services
-   page. Trash
+   page. Dumpster area cleaning (pads, trash enclosures and bin areas for
+   businesses, HOAs and apartments) was added on Dec 6, 2026, with its own
+   page at `/services/dumpster-area-cleaning`. It is priced from photos
+   for now; to let people book it online at a set price, pick the price
+   and ask Claude to add it. Trash
    can cleaning and dog waste pickup are in the handyman list. To stop
    offering one, set `enabled: false` in `config/services.ts` (or delete
    its handyman line). Its page, links, schema and FAQ answers go away with

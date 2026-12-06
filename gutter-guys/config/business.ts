@@ -467,6 +467,6 @@ export const business: Business = {
     },
     // Priced after seeing the job, in photos or in person.
     // Services with a set price are in config/offers.ts instead.
-    quotedOnSite: ["gutter-repair"],
+    quotedOnSite: ["gutter-repair", "dumpster-area-cleaning"],
   },
 };

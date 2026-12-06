@@ -37,6 +37,7 @@ update it.
 | Dog waste, weekly | $20 a visit, $5 each extra dog | | $15 to $30 a weekly visit; one San Jose company charges $18 |
 | Gutter guards | $0.85 / $1.00 / $1.20 per sq ft, cleaning included | $400 | Your own prices |
 | Gutter repair | Priced after photos or a look | | |
+| Dumpster area cleaning (added Dec 6, 2026) | Priced after photos or a look: the pad, enclosure walls and gates, plus collecting the wash water | | Not checked against local companies yet; ask Claude to research if you want a set price |
 | Holiday light hanging (customer's own lights) | $3 a foot of roofline, plastic clips, no nails or staples | $199 | Not checked against local installers yet; ask Claude to research before next season |
 | Holiday light takedown | $1 a foot, coiled and packed up | $99 | Not checked yet |
 

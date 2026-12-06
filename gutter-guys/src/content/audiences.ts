@@ -29,6 +29,8 @@ export type Audience = {
   quote?: { source: string; heading: string; intro: string; button: string };
   /** Questions from content/faq.ts, in this order. */
   faqIds: string[];
+  /** Service pages to link to (slugs), shown when the service is on. */
+  seeAlso?: string[];
   cta: { heading: string; body: string };
 };
 
@@ -43,7 +45,7 @@ const existing = (...ids: string[]) =>
 const remindable = offers.some((o) => o.remindMonths);
 const hasMoveIn = offers.some((o) => o.id === "move-in-special");
 /** Wash water from trash areas: where it goes, before any price. */
-const washWater =
+export const washWater =
   "Wash water from trash areas is dirty, so it must never reach a storm drain. Before we quote, we look at where the area drains and plan how the water is blocked and collected, and the quote says how.";
 
 export const audiences: Audience[] = [
@@ -199,6 +201,7 @@ export const audiences: Audience[] = [
   },
   {
     key: "storefronts",
+    seeAlso: ["window-cleaning", "dumpster-area-cleaning"],
     service: "window-cleaning",
     sections: [
       {
@@ -264,6 +267,14 @@ export const audiences: Audience[] = [
   },
   {
     key: "communities",
+    seeAlso: [
+      "gutter-cleaning",
+      "window-cleaning",
+      "dumpster-area-cleaning",
+      "dryer-vent-cleaning",
+      "soft-washing",
+      "driveway-and-concrete-cleaning",
+    ],
     service: "gutter-cleaning",
     sections: [
       {

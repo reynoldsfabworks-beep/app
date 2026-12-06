@@ -6,7 +6,9 @@
  * steps, and change anything that does not match how you actually work.
  */
 import { business } from "@config/business";
+import { formatClock } from "@/lib/booking";
 import { quoteVisitsOnline } from "@/lib/bookingStatus";
+import { washWater } from "./audiences";
 import { p, ul, table, type ContentSection } from "./types";
 
 const name = business.name;
@@ -800,6 +802,77 @@ export const serviceContent: Record<string, ServiceContent> = {
       body: bookBody("a driveway and concrete cleaning"),
     },
   },
+  "dumpster-area-cleaning": {
+    heading: "Dumpster area cleaning",
+    title: "Dumpster Area Cleaning in the Bay Area",
+    description: `Pressure washing for dumpster pads, trash enclosures and bin areas at Bay Area businesses, HOAs and apartments. Send photos to ${name} for a price.`,
+    answer:
+      "Dumpster area cleaning means pressure washing the pad, walls and gates of a trash enclosure, and the ground around it, to lift grease, spilled food, stains and the smell that draws flies and pests. Restaurants, shops, HOAs and apartment complexes can have it done once or on a schedule.",
+    includes: [
+      "Treating grease and food stains on the pad before washing",
+      "Pressure washing the dumpster pad and the ground around it",
+      "Washing the enclosure walls and gates",
+      "Blocking nearby storm drains and collecting the wash water",
+      "Cleaning wheeled carts and trash cans at the same visit, if you want",
+    ],
+    excludes: [
+      "Washing out the dumpsters themselves. They usually belong to your garbage company, which can clean or swap them.",
+    ],
+    signs: [
+      "A sour smell around the enclosure, worse on warm days",
+      "Flies, rats or birds around the bins",
+      "Grease or dark stains spreading past the enclosure",
+      "Sticky ground where staff, customers or residents walk",
+      "An inspection or walk-through coming up",
+    ],
+    steps: [
+      {
+        title: "Send photos",
+        body: "Photos of the enclosure, the pad and the nearest storm drain help us price the job and plan where the wash water goes.",
+      },
+      {
+        title: "Get a quote",
+        body: "We reply with a price per visit, and how often we suggest it. The quote says how the wash water will be blocked and collected.",
+      },
+      {
+        title: "Treat, wash and collect",
+        body: "Stains are treated first, then the pad, walls and gates are pressure washed and the dirty water is collected.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Where does the wash water go?",
+        blocks: [p(washWater)],
+      },
+      {
+        heading: "How often should a dumpster area be cleaned?",
+        blocks: [
+          p(
+            "It depends on what goes in the bins. Restaurants and food shops often need it every month, and more often in hot weather. Offices, shops and apartment complexes with mostly dry trash may only need it every few months. We suggest a schedule once we see the area.",
+          ),
+        ],
+      },
+      {
+        heading: "Can it be done before we open?",
+        blocks: [
+          p(
+            business.booking?.startTimes[0]
+              ? `Yes. Work can start as early as ${formatClock(business.booking.startTimes[0])}, so the area is clean before most businesses open. Tell us any times to avoid, such as garbage pickup.`
+              : "Yes. Tell us when you open and any times to avoid, such as garbage pickup, and we plan around them.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["photos", "quote"],
+    guides: ["soft-washing-vs-pressure-washing"],
+    cta: {
+      heading: "Dumpster area need a wash?",
+      body: business.phone.texts
+        ? `Send photos of the area for a price, or text them to ${business.phone.display}.`
+        : `Send photos of the area for a price, or call ${business.phone.display}.`,
+    },
+  },
+
   "yard-care-and-landscaping": {
     heading: "Yard care and basic landscaping",
     title: "Yard Care, Leaf Removal and Landscaping in the Bay Area",

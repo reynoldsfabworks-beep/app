@@ -12,6 +12,8 @@ import {
   QuoteButton,
   TextButton,
 } from "@/components/ui/buttons";
+import Link from "next/link";
+import { enabledServices } from "@config/services";
 import { getAudience, type Audience } from "@/content/audiences";
 import { getFaqsById } from "@/content/faq";
 import { pages } from "@/content/pages";
@@ -38,6 +40,9 @@ export function AudiencePage({
   const quoted = quote !== undefined;
   const formId = `${a.key}-quote`;
   const prices = !quoted && pricesVisible();
+  const seeAlso = (a.seeAlso ?? []).flatMap(
+    (slug) => enabledServices.find((s) => s.slug === slug) ?? [],
+  );
 
   const quotedActions = (tone: "light" | "dark", location: string) => (
     <>
@@ -77,6 +82,21 @@ export function AudiencePage({
                     : "Starting prices for each job. We confirm your exact price before any work starts."}
                 </p>
                 <OfferPrices ids={a.offers} />
+              </section>
+            ) : null}
+            {seeAlso.length > 0 ? (
+              <section
+                aria-labelledby={`${a.key}-see-also`}
+                className="contents"
+              >
+                <h2 id={`${a.key}-see-also`}>More about each job</h2>
+                <ul>
+                  {seeAlso.map((s) => (
+                    <li key={s.slug}>
+                      <Link href={`/services/${s.slug}`}>{s.name}</Link>
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : null}
           </div>

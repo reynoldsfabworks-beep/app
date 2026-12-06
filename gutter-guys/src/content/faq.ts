@@ -70,7 +70,7 @@ export function getFaqs(): FaqItem[] {
       id: "services",
       question: `What services does ${business.name} offer?`,
       answer: [
-        `${formatList(enabledServices.map((s) => s.name))}, for homes across the Bay Area.`,
+        `${formatList(enabledServices.map((s) => s.name))}, for homes and businesses across the Bay Area.`,
         ...(handyman.enabled
           ? [
               `We also take on handyman work and other home care needs: ${formatList(handyman.groups.map((g) => g.name.toLowerCase()))}. Describe the job when you call or in the quote form, and we will tell you if it is something we do.`,

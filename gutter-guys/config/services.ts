@@ -28,7 +28,8 @@ export type ServiceConfig = {
     | "solar"
     | "window"
     | "driveway"
-    | "leaf";
+    | "leaf"
+    | "dumpster";
   /**
    * Groups the services page: gutter work, driveways and concrete, or other
    * cleaning around the home.
@@ -38,6 +39,11 @@ export type ServiceConfig = {
   short?: string;
   /** Extra search phrases for this service, e.g. "pressure washing". */
   keywords?: string[];
+  /**
+   * For businesses, HOAs and apartments rather than homes: left out of the
+   * "for homes" lists on the home and services pages.
+   */
+  forBusinesses?: boolean;
 };
 
 export const services: ServiceConfig[] = [
@@ -173,6 +179,28 @@ export const services: ServiceConfig[] = [
       "leaf cleanup",
       "weed pulling",
       "mulching",
+    ],
+  },
+  // Added Dec 6, 2026 (Jacob). Priced from photos (`quotedOnSite` in
+  // config/business.ts) until he sets a price.
+  {
+    slug: "dumpster-area-cleaning",
+    name: "Dumpster Area Cleaning",
+    noun: "dumpster area cleaning",
+    short: "dumpster areas",
+    enabled: true,
+    summary:
+      "Pressure washing dumpster pads, trash enclosures and bin areas for businesses, HOAs and apartments.",
+    icon: "dumpster",
+    group: "home",
+    forBusinesses: true,
+    keywords: [
+      "dumpster pad cleaning",
+      "dumpster enclosure cleaning",
+      "trash enclosure cleaning",
+      "dumpster corral cleaning",
+      "dumpster space cleaning",
+      "commercial pressure washing",
     ],
   },
 ];

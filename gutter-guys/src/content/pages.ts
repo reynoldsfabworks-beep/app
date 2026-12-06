@@ -73,7 +73,7 @@ const offerNouns = [
   // "gutter cleaning, guards and repair"
   ...(gutterWords.length > 0 ? [`gutter ${formatList(gutterWords)}`] : []),
   ...enabledServices
-    .filter((s) => s.group !== "gutters")
+    .filter((s) => s.group !== "gutters" && !s.forBusinesses)
     .map((s) => s.short ?? s.noun),
   ...(handyman.enabled ? [handyman.noun] : []),
 ];
