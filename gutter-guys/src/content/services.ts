@@ -805,21 +805,20 @@ export const serviceContent: Record<string, ServiceContent> = {
   "dumpster-area-cleaning": {
     heading: "Dumpster area cleaning",
     title: "Dumpster Area Cleaning in the Bay Area",
-    description: `Pressure washing for dumpster pads, trash enclosures and bin areas at Bay Area businesses, HOAs and apartments. Send photos to ${name} for a price.`,
+    description: `Pressure washing for dumpsters, dumpster pads and trash enclosures at Bay Area businesses, HOAs and apartments. Send photos to ${name} for a price.`,
     answer:
-      "Dumpster area cleaning means pressure washing the pad, walls and gates of a trash enclosure, and the ground around it, to lift grease, spilled food, stains and the smell that draws flies and pests. Restaurants, shops, HOAs and apartment complexes can have it done once or on a schedule.",
+      "Dumpster area cleaning means pressure washing the dumpsters, the pad, walls and gates of the trash enclosure and the ground around it, to lift grease, spilled food, stains and the smell that draws flies and pests. Restaurants, shops, HOAs and apartment complexes can have it done once or on a schedule.",
     includes: [
       "Treating grease and food stains on the pad before washing",
       "Pressure washing the dumpster pad and the ground around it",
       "Washing the enclosure walls and gates",
+      "Washing out the dumpsters inside and out, right after your garbage pickup",
       "Blocking nearby storm drains and collecting the wash water",
       "Cleaning wheeled carts and trash cans at the same visit, if you want",
     ],
-    excludes: [
-      "Washing out the dumpsters themselves. They usually belong to your garbage company, which can clean or swap them.",
-    ],
     signs: [
       "A sour smell around the enclosure, worse on warm days",
+      "Dumpsters crusted with old food or grease",
       "Flies, rats or birds around the bins",
       "Grease or dark stains spreading past the enclosure",
       "Sticky ground where staff, customers or residents walk",
@@ -828,7 +827,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     steps: [
       {
         title: "Send photos",
-        body: "Photos of the enclosure, the pad and the nearest storm drain help us price the job and plan where the wash water goes.",
+        body: "Photos of the dumpsters, the enclosure, the pad and the nearest storm drain help us price the job and plan where the wash water goes. Tell us your garbage pickup day too.",
       },
       {
         title: "Get a quote",
@@ -836,13 +835,21 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
       {
         title: "Treat, wash and collect",
-        body: "Stains are treated first, then the pad, walls and gates are pressure washed and the dirty water is collected.",
+        body: "Stains are treated first, then the dumpsters, pad, walls and gates are pressure washed and the dirty water is collected.",
       },
     ],
     sections: [
       {
         heading: "Where does the wash water go?",
         blocks: [p(washWater)],
+      },
+      {
+        heading: "Can you wash out the dumpsters too?",
+        blocks: [
+          p(
+            "Yes. We wash them inside and out right after your garbage pickup, while they are empty, and collect that water too. Most dumpsters belong to your garbage company, so if one is cracked or rusted through, ask them for a replacement.",
+          ),
+        ],
       },
       {
         heading: "How often should a dumpster area be cleaned?",

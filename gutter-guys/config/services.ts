@@ -190,11 +190,13 @@ export const services: ServiceConfig[] = [
     short: "dumpster areas",
     enabled: true,
     summary:
-      "Pressure washing dumpster pads, trash enclosures and bin areas for businesses, HOAs and apartments.",
+      "Pressure washing dumpsters, dumpster pads and trash enclosures for businesses, HOAs and apartments.",
     icon: "dumpster",
     group: "home",
     forBusinesses: true,
     keywords: [
+      "dumpster cleaning",
+      "dumpster washing",
       "dumpster pad cleaning",
       "dumpster enclosure cleaning",
       "trash enclosure cleaning",

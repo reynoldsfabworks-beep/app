@@ -729,9 +729,11 @@ Added December 5, 2026.
   Since Dec 6, 2026 it has its own page (`/services/dumpster-area-cleaning`),
   which says you block nearby storm drains and collect the wash water, and
   that each quote says how. Have the gear (drain cover or berm, and a wet
-  vacuum or reclaim unit) before you take the first job. The page says the
-  dumpsters themselves usually belong to the garbage company; it does not
-  offer to wash them out.
+  vacuum or reclaim unit) before you take the first job. The page also
+  offers to wash out the dumpsters (added Dec 6, 2026), right after
+  pickup while they are empty. That water is dirtier still and gets
+  collected the same way. Most dumpsters belong to the garbage company:
+  wash them, but don't repair, paint or move them without its OK.
 
 ---
 
