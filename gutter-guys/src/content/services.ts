@@ -8,7 +8,6 @@
 import { business } from "@config/business";
 import { formatClock } from "@/lib/booking";
 import { quoteVisitsOnline } from "@/lib/bookingStatus";
-import { washWater } from "./audiences";
 import { p, ul, table, type ContentSection } from "./types";
 
 const name = business.name;
@@ -805,7 +804,7 @@ export const serviceContent: Record<string, ServiceContent> = {
   "dumpster-area-cleaning": {
     heading: "Dumpster area cleaning",
     title: "Dumpster Area Cleaning in the Bay Area",
-    description: `Pressure washing for dumpsters, dumpster pads and trash enclosures at Bay Area businesses, HOAs and apartments. Send photos to ${name} for a price.`,
+    description: `Pressure washing for dumpsters, dumpster pads and trash enclosures at Bay Area businesses, HOAs and apartments, at a set price from ${name}.`,
     answer:
       "Dumpster area cleaning means pressure washing the dumpsters, the pad, walls and gates of the trash enclosure and the ground around it, to lift grease, spilled food, stains and the smell that draws flies and pests. Restaurants, shops, HOAs and apartment complexes can have it done once or on a schedule.",
     includes: [
@@ -825,13 +824,18 @@ export const serviceContent: Record<string, ServiceContent> = {
       "An inspection or walk-through coming up",
     ],
     steps: [
+      online
+        ? {
+            title: "See your price and book",
+            body: "Pick how many dumpsters the enclosure holds and any add-ons, and the price shows right away. Choose a day right after your garbage pickup. Five or more dumpsters: send photos for a price.",
+          }
+        : {
+            title: "Tell us about the area",
+            body: "Tell us how many dumpsters the enclosure holds and your garbage pickup day. Five or more dumpsters: send photos for a price.",
+          },
       {
-        title: "Send photos",
-        body: "Photos of the dumpsters, the enclosure, the pad and the nearest storm drain help us price the job and plan where the wash water goes. Tell us your garbage pickup day too.",
-      },
-      {
-        title: "Get a quote",
-        body: "We reply with a price per visit, and how often we suggest it. The quote says how the wash water will be blocked and collected.",
+        title: "Cover the drains",
+        body: "Before any water runs, nearby storm drains are covered so the dirty water stays in the work area.",
       },
       {
         title: "Treat, wash and collect",
@@ -841,8 +845,13 @@ export const serviceContent: Record<string, ServiceContent> = {
     sections: [
       {
         heading: "Where does the wash water go?",
-        blocks: [p(washWater)],
+        blocks: [
+          p(
+            "Wash water from trash areas is dirty, so it must never reach a storm drain. We cover nearby storm drains before we start and collect the water as we wash.",
+          ),
+        ],
       },
+
       {
         heading: "Can you wash out the dumpsters too?",
         blocks: [
@@ -870,13 +879,11 @@ export const serviceContent: Record<string, ServiceContent> = {
         ],
       },
     ],
-    faqIds: ["photos", "quote"],
+    faqIds: ["book-online", "trip-fee", "photos"],
     guides: ["soft-washing-vs-pressure-washing"],
     cta: {
       heading: "Dumpster area need a wash?",
-      body: business.phone.texts
-        ? `Send photos of the area for a price, or text them to ${business.phone.display}.`
-        : `Send photos of the area for a price, or call ${business.phone.display}.`,
+      body: bookBody("a dumpster area cleaning"),
     },
   },
 

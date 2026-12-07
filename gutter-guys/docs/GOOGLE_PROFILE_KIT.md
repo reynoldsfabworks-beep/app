@@ -78,7 +78,7 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   | Roof-edge debris removal       | $75                    |
   | Gutter guard installation      | From $850              |
   | Gutter repair                  | Free quote from photos |
-  | Dumpster area cleaning         | Free quote from photos |
+  | Dumpster area cleaning         | From $249              |
   | Dryer vent cleaning            | From $129              |
   | House soft washing             | From $349              |
   | Fence soft washing             | From $175              |

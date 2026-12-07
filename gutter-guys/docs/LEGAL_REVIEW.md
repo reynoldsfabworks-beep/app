@@ -727,8 +727,9 @@ Added December 5, 2026.
   into the quote. Some cities require a permit or a certified method for
   commercial wash water; check with the city before your first job.
   Since Dec 6, 2026 it has its own page (`/services/dumpster-area-cleaning`),
-  which says you block nearby storm drains and collect the wash water, and
-  that each quote says how. Have the gear (drain cover or berm, and a wet
+  and since Dec 7 it is booked online at set prices with no look first. The
+  page says you cover nearby storm drains before you start and collect the
+  wash water, so do that at every visit. Have the gear (drain cover or berm, and a wet
   vacuum or reclaim unit) before you take the first job. The page also
   offers to wash out the dumpsters (added Dec 6, 2026), right after
   pickup while they are empty. That water is dirtier still and gets

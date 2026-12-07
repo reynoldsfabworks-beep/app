@@ -505,6 +505,39 @@ describe("move-in special", () => {
   });
 });
 
+/* ---------- Dumpster area cleaning ---------- */
+
+describe("dumpster area cleaning", () => {
+  // Prices Jacob approved on Dec 7, 2026.
+  const price = (input: Partial<JobInput>) =>
+    ok({
+      offer: "dumpster-area-cleaning",
+      option: "one-or-two",
+      extras: {},
+      zip: NEWARK,
+      ...input,
+    } as JobInput).total;
+
+  it("charges the approved prices", () => {
+    expect(price({})).toBe(249);
+    expect(price({ option: "three-or-four" })).toBe(349);
+    expect(price({ extras: { "wash-out": 2 } })).toBe(249 + 2 * 75);
+    expect(price({ extras: { "heavy-grease": 1 } })).toBe(249 + 50);
+  });
+
+  it("is about half on the every-4-weeks plan", () => {
+    expect(price({ plan: "every-4-weeks" })).toBe(129);
+    expect(price({ option: "three-or-four", plan: "every-4-weeks" })).toBe(181);
+  });
+
+  it("is a set price now, not a photo quote", () => {
+    expect(business.pricing.quotedOnSite).not.toContain("dumpster-area-cleaning");
+    expect(offers.find((o) => o.id === "dumpster-area-cleaning")?.service).toBe(
+      "dumpster-area-cleaning",
+    );
+  });
+});
+
 /* ---------- Holiday lights ---------- */
 
 describe("holiday lights", () => {

@@ -181,8 +181,8 @@ export const services: ServiceConfig[] = [
       "mulching",
     ],
   },
-  // Added Dec 6, 2026 (Jacob). Priced from photos (`quotedOnSite` in
-  // config/business.ts) until he sets a price.
+  // Added Dec 6, 2026 (Jacob). Set prices approved Dec 7, 2026: the
+  // `dumpster-area-cleaning` offer in config/offers.ts.
   {
     slug: "dumpster-area-cleaning",
     name: "Dumpster Area Cleaning",

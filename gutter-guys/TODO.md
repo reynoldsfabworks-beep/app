@@ -132,9 +132,10 @@ hides itself until you fill it in. Most edits are in `config/business.ts`.
    driveways and yard care each have their own section on the services
    page. Dumpster area cleaning (pads, trash enclosures and bin areas for
    businesses, HOAs and apartments) was added on Dec 6, 2026, with its own
-   page at `/services/dumpster-area-cleaning`. It is priced from photos
-   for now; to let people book it online at a set price, pick the price
-   and ask Claude to add it. Trash
+   page at `/services/dumpster-area-cleaning`. Set prices approved Dec 7,
+   2026 ($249 / $349, monthly about half, $75 a dumpster washed out, $50
+   heavy grease), booked online like the other jobs; see
+   `docs/PRICING.md`. Trash
    can cleaning and dog waste pickup are in the handyman list. To stop
    offering one, set `enabled: false` in `config/services.ts` (or delete
    its handyman line). Its page, links, schema and FAQ answers go away with

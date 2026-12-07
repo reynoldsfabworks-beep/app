@@ -569,6 +569,69 @@ export const offers: Offer[] = [
     minimum: 149,
     baseMinutes: 20,
   },
+  /**
+   * Dumpster area cleaning, approved by Jacob on Dec 7, 2026 from Claude's
+   * research (docs/PRICING.md): $249 / $349 one time, about half on the
+   * monthly plan, $75 a dumpster washed out, $50 for heavy grease. The plan
+   * takes one percentage off the whole visit, so 3 or 4 dumpsters comes to
+   * $181 a month (the suggestion said $179) and add-ons are 48% off too.
+   */
+  {
+    id: "dumpster-area-cleaning",
+    name: "Dumpster area cleaning",
+    service: "dumpster-area-cleaning",
+    blurb:
+      "Priced by how many dumpsters the enclosure holds. Bigger enclosures: send photos for a price.",
+    includes:
+      "The pad, enclosure walls and gates pressure washed and stains treated, with nearby storm drains covered and the wash water collected.",
+    prep: "Please book a day right after your garbage pickup, and tell us how to get into the enclosure if it is locked.",
+    remindMonths: 3,
+    measure: {
+      kind: "choice",
+      label: "Enclosure size",
+      options: [
+        {
+          id: "one-or-two",
+          label: "1 or 2 dumpsters",
+          price: 249,
+          minutes: 90,
+        },
+        {
+          id: "three-or-four",
+          label: "3 or 4 dumpsters",
+          price: 349,
+          minutes: 135,
+        },
+      ],
+    },
+    extras: [
+      {
+        id: "wash-out",
+        label: "Wash out the dumpsters, inside and out",
+        price: 75,
+        minutes: 20,
+        per: { unit: "dumpster", units: "dumpsters", max: 4, default: 1 },
+        hint: "Done while they are empty, right after your garbage pickup.",
+      },
+      {
+        id: "heavy-grease",
+        label: "Heavy grease, such as behind a restaurant",
+        price: 50,
+        minutes: 20,
+        hint: "An extra degreaser on the pad before the wash.",
+      },
+    ],
+    plans: [
+      {
+        id: "every-4-weeks",
+        label: "Every 4 weeks",
+        everyWeeks: 4,
+        factor: 0.52,
+      },
+    ],
+    minimum: 249,
+    baseMinutes: 20,
+  },
   {
     id: "lawn-mowing",
     name: "Lawn mowing",

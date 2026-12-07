@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { business } from "@config/business";
+import { enabledServices } from "@config/services";
 import {
   jobsDoneBy,
   neighborDiscount,
@@ -224,6 +225,11 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
   const bookedRef = useRef<HTMLHeadingElement>(null);
 
   const offer = getOffer(input.offer);
+  // Business jobs (dumpster areas) say "property" where home jobs say "home".
+  const place = enabledServices.find((s) => s.slug === offer?.service)
+    ?.forBusinesses
+    ? "property"
+    : "home";
   const zip5 = /^\d{5}/.test(zip) ? zip.slice(0, 5) : "";
   const zone = zip5 ? zipZone(zip5) : null;
   const priced = offer ? quoteJob({ ...input, zip: zip5 || undefined }) : null;
@@ -346,7 +352,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
       const [field, message] = quoteMessages[check.error];
       next[field] = message;
     }
-    if (!zip5) next.zip = "Please enter the 5-digit ZIP code of the home.";
+    if (!zip5) next.zip = `Please enter the 5-digit ZIP code of the ${place}.`;
     if (tooLong)
       next.qty =
         "This job is too big for one day online. Please send photos for a price.";
@@ -935,7 +941,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
 
             <div>
               <label htmlFor={fieldId("zip")} className="font-semibold">
-                ZIP code of the home{" "}
+                ZIP code of the {place}{" "}
                 <span className="font-normal text-steel">(required)</span>
               </label>
               <input
@@ -1097,7 +1103,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
       {offer && quote && !tooLong ? (
         <section aria-labelledby={fieldId("step4")} className={cardClass}>
           <h2 id={fieldId("step4")} className="text-2xl">
-            4. Where is the home, and how do we reach you?
+            4. Where is the {place}, and how do we reach you?
           </h2>
           <p className="mt-2 text-muted">
             We use these to come to the right place and to reach you about the
