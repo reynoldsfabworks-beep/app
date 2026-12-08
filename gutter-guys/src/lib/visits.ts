@@ -661,6 +661,9 @@ export type OwnerVisit = {
     neighborOff?: number;
     /** Dollars off for the home's second plan. */
     secondPlanOff?: number;
+    /** Dollars off from a promotion, and its headline. */
+    promoOff?: number;
+    promo?: string;
     /** The plan's first year, to collect at this visit. */
     prepaid?: { visits: number; total: number };
     /** A gift certificate the customer gave when booking. */
@@ -848,6 +851,9 @@ function ownerVisit(
             ...(v.job.neighborOff ? { neighborOff: v.job.neighborOff } : {}),
             ...(v.job.secondPlanOff
               ? { secondPlanOff: v.job.secondPlanOff }
+              : {}),
+            ...(v.job.promoOff
+              ? { promoOff: v.job.promoOff, promo: v.job.promo ?? "" }
               : {}),
             ...(v.job.prepaid
               ? {

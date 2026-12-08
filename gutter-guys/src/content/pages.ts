@@ -72,9 +72,12 @@ const gutterWords = (
 const offerNouns = [
   // "gutter cleaning, guards and repair"
   ...(gutterWords.length > 0 ? [`gutter ${formatList(gutterWords)}`] : []),
-  ...enabledServices
-    .filter((s) => s.group !== "gutters" && !s.forBusinesses)
-    .map((s) => s.short ?? s.noun),
+  // Services that share a short name ("repairs") are named once.
+  ...new Set(
+    enabledServices
+      .filter((s) => s.group !== "gutters" && !s.forBusinesses)
+      .map((s) => s.short ?? s.noun),
+  ),
   ...(handyman.enabled ? [handyman.noun] : []),
 ];
 const offerList = formatList(offerNouns);
@@ -111,18 +114,18 @@ export const pages = {
     // Written short by hand to stay under 160 characters; update it if you
     // turn a service off.
     description: quoteVisitsOnline()
-      ? `Gutter cleaning from ${formatMoney(startingPrice())}, plus windows, guards, dryer vents, soft washing, solar panels, driveways and yard care across the ${area}. Book online.`
-      : `Gutter and window cleaning, guards, dryer vents, soft washing, solar panels, driveways and yard care across the ${area}. ${business.freeQuotes ? "Free quotes: " : "Call or text "}${phone}.`,
+      ? `Gutter cleaning from ${formatMoney(startingPrice())}, plus windows, dryer vents, soft washing, solar panels, driveways, yard care and holiday lights across the ${area}. Book online.`
+      : `Gutter and window cleaning, dryer vents, soft washing, solar panels, driveways, yard care and holiday lights across the ${area}. ${business.freeQuotes ? "Free quotes: " : "Call or text "}${phone}.`,
     heading: brandLine,
-    answer: `${business.name}, based in ${city}, CA, handles gutter cleaning and other home care needs for homes across the San Francisco Bay Area and nearby counties. We offer ${offerList}. ${quoteVisitsOnline() ? `See your price and book online, or call or text ${phone}.` : `Call ${phone} or request a quote with a few photos.`}`,
+    answer: `${business.name}, based in ${city}, CA, serves homes across the San Francisco Bay Area. We offer ${offerList}. ${quoteVisitsOnline() ? `See your price and book online, or call or text ${phone}.` : `Call ${phone} or request a quote with a few photos.`}`,
   },
   services: {
     path: "/services",
     title: "Services: Gutters, Windows, Dryer Vents, Soft Washing and More",
     // Written short by hand to stay under 160 characters.
-    description: `Gutter cleaning, guards and repair, windows, dryer vents, soft washing, solar panels, driveways, yard care and handyman work from ${business.name} in ${city}, CA.`,
+    description: `Gutters, windows, dryer vents, soft washing, solar panels, driveways, yard care, holiday lights, repairs and junk removal from ${business.name} in ${city}, CA.`,
     heading: "Services",
-    answer: `${business.name} offers ${offerList} for homes across the San Francisco Bay Area. Most homes need a gutter cleaning once a year, in late fall before the heavy rain. ${
+    answer: `${business.name} offers ${offerList} across the San Francisco Bay Area. ${
       handyman.enabled
         ? "Describe any other job and we will say if we can help."
         : `Call ${phone} to book.`

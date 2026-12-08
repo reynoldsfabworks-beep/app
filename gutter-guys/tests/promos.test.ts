@@ -10,6 +10,12 @@ import {
   type PromoInput,
 } from "@/lib/promos";
 import { memoryStore } from "@/lib/store";
+import {
+  bestPromo,
+  promoAmount,
+  promoDeals,
+  promoOffText,
+} from "@/lib/promoDiscount";
 
 const good = {
   headline: "$25 off gutter cleaning",
@@ -95,5 +101,85 @@ describe("promotions on the owner page", () => {
       ok: false,
       error: "full",
     });
+  });
+});
+
+describe("money off from a promotion", () => {
+  it("checks the amount for dollars and percent off, and the job", () => {
+    expect(fieldOf({ offKind: "dollars", offAmount: 0 })).toBe("offAmount");
+    expect(fieldOf({ offKind: "dollars", offAmount: 501 })).toBe("offAmount");
+    expect(fieldOf({ offKind: "dollars", offAmount: 2.5 })).toBe("offAmount");
+    expect(fieldOf({ offKind: "percent", offAmount: 51 })).toBe("offAmount");
+    expect(
+      fieldOf({ offKind: "dollars", offAmount: 25, offOffer: "nope" }),
+    ).toBe("offOffer");
+    expect(
+      parse({ offKind: "percent", offAmount: 10, offOffer: "gutter-cleaning" })
+        .success,
+    ).toBe(true);
+    // No money off: the amount is not used.
+    expect(parse({ offKind: "none", offAmount: -1 }).success).toBe(true);
+  });
+
+  it("stores the discount only when there is one", async () => {
+    const store = memoryStore();
+    const plain = promoSchema.parse(good);
+    const withOff = promoSchema.parse({
+      ...good,
+      offKind: "dollars",
+      offAmount: 25,
+      offOffer: "gutter-cleaning",
+    });
+    const a = await addPromo(store, plain, 1, `p_${"a".repeat(20)}`);
+    const b = await addPromo(store, withOff, 2, `p_${"b".repeat(20)}`);
+    expect(a.ok && a.promo.off).toBeUndefined();
+    expect(b.ok && b.promo.off).toEqual({
+      kind: "dollars",
+      amount: 25,
+      offer: "gutter-cleaning",
+    });
+    expect(promoOffText({ kind: "dollars", amount: 25 })).toBe(
+      "$25 off every job",
+    );
+    expect(
+      promoOffText({ kind: "percent", amount: 10, offer: "gutter-cleaning" }),
+    ).toBe("10% off gutter cleaning");
+  });
+
+  it("takes whole dollars off, never more than the price, and only for its job", () => {
+    expect(promoAmount({ kind: "dollars", amount: 25 }, "x", 200)).toBe(25);
+    expect(promoAmount({ kind: "dollars", amount: 25 }, "x", 20)).toBe(20);
+    expect(promoAmount({ kind: "percent", amount: 10 }, "x", 149)).toBe(15);
+    expect(
+      promoAmount(
+        { kind: "dollars", amount: 25, offer: "gutter-cleaning" },
+        "window-cleaning",
+        200,
+      ),
+    ).toBe(0);
+    // Over the limit (a typo): ignored.
+    expect(promoAmount({ kind: "percent", amount: 90 }, "x", 200)).toBe(0);
+  });
+
+  it("uses the promotion that takes the most off, one per booking", () => {
+    const deals = promoDeals([
+      {
+        id: "a",
+        headline: "$20 off",
+        ends: "2099-01-31",
+        off: { kind: "dollars", amount: 20 },
+      },
+      {
+        id: "b",
+        headline: "15% off",
+        ends: "2099-01-31",
+        off: { kind: "percent", amount: 15 },
+      },
+      { id: "c", headline: "Just news", ends: "2099-01-31" },
+    ]);
+    expect(deals.map((d) => d.id)).toEqual(["a", "b"]);
+    expect(bestPromo(deals, "gutter-cleaning", 100)?.deal.id).toBe("a");
+    expect(bestPromo(deals, "gutter-cleaning", 200)?.amount).toBe(30);
+    expect(bestPromo([], "gutter-cleaning", 200)).toBeNull();
   });
 });

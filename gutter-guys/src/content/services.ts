@@ -14,6 +14,12 @@ const name = business.name;
 /** Jobs with a set price are priced and booked online. */
 const online = quoteVisitsOnline();
 
+/** The closing line for a service priced from photos. */
+const photoBody = (what: string) =>
+  business.phone.texts
+    ? `Text photos of ${what} to ${business.phone.display}, or add them to the quote form, and we reply with a price.`
+    : `Add photos of ${what} to the quote form and we reply with a price, or call ${business.phone.display}.`;
+
 /** The closing line for a service with a set price. */
 const bookBody = (job: string) =>
   online
@@ -939,6 +945,510 @@ export const serviceContent: Record<string, ServiceContent> = {
     cta: {
       heading: "Time for a yard cleanup?",
       body: bookBody("lawn mowing or yard work"),
+    },
+  },
+
+  "holiday-light-installation": {
+    heading: "Holiday light installation",
+    title: "Holiday Light Installation in the Bay Area",
+    description: `Holiday lights hung along your roofline with clips, not nails, then taken down after the season. Priced by the foot, from ${name}.`,
+    answer:
+      "Holiday light installation means hanging your lights along the roofline with plastic clips, testing every strand and setting the timer, then taking them down after the holidays and packing them up for next year. The price is set by the length of roofline. Hanging is booked in November and December, and takedown after the holidays.",
+    includes: [
+      "Testing your lights before they go up",
+      "Hanging them along the roofline with plastic clips, with no nails or staples",
+      "Plugging them in, setting your timer and checking that every strand lights",
+      "Taking them down after the holidays, coiled and packed for next year",
+      "New lights we supply, if you need them, quoted from photos",
+    ],
+    excludes: ["New outdoor outlets, wiring or other electrical work"],
+    signs: [
+      "You want lights up for the holidays, without the ladder work",
+      "Your roofline is two stories up or hard to reach",
+      "Last year's lights went up crooked or came down in a storm",
+      "Your lights are still up and the holidays are over",
+    ],
+    steps: [
+      online
+        ? {
+            title: "See your price and book",
+            body: "Enter the length of your roofline and the price shows right away. Pick a day, then leave your lights, cords and timer by the front door.",
+          }
+        : {
+            title: "Tell us about your roofline",
+            body: "Call or text with the length of your roofline, or a photo of the front of your home, and we give you a price.",
+          },
+      {
+        title: "We hang and test",
+        body: "Each strand is tested, clipped along the roofline and plugged in, and we check the whole run lights up before we leave.",
+      },
+      {
+        title: "Takedown after the holidays",
+        body: "Book a takedown visit after the holidays, and your lights come down, coiled and packed up for next year.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Do you use nails or staples?",
+        blocks: [
+          p(
+            "No. The lights hang on plastic clips that grip the gutter edge or the shingles, so nothing is driven into your roof or trim. The clips come off with the lights, with no holes left behind.",
+          ),
+        ],
+      },
+      {
+        heading: "Do I need my own lights?",
+        blocks: [
+          p(
+            "Most customers use their own lights, and that is what the set price covers. If yours are worn out or you are starting fresh, we can supply new ones. Lights we supply are quoted from photos of the front of your home.",
+          ),
+        ],
+      },
+      {
+        heading: "How do I measure my roofline?",
+        blocks: [
+          p(
+            "Measure along the edge of the roof where the lights will hang, or pace off the same line on the ground below. Count each side you want lit, and leave out the sections you plan to skip.",
+          ),
+        ],
+      },
+      {
+        heading: "When should holiday lights go up?",
+        blocks: [
+          p(
+            "Most Bay Area homes put lights up between mid-November and early December. Booking early in November gives you the widest choice of days. Takedown visits run after the holidays, through January.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["book-online", "be-home", "trip-fee"],
+    guides: [],
+    cta: {
+      heading: "Ready for holiday lights?",
+      body: bookBody("holiday light hanging"),
+    },
+  },
+
+  "permanent-lighting-installation": {
+    heading: "Permanent lighting installation",
+    title: "Permanent Roofline Lighting in the Bay Area",
+    description: `Permanent plug-in LED lights mounted along your roofline, for every holiday and every night of the year. Send photos for a quote from ${name}.`,
+    answer:
+      "Permanent lighting is a row of LED lights mounted in a slim track under the eaves or along the roofline, where it stays all year. You set colors and patterns for each holiday, game days or plain white light at night. We install plug-in systems that run from an outdoor outlet you already have.",
+    includes: [
+      "Planning the layout with you: which sides of the house, and where the controller goes",
+      "Mounting the track and LED lights under the eaves or along the fascia",
+      "Running the low-voltage cable neatly along the trim",
+      "Plugging the system into an outdoor outlet you already have",
+      "Setting up the controller and showing you how to change colors and patterns",
+    ],
+    excludes: [
+      "New outlets, circuits, hardwiring or other work inside the electrical system",
+    ],
+    signs: [
+      "You are tired of hanging and taking down holiday lights every year",
+      "You want lights for more than one holiday, or for game days and parties",
+      "You would like soft light along the house at night",
+      "Your roofline is high, and ladders every season are a hassle",
+    ],
+    steps: [
+      {
+        title: "Send photos",
+        body: "Send photos of the front of your home and the outdoor outlet you would like to use, by text or on the quote form.",
+      },
+      {
+        title: "Get a quote",
+        body: "We price the lights and the install together, by the length of roofline and the kind of lights you choose.",
+      },
+      {
+        title: "Install and set up",
+        body: "We mount the track, connect the lights, plug in the controller and show you how to pick colors before we leave.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Why a plug-in system?",
+        blocks: [
+          p(
+            "A plug-in system runs from an outdoor outlet you already have, so no new wiring goes into the house. Lights wired into the home's electrical system are electrical work that usually needs a city permit. If you want them hardwired, or need a new outdoor outlet, have an electrician add it first, and we mount the lights after.",
+          ),
+        ],
+      },
+      {
+        heading: "Are permanent lights only for the holidays?",
+        blocks: [
+          p(
+            "No. Most systems let you pick plain white for everyday light along the house, team colors for game days and patterns for each holiday, usually from a phone app. You can leave them off for months at a time and they stay in place.",
+          ),
+        ],
+      },
+      {
+        heading: "Can you see the track in the daytime?",
+        blocks: [
+          p(
+            "The track sits under the eaves or along the fascia, and is chosen to match the trim, so it is hard to spot from the street in daylight. Photos of your roofline help us suggest where it will show the least.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["quote", "trip-fee", "pay"],
+    guides: [],
+    cta: {
+      heading: "Want lights that stay up all year?",
+      body: photoBody("the front of your home"),
+    },
+  },
+
+  "gate-and-garage-door-repair": {
+    heading: "Gate and garage door repair",
+    title: "Gate and Garage Door Repair in the Bay Area",
+    description: `Repair and upkeep for swing gates, sliding gates, gate openers and garage doors at Bay Area homes. Send photos for a quote from ${name}.`,
+    answer:
+      "Gate and garage door repair covers the everyday problems: gates that sag, drag or will not latch, gate openers that stall, and garage doors that stick, shake or will not close all the way. We work on gates and openers of all kinds, with training from Encon Electronics.",
+    includes: [
+      "Rehanging sagging gates and adjusting hinges, latches and closers",
+      "Fixing gates that drag, stick or swing open on their own",
+      "Gate opener repair and upkeep: arms, sensors, remotes and keypads",
+      "Garage doors that stick, shake or are noisy: rollers, hinges and tracks adjusted and lubricated",
+      "Garage door opener checks, safety sensor alignment and remote programming",
+    ],
+    excludes: ["New electrical circuits or outlets for an opener"],
+    signs: [
+      "A gate drags on the ground or will not latch",
+      "The gate opener hums, stalls or reverses",
+      "Remotes or keypads stopped working",
+      "The garage door shakes, grinds or is louder than it used to be",
+      "The garage door stops part way, or goes back up before it closes",
+    ],
+    steps: [
+      {
+        title: "Send photos",
+        body: "Photos of the gate or door, its hinges and the opener help us see the problem before we come out. A short video of it opening and closing helps even more.",
+      },
+      {
+        title: "Get a quote",
+        body: "We look at the photos, or come out to see it, and give you a price before any work starts.",
+      },
+      {
+        title: "Repair and test",
+        body: "We fix the problem, then run the gate or door through several full cycles to check it opens, closes and stops safely.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Why does a gate start to sag?",
+        blocks: [
+          p(
+            "Most gates sag because the hinges or the post have worked loose, not because the gate itself is broken. Wood gates also swell in the wet months and shrink in summer, so a gate that latched fine in July can drag in January. Tightening or moving the hinges, adding a brace or resetting the post usually fixes it.",
+          ),
+        ],
+      },
+      {
+        heading: "What should I check before calling about an opener?",
+        blocks: [
+          p(
+            "Check that the opener has power, that nothing blocks the safety sensors near the ground, and that the remote has fresh batteries. Many garage door openers have a lock button on the wall control that turns the remotes off. If none of that helps, send us a video of what it does.",
+          ),
+        ],
+      },
+      {
+        heading: "Is a noisy garage door a problem?",
+        blocks: [
+          p(
+            "Not always, but grinding, shaking or a new bang usually means worn rollers, loose hinges or a track out of line. Fixing those early costs less than waiting for a part to fail. If a spring has snapped, leave the door closed and do not run the opener.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["quote", "trip-fee", "hours"],
+    guides: [],
+    cta: {
+      heading: "Gate or garage door acting up?",
+      body: photoBody("the gate or door"),
+    },
+  },
+
+  "mailbox-repair-and-replacement": {
+    heading: "Mailbox repair and replacement",
+    title: "Mailbox Repair and Replacement in the Bay Area",
+    description: `Leaning mailbox posts, broken doors and flags, and worn-out mailboxes repaired or replaced at Bay Area homes. Send photos for a quote from ${name}.`,
+    answer:
+      "Mailbox repair and replacement covers leaning or rotted posts, doors that will not close, broken flags and hinges, and mailboxes too rusted or dented to save. A new curbside mailbox goes in at the height and distance from the curb the Postal Service asks for, so your carrier can reach it from the truck.",
+    includes: [
+      "Straightening or resetting leaning posts",
+      "Replacing rotted or broken posts",
+      "Fixing doors, hinges, latches and flags",
+      "Replacing worn-out mailboxes, including locking mailboxes",
+      "Setting new curbside boxes at the height the Postal Service asks for",
+    ],
+    excludes: ["Locks on cluster mailboxes the Postal Service owns"],
+    signs: [
+      "The post leans or wobbles",
+      "The door will not stay shut, or falls open",
+      "Rust holes let rain in on your mail",
+      "The box was hit by a car or a garbage truck",
+      "Your carrier left a note about the mailbox",
+    ],
+    steps: [
+      {
+        title: "Send a photo",
+        body: "One photo of the mailbox and post, and a word about what is wrong, is usually enough for a price.",
+      },
+      {
+        title: "Get a quote",
+        body: "You get a price for the repair, or for a new mailbox and post if it is past fixing.",
+      },
+      {
+        title: "Fix or replace",
+        body: "We make the repair or set the new mailbox level and firm, and take the old one away.",
+      },
+    ],
+    sections: [
+      {
+        heading: "How high should a curbside mailbox be?",
+        blocks: [
+          p(
+            "The Postal Service asks for the bottom of the box, or the slot where mail goes in, to sit 41 to 45 inches above the road, with the front of the box 6 to 8 inches back from the curb. At that height your carrier can reach it without leaving the truck.",
+          ),
+        ],
+      },
+      {
+        heading: "Does a new post mean digging?",
+        blocks: [
+          p(
+            "Usually. California requires a call to 811 at least two working days before any digging, even a single post hole, so underground gas, power and water lines can be marked first. We make that call before a new post goes in, which can add a few days.",
+          ),
+        ],
+      },
+      {
+        heading: "Does a locking mailbox help with mail theft?",
+        blocks: [
+          p(
+            "It makes taking mail from the box much harder. Mail drops in through a slot, and only you have the key to open the door. It is a common upgrade in neighborhoods that have had mail stolen.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["quote", "trip-fee", "pay"],
+    guides: [],
+    cta: {
+      heading: "Mailbox seen better days?",
+      body: photoBody("your mailbox"),
+    },
+  },
+
+  "welding-repairs": {
+    heading: "Welding repairs",
+    title: "Welding Repairs for Gates, Railings and Metal Around the Home",
+    description: `Welding repairs for broken metal gates, railings, fences, brackets and yard equipment at Bay Area homes. Send photos for a quote from ${name}.`,
+    answer:
+      "Welding repairs fix broken metal around the home and yard: cracked gate frames and hinges, loose railings, snapped fence brackets, and carts, racks and other yard equipment. Most repairs are a weld or two, then grinding and finishing, and often cost less than replacing the whole piece. Photos are enough for a price on most jobs.",
+    includes: [
+      "Welding cracked or broken gate frames, hinges and latches",
+      "Reattaching loose railings and handrails",
+      "Repairing metal fence panels, posts and brackets",
+      "Repairing carts, racks and other yard equipment",
+      "Grinding the welds smooth",
+    ],
+    excludes: [
+      "Steel that holds up part of a house or deck",
+      "Tanks, gas lines or anything that held fuel",
+    ],
+    signs: [
+      "A metal gate sags because a hinge or weld cracked",
+      "A railing wobbles or has come loose from its post",
+      "A bracket or frame on a cart, rack or piece of yard equipment snapped",
+      "Rust has eaten through part of an iron fence or gate",
+    ],
+    steps: [
+      {
+        title: "Send photos",
+        body: "Photos of the break, close up and from a few steps back, show us what needs welding.",
+      },
+      {
+        title: "Get a quote",
+        body: "We price the repair from the photos, or after a look in person for bigger jobs.",
+      },
+      {
+        title: "Weld and finish",
+        body: "We weld the break, grind it smooth and check that it holds.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Is old wrought iron worth repairing?",
+        blocks: [
+          p(
+            "Usually. Old iron gates and railings are often heavier and better made than new ones, and a cracked joint or rusted section can be cut out and welded. When rust has eaten through most of a piece, replacing that section is the better choice.",
+          ),
+        ],
+      },
+      {
+        heading: "What can't be welded?",
+        blocks: [
+          p(
+            "Cast iron, thin sheet metal and pot metal are hard to weld well, and some breaks are better bolted or replaced. Anything that ever held fuel, and steel that holds up part of a house or deck, is not a job for a home repair weld. Photos help us tell you which way to go.",
+          ),
+        ],
+      },
+      {
+        heading: "Do welds need paint?",
+        blocks: [
+          p(
+            "Yes. Bare steel rusts quickly in Bay Area fog and rain, so a fresh weld should be primed and painted soon after, especially near the bay or the coast.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["quote", "trip-fee", "pay"],
+    guides: [],
+    cta: {
+      heading: "Something metal need a weld?",
+      body: photoBody("the break"),
+    },
+  },
+
+  "stump-grinding": {
+    heading: "Stump grinding",
+    title: "Stump Grinding and Stump Removal in the Bay Area",
+    description: `Tree stumps ground down below the surface at Bay Area homes, with the chips raked in or hauled away. Send photos for a quote from ${name}.`,
+    answer:
+      "Stump grinding chews a tree stump down below the surface with a grinder, so the spot can be planted, mowed or covered. It is faster and less work than digging the whole stump out, and it leaves the deeper roots to break down on their own. The chips can fill the hole or be hauled away.",
+    includes: [
+      "Grinding the stump below the surface",
+      "Grinding the surface roots close to the stump",
+      "Raking the chips into the hole, or hauling them away",
+      "Blowing chips off nearby lawn, beds and paths",
+      "Having underground lines marked through 811 before grinding",
+    ],
+    excludes: [
+      "Cutting down standing trees",
+      "Removing roots far from the stump",
+    ],
+    signs: [
+      "A stump is in the way of mowing, planting or a new patio",
+      "Shoots keep sprouting from an old stump",
+      "A rotting stump draws ants or termites",
+      "You trip over it, or it is in the way of kids at play",
+      "You are selling and want the yard to look finished",
+    ],
+    steps: [
+      {
+        title: "Send photos",
+        body: "Send a photo of each stump with something next to it for scale, and tell us how wide the narrowest gate on the way is.",
+      },
+      {
+        title: "Get a quote",
+        body: "We price each stump by its size and how easy it is to reach, then have underground lines marked before the grinding day.",
+      },
+      {
+        title: "Grind and clean up",
+        body: "We grind the stump below the surface, fill the hole with chips or haul them away, and clean up the area.",
+      },
+    ],
+    sections: [
+      {
+        heading: "How deep does stump grinding go?",
+        blocks: [
+          p(
+            "Most stumps are ground about 6 to 12 inches below the surface, enough to cover with soil and grow grass. If you plan to plant a new tree or build over the spot, say so when you ask for a quote, since that changes the work.",
+          ),
+        ],
+      },
+      {
+        heading: "Why call 811 before stump grinding?",
+        blocks: [
+          p(
+            "Gas, water and power lines often run near old trees, and California law requires them to be marked before any digging or grinding below the surface, with at least two working days' notice. We make that call before your job. Sprinkler and other private lines are not marked, so show us where they run.",
+          ),
+        ],
+      },
+      {
+        heading: "What happens to the roots?",
+        blocks: [
+          p(
+            "The roots left underground slowly rot away over the next few years. Grinding stops most trees from sprouting again, though a few kinds send up shoots for a season; cutting them back is usually enough.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["quote", "trip-fee", "be-home"],
+    guides: [],
+    cta: {
+      heading: "Got a stump in the way?",
+      body: photoBody("each stump"),
+    },
+  },
+
+  "junk-removal": {
+    heading: "Junk removal",
+    title: "Junk Removal and Hauling in the Bay Area",
+    description: `Old furniture, yard debris and garage clutter loaded up and hauled away from Bay Area homes. Send photos for a quote from ${name}.`,
+    answer:
+      "Junk removal means we load up the things you no longer want, from old furniture to yard debris and garage clutter, and haul them away. Things in good shape can be donated or recycled rather than dumped, and the rest goes to a transfer station. The price depends on how much there is and how heavy it is.",
+    includes: [
+      "Old furniture, mattresses and boxes",
+      "Yard debris, branches and old fencing",
+      "Garage, shed and side-yard cleanouts",
+      "Loading from anywhere on the property, so you do not lift a thing",
+      "Sweeping up the spot where the pile was",
+    ],
+    excludes: [
+      "Hazardous waste: paint, solvents, motor oil, pesticides, propane tanks, batteries and asbestos",
+      "Household trash your garbage service collects",
+    ],
+    signs: [
+      "You are moving out, moving in or getting a home ready to sell",
+      "The garage is too full for the car",
+      "Old furniture or a mattress is waiting by the curb",
+      "A yard cleanup left a pile of branches and debris",
+      "A rental or an estate needs clearing out",
+    ],
+    steps: [
+      {
+        title: "Send photos",
+        body: "Photos of everything that is going, and where it sits, give us a good idea of the load.",
+      },
+      {
+        title: "Get a quote",
+        body: "You get a price based on how much there is and how heavy it is. We check your city's hauling rules before we book.",
+      },
+      {
+        title: "Load up and haul away",
+        body: "We carry it out, load the truck, sweep up and take it to donation, recycling or the transfer station.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Can any company haul junk in my city?",
+        blocks: [
+          p(
+            "Not always. Many Bay Area cities give one garbage company the sole right to haul trash for pay, and some limit what other companies can take. We check your city's rules before we quote. Your garbage company may also offer bulky item pickups, which can be the cheaper choice for a few large pieces.",
+          ),
+        ],
+      },
+      {
+        heading: "What can't go in the truck?",
+        blocks: [
+          p(
+            "Paint, solvents, motor oil, pesticides, propane tanks, batteries and anything with asbestos count as hazardous waste. Your county's household hazardous waste program takes them, usually at no charge. Old TVs, computers and mattresses can go in the truck, since they go to recyclers that accept them.",
+          ),
+        ],
+      },
+      {
+        heading: "How is junk removal priced?",
+        blocks: [
+          p(
+            "By how much room the load takes up and how heavy it is. A single couch costs far less than a full garage. Heavy loads like dirt, concrete or roofing cost more, because transfer stations charge by weight.",
+          ),
+        ],
+      },
+    ],
+    faqIds: ["quote", "trip-fee", "be-home"],
+    guides: [],
+    cta: {
+      heading: "Ready to clear it out?",
+      body: photoBody("what is going"),
     },
   },
 };

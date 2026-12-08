@@ -75,7 +75,8 @@ import {
  *   addReview    { author, city?, rating, body, date, source, confirm }
  *   removeReview { id }
  *   promos                        -> every promotion the owner added
- *   addPromo   { headline, body?, link, starts, ends, place, confirm }
+ *   addPromo   { headline, body?, link, starts, ends, place, confirm,
+ *                offKind?, offAmount?, offOffer? }
  *   removePromo { id }
  *   gifts                         -> every gift certificate
  *   addGift    { amount, to, from, message?, buyerPhone, paid }

@@ -3,6 +3,11 @@ import { z } from "zod";
 import { business } from "@config/business";
 import { offers } from "@config/offers";
 import { DATE_RE, localParts } from "./booking";
+import {
+  PROMO_MAX_DOLLARS,
+  PROMO_MAX_PERCENT,
+  PROMO_OFF_KINDS,
+} from "./promoDiscount";
 import type { Store, StoredPromo } from "./store";
 
 /**
@@ -11,8 +16,10 @@ import type { Store, StoredPromo } from "./store";
  * of every page, a card on the home page, or both. Added Dec 8, 2026 at
  * Jacob's request.
  *
- * The booking page still shows regular prices: a discount in a promotion is
- * taken off the bill at the job. Never offer anything for a review. See
+ * A promotion can also take money off (dollars or percent, every job or
+ * one): the booking page shows it in the price and the server takes it off
+ * jobs booked while it runs (src/lib/promoDiscount.ts). Anything else it
+ * promises is honored at the job. Never offer anything for a review. See
  * docs/LEGAL_REVIEW.md ("Promotions").
  */
 
@@ -62,6 +69,17 @@ export const promoSchema = z
     starts: z.string().regex(DATE_RE, "Pick the day it starts."),
     ends: z.string().regex(DATE_RE, "Pick the day it ends."),
     place: z.enum(PROMO_PLACES, { error: "Pick where it shows." }),
+    offKind: z
+      .enum(PROMO_OFF_KINDS, { error: "Pick the money off, or none." })
+      .default("none"),
+    offAmount: z.number({ error: "Enter a whole number." }).default(0),
+    offOffer: z
+      .string()
+      .default("all")
+      .refine(
+        (v) => v === "all" || offers.some((o) => o.id === v),
+        "Pick which jobs it covers.",
+      ),
     confirm: z.literal(true, {
       error:
         "Please confirm it is true and that you will honor it for every customer who asks while it runs.",
@@ -93,6 +111,21 @@ export const promoSchema = z
         code: "custom",
         path: ["ends"],
         message: "The end day has already passed.",
+      });
+    const max =
+      p.offKind === "dollars"
+        ? PROMO_MAX_DOLLARS
+        : p.offKind === "percent"
+          ? PROMO_MAX_PERCENT
+          : 0;
+    if (
+      max > 0 &&
+      !(Number.isInteger(p.offAmount) && p.offAmount >= 1 && p.offAmount <= max)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["offAmount"],
+        message: `Enter the ${p.offKind === "dollars" ? "dollars" : "percent"} off, a whole number from 1 to ${max}.`,
       });
   });
 
@@ -176,6 +209,15 @@ export async function addPromo(
     starts: input.starts,
     ends: input.ends,
     place: input.place,
+    ...(input.offKind !== "none"
+      ? {
+          off: {
+            kind: input.offKind,
+            amount: input.offAmount,
+            ...(input.offOffer !== "all" ? { offer: input.offOffer } : {}),
+          },
+        }
+      : {}),
     addedAt: now,
   };
   await store.putPromo(promo);

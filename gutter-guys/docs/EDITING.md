@@ -29,7 +29,7 @@ Go to `https://thegutter-guys.com/admin` on your phone and sign in.
 | Stop a membership | **Members** tab, **Stop membership**: it shows what they owe under the early-cancel rule; change it if a visit was skipped |
 | Add a customer review | **Reviews** tab, fill in the form, **Add review** |
 | Take a review down | **Reviews** tab, **Remove** under it |
-| Put up a promotion or ad | **Promotions** tab: write a headline, pick the first and last day, where it shows (a bar at the top of every page, a card on the home page, or both) and where its button goes, then **Add promotion**. It comes down by itself after the last day |
+| Put up a promotion or ad | **Promotions** tab: write a headline, pick the first and last day, where it shows (a bar at the top of every page, a card on the home page, or both) and where its button goes, then **Add promotion**. It comes down by itself after the last day. To take money off, pick dollars or percent off and which jobs: the booking page takes it off every job booked online while it runs (the bigger one if two run at once) |
 | Take a promotion down early | **Promotions** tab, **Remove** under it |
 
 These changes show on the site right away. No rebuild needed.
@@ -93,7 +93,7 @@ what is between quotes or after a colon, and keep the commas.
 | Cities and counties | `gutter-guys/config/areas.ts` | the city lists |
 | What the home page leads with each season | `gutter-guys/src/content/seasonal.ts` | `homeSeasons` |
 | Job buttons on the home page price card (Gutters, Windows, ...) | `gutter-guys/src/content/seasonal.ts` | `jobChipLabels`. The card shows the season's job first, then the next two from `featured` |
-| A short seasonal line under the home page buttons (holiday lights in Nov and Dec) | `gutter-guys/src/content/seasonal.ts` | `homeNotes`. Each one names a task from the handyman list and hides itself if that task is removed |
+| A short seasonal line under the home page buttons (holiday lights in Nov and Dec) | `gutter-guys/src/content/seasonal.ts` | `homeNotes`. Each one names a service and hides itself if that service is turned off |
 | The pages for real estate agents, landlords, storefronts, and HOAs and apartments | `gutter-guys/src/content/audiences.ts` (body) and `pages.ts` (title and opening answer) | `realEstate`, `propertyManagers`, `storefronts`, `communities` |
 | The repeat plans page (`/plans`) | Builds itself from the `plans` on each job in `gutter-guys/config/offers.ts`; the opening answer is `plans` in `src/content/pages.ts` | add, change or remove a plan in `offers.ts` and the page follows |
 | Page wording | `gutter-guys/src/content/` | the page's file |

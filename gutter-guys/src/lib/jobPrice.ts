@@ -288,16 +288,28 @@ export function planFromPrice(offer: Offer, plan: Plan): number {
   return money(fromPrice({ ...offer, planOnly: false }) * plan.factor);
 }
 
-/** Offers booked from a service page (config/services.ts slug), cheapest first. */
+/**
+ * Offers booked from a service page (config/services.ts slug), cheapest
+ * first, with follow-up visits (like a holiday light takedown) last.
+ */
 export const offersFor = (serviceSlug: string): Offer[] =>
   offers
     .filter((o) => o.service === serviceSlug)
-    .sort((a, b) => fromPrice(a) - fromPrice(b));
+    .sort(
+      (a, b) =>
+        Number(!!a.followUp) - Number(!!b.followUp) ||
+        fromPrice(a) - fromPrice(b),
+    );
 
-/** The lowest starting price for a service page, or null when it has no set price. */
+/**
+ * The lowest starting price for a service page, or null when it has no set
+ * price. Follow-up visits don't count: holiday lights start at the hanging
+ * price, not the cheaper takedown.
+ */
 export function serviceFromPrice(serviceSlug: string): number | null {
   const list = offersFor(serviceSlug);
-  return list.length > 0 ? fromPrice(list[0]) : null;
+  const main = list.find((o) => !o.followUp) ?? list[0];
+  return main ? fromPrice(main) : null;
 }
 
 export type PriceLines = {

@@ -3,6 +3,12 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { offers } from "@config/offers";
 import {
+  PROMO_MAX_DOLLARS,
+  PROMO_MAX_PERCENT,
+  promoOffText,
+  type PromoOff,
+} from "@/lib/promoDiscount";
+import {
   cardClass,
   inputClass,
   navyButton,
@@ -11,6 +17,7 @@ import {
 } from "./ownerUi";
 
 type Place = "banner" | "home" | "both";
+type OffKind = "none" | "dollars" | "percent";
 
 type Promo = {
   id: string;
@@ -20,6 +27,7 @@ type Promo = {
   starts: string;
   ends: string;
   place: Place;
+  off?: PromoOff;
 };
 
 type Field =
@@ -29,12 +37,21 @@ type Field =
   | "starts"
   | "ends"
   | "place"
+  | "offKind"
+  | "offAmount"
+  | "offOffer"
   | "confirm";
 
 const PLACES: [Place, string][] = [
   ["banner", "A bar at the top of every page"],
   ["home", "A card on the home page"],
   ["both", "Both"],
+];
+
+const OFF_KINDS: [OffKind, string][] = [
+  ["none", "No money off"],
+  ["dollars", "Dollars off"],
+  ["percent", "Percent off"],
 ];
 
 const LINKS: [string, string][] = [
@@ -93,6 +110,7 @@ export function AdminPromos({
     null,
   );
   const [busy, setBusy] = useState(false);
+  const [offKind, setOffKind] = useState<OffKind>("none");
 
   const load = useCallback(async () => {
     if (demo) return setPromos((p) => p ?? []);
@@ -114,6 +132,18 @@ export function AdminPromos({
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+    const amount = Number(String(data.get("offAmount") ?? "").trim() || "NaN");
+    const maxOff =
+      offKind === "dollars" ? PROMO_MAX_DOLLARS : PROMO_MAX_PERCENT;
+    const offOffer = String(data.get("offOffer") ?? "all");
+    const off: PromoOff | undefined =
+      offKind === "none"
+        ? undefined
+        : {
+            kind: offKind,
+            amount,
+            ...(offOffer !== "all" ? { offer: offOffer } : {}),
+          };
     const payload = {
       headline: String(data.get("headline") ?? "").trim(),
       body: String(data.get("body") ?? "").trim(),
@@ -121,6 +151,9 @@ export function AdminPromos({
       starts: String(data.get("starts") ?? ""),
       ends: String(data.get("ends") ?? ""),
       place: String(data.get("place") ?? "") as Place,
+      offKind,
+      offAmount: offKind === "none" ? 0 : Number.isFinite(amount) ? amount : -1,
+      offOffer: offKind === "none" ? "all" : offOffer,
       confirm: data.get("confirm") === "yes",
     };
     // Quick checks here; the server checks everything again.
@@ -142,6 +175,12 @@ export function AdminPromos({
         "The end day can't be before the start day.",
       ],
       [
+        "offAmount",
+        offKind !== "none" &&
+          !(Number.isInteger(amount) && amount >= 1 && amount <= maxOff),
+        `Enter the ${offKind === "dollars" ? "dollars" : "percent"} off, a whole number from 1 to ${maxOff}.`,
+      ],
+      [
         "confirm",
         !payload.confirm,
         "Please confirm it is true and that you will honor it for every customer who asks while it runs.",
@@ -156,13 +195,14 @@ export function AdminPromos({
     setError(null);
     if (demo) {
       setPromos((all) => [
-        { id: `sample-${Date.now()}`, ...payload },
+        { id: `sample-${Date.now()}`, ...payload, ...(off ? { off } : {}) },
         ...(all ?? []),
       ]);
       setMessage(
         "Preview only: the promotion was not saved. On the live site it shows on its start day.",
       );
       form.reset();
+      setOffKind("none");
       return;
     }
     setBusy(true);
@@ -171,6 +211,7 @@ export function AdminPromos({
     if (r.status === 401) return onSignedOut();
     if (r.body.ok) {
       form.reset();
+      setOffKind("none");
       setMessage(
         payload.starts <= today()
           ? `Added "${payload.headline}". It is on the site now (reload a page to see it).`
@@ -245,9 +286,10 @@ export function AdminPromos({
         </h2>
         <p className="mt-2 text-muted">
           It shows on your website from the start day to the end day, then comes
-          down by itself. The booking page still shows regular prices, so if it
-          takes money off, take it off the bill when you finish the job, for
-          every customer who books while it runs.
+          down by itself. Set money off below and the booking page takes it off
+          every job booked online while it runs (if two run at once, the bigger
+          one). Anything else it promises, like a free add-on, give at the job
+          to every customer who books while it runs.
         </p>
 
         <div className="mt-5">
@@ -370,6 +412,86 @@ export function AdminPromos({
           {fieldError("link")}
         </div>
 
+        <fieldset className="mt-5" aria-describedby={id("off-hint")}>
+          <legend className="font-semibold">
+            Money off when they book online
+          </legend>
+          <p id={id("off-hint")} className="text-sm text-muted">
+            Pick No money off for news or an ad. If the headline names an
+            amount, enter the same amount here.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            {OFF_KINDS.map(([value, label]) => (
+              <label
+                key={value}
+                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border-2 border-line bg-white px-4"
+              >
+                <input
+                  type="radio"
+                  name="offKind"
+                  value={value}
+                  checked={offKind === value}
+                  onChange={() => setOffKind(value)}
+                  className="size-5 accent-navy"
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          {offKind !== "none" ? (
+            <div className="mt-4 grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor={id("offAmount")} className="font-semibold">
+                  {offKind === "dollars" ? "Dollars off" : "Percent off"}
+                </label>
+                <p id={id("offAmount-hint")} className="text-sm text-muted">
+                  A whole number from 1 to{" "}
+                  {offKind === "dollars"
+                    ? PROMO_MAX_DOLLARS
+                    : PROMO_MAX_PERCENT}
+                </p>
+                <input
+                  id={id("offAmount")}
+                  name="offAmount"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  className={inputClass}
+                  aria-describedby={
+                    error?.field === "offAmount"
+                      ? `${id("offAmount-hint")} ${id("offAmount-error")}`
+                      : id("offAmount-hint")
+                  }
+                  aria-invalid={error?.field === "offAmount" ? true : undefined}
+                />
+                {fieldError("offAmount")}
+              </div>
+              <div>
+                <label htmlFor={id("offOffer")} className="font-semibold">
+                  Which jobs
+                </label>
+                <select
+                  id={id("offOffer")}
+                  name="offOffer"
+                  defaultValue="all"
+                  className={inputClass}
+                  {...errProps("offOffer")}
+                >
+                  <option value="all">Every job</option>
+                  <optgroup label="One job">
+                    {offers.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                {fieldError("offOffer")}
+              </div>
+            </div>
+          ) : null}
+          {fieldError("offKind")}
+        </fieldset>
+
         <label className="mt-5 flex gap-3">
           <input
             type="checkbox"
@@ -418,6 +540,11 @@ export function AdminPromos({
                 <p className="mt-1 text-lg font-semibold">{p.headline}</p>
                 {p.body ? (
                   <p className="mt-1 whitespace-pre-line">{p.body}</p>
+                ) : null}
+                {p.off ? (
+                  <p className="mt-1 font-semibold">
+                    Takes {promoOffText(p.off)} booked online.
+                  </p>
                 ) : null}
                 <p className="mt-2 text-sm text-muted">
                   {day(p.starts)} to {day(p.ends)} · Button:{" "}

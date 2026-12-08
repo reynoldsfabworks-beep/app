@@ -46,15 +46,18 @@ export function generateStaticParams() {
 
 /**
  * Other services to show on a service page: gutter pages show the other
- * gutter work plus windows (often done on the same visit); every other
- * page shows gutter cleaning first, then the rest of the home services.
+ * gutter work plus windows (often done on the same visit); lighting and
+ * repair pages show gutter cleaning, then the other lighting and repair
+ * jobs; cleaning pages show gutter cleaning, then the other cleaning jobs.
  */
 function relatedServices(slug: string): string[] {
-  const gutters = enabledServices.filter((s) => s.group === "gutters");
-  const others = enabledServices.filter((s) => s.group !== "gutters");
-  return gutters.some((s) => s.slug === slug)
-    ? [...gutters.map((s) => s.slug), "window-cleaning"]
-    : ["gutter-cleaning", ...others.map((s) => s.slug)];
+  const group = getService(slug)?.group;
+  const inGroups = (groups: string[]) =>
+    enabledServices.filter((s) => groups.includes(s.group)).map((s) => s.slug);
+  if (group === "gutters") return [...inGroups(["gutters"]), "window-cleaning"];
+  if (group === "lighting" || group === "repairs")
+    return ["gutter-cleaning", ...inGroups(["lighting", "repairs"])];
+  return ["gutter-cleaning", ...inGroups(["home", "concrete", "yard"])];
 }
 
 function load(slug: string) {

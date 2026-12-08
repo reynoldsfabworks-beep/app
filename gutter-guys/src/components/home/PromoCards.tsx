@@ -1,4 +1,6 @@
 import { PromoButton } from "@/components/promos/PromoButton";
+import { jobsOnline } from "@/lib/cta";
+import { isPromoOff, promoBookNote } from "@/lib/promoDiscount";
 import { promoDay, type PublicPromo } from "@/lib/promos";
 
 /**
@@ -8,6 +10,7 @@ import { promoDay, type PublicPromo } from "@/lib/promos";
 export function PromoCards({ promos }: { promos: PublicPromo[] }) {
   const shown = promos.filter((p) => p.place !== "banner").slice(0, 3);
   if (shown.length === 0) return null;
+  const online = jobsOnline();
   return (
     <section
       aria-labelledby="offers-heading"
@@ -27,6 +30,9 @@ export function PromoCards({ promos }: { promos: PublicPromo[] }) {
             >
               <h3 className="text-xl">{p.headline}</h3>
               {p.body ? <p className="mt-2">{p.body}</p> : null}
+              {online && isPromoOff(p.off) ? (
+                <p className="mt-2 font-semibold">{promoBookNote(p.off)}</p>
+              ) : null}
               <p className="mt-2 text-sm text-muted">
                 Ends {promoDay(p.ends)}.
               </p>

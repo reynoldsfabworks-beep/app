@@ -1,3 +1,4 @@
+import type { PromoOff } from "./promoDiscount";
 import { randomBytes } from "node:crypto";
 
 /**
@@ -48,7 +49,7 @@ export type JobDetails = {
   lines: { label: string; amount: number }[];
   tripFee: number;
   zone: number;
-  /** Price of this visit, after any neighbor deal. */
+  /** Price of this visit, after every discount below. */
   total: number;
   /** Work minutes at the home. */
   minutes: number;
@@ -62,6 +63,9 @@ export type JobDetails = {
   creditOff?: number;
   /** Dollars off because the home already has another repeat plan. */
   secondPlanOff?: number;
+  /** Dollars off from a promotion running when it was booked, and its headline. */
+  promoOff?: number;
+  promo?: string;
   /**
    * The plan's first year, paid up front at this visit: how many visits,
    * the price of each, the dollars off this visit, and the total to collect.
@@ -268,6 +272,8 @@ export type StoredPromo = {
   ends: string;
   /** A bar at the top of every page, a card on the home page, or both. */
   place: "banner" | "home" | "both";
+  /** Money taken off jobs booked online while it runs; none when left out. */
+  off?: PromoOff;
   addedAt: number;
 };
 

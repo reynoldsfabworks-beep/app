@@ -112,6 +112,13 @@ the customer wants you to supply are quoted from photos, since the price of
 the lights themselves varies a lot. The numbers are in `holidayLights` near
 the end of `config/offers.ts`.
 
+Quoted from photos, no set price (own pages since Dec 8, 2026): permanent
+lighting, gate and garage door repair, mailbox repair and replacement,
+welding repairs, stump grinding and junk removal. They are listed in
+`pricing.quotedOnSite` in `config/business.ts`, and /pricing shows them as
+"Quoted". To book any of them online at a set price, tell Claude the price
+(and ask for a local price check first if you like).
+
 ## Trip fees
 
 Measured in a straight line from Newark, by ZIP code.

@@ -148,6 +148,12 @@ export type Offer = {
    * (/book?offer=id). Delete the line to advertise it again.
    */
   quiet?: boolean;
+  /**
+   * A second visit after the main job, like taking holiday lights down.
+   * Listed after the main job on its service page, and left out of the
+   * service's "from" price.
+   */
+  followUp?: boolean;
   /** A discount when all the listed extras are chosen. */
   bundle?: { label: string; extras: string[]; factor: number };
   /**
@@ -995,6 +1001,7 @@ export const offers: Offer[] = [
   {
     id: "holiday-light-hanging",
     name: "Holiday light hanging",
+    service: "holiday-light-installation",
     blurb: "We hang your own lights along the roofline, priced by the foot.",
     includes:
       "Your lights tested, hung along the roofline with plastic clips (no nails or staples), plugged in and checked.",
@@ -1021,6 +1028,8 @@ export const offers: Offer[] = [
   {
     id: "holiday-light-takedown",
     name: "Holiday light takedown",
+    service: "holiday-light-installation",
+    followUp: true,
     blurb: "After the holidays, we take your lights down and pack them up.",
     includes:
       "Your lights and clips taken down, coiled, packed up and left where you choose.",

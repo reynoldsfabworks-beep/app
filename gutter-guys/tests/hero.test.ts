@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getOffer } from "@/lib/jobPrice";
+import { fromPrice, getOffer } from "@/lib/jobPrice";
+import { startingPriceFor } from "@/lib/startingPrice";
 import { heroChoices, heroPrices } from "@/lib/heroChoices";
 import {
   homeNoteFor,
@@ -7,7 +8,7 @@ import {
   homeSeasons,
   jobChipLabels,
 } from "@/content/seasonal";
-import { handyman } from "@config/services";
+import { enabledServices } from "@config/services";
 
 describe("home page job picker", () => {
   it.each(homeSeasons.map((s) => [s.id, s] as const))(
@@ -37,6 +38,26 @@ describe("home page job picker", () => {
     ]);
   });
 
+  it("November and December lead with gutters and holiday lights", () => {
+    const holidays = homeSeasons.find((s) => s.id === "holidays")!;
+    expect(holidays.months).toEqual([11, 12]);
+    expect(heroChoices(holidays).map((c) => c.label)).toEqual([
+      "Gutters",
+      "Holiday lights",
+      "Windows",
+      "Something else",
+    ]);
+    expect(heroPrices(heroChoices(holidays))).toMatch(
+      /^Gutter cleaning from \$\d+ and holiday light installation from \$\d+\.$/,
+    );
+  });
+
+  it("holiday lights start at the hanging price, not the takedown", () => {
+    expect(startingPriceFor("holiday-light-installation")).toBe(
+      fromPrice(getOffer("holiday-light-hanging")!),
+    );
+  });
+
   it("the intro names two starting prices", () => {
     const winter = homeSeasons.find((s) => s.id === "rainy")!;
     expect(heroPrices(heroChoices(winter))).toMatch(
@@ -58,8 +79,8 @@ describe("seasonal home notes", () => {
       if (n.offer) expect(getOffer(n.offer)).toBeDefined();
   });
 
-  it("each note is about a task on the handyman list", () => {
-    const tasks = handyman.groups.flatMap((g) => g.tasks.map((t) => t.name));
-    for (const n of homeNotes) expect(tasks).toContain(n.task);
+  it("each note is about a service that is offered", () => {
+    const slugs = enabledServices.map((s) => s.slug);
+    for (const n of homeNotes) expect(slugs).toContain(n.service);
   });
 });

@@ -779,6 +779,9 @@ function VisitItem({
               v.job.secondPlanOff
                 ? `Second plan ${dollars(-v.job.secondPlanOff)}`
                 : "",
+              v.job.promoOff
+                ? `Promotion ${dollars(-v.job.promoOff)}${v.job.promo ? ` (${v.job.promo})` : ""}`
+                : "",
               v.job.plan ? `Plan: ${v.job.plan}` : "",
               v.job.prepaid
                 ? `First year paid up front: ${v.job.prepaid.visits} visits`

@@ -242,6 +242,58 @@ describe("booking jobs online", () => {
   const slots = candidateSlots(live, NOW, dryerLength);
   const first = slots[0];
 
+  it("takes off the running promotion that saves the most, once", async () => {
+    const { deps, sent, store } = setup();
+    const base = ok({
+      offer: "dryer-vent-cleaning",
+      qty: 1,
+      zip: NEWARK,
+    }).total;
+    const promo = (
+      n: string,
+      headline: string,
+      starts: string,
+      ends: string,
+    ) => ({
+      id: `p_${n.repeat(20)}`,
+      headline,
+      body: "",
+      link: "book",
+      starts,
+      ends,
+      place: "both" as const,
+      addedAt: Number(n),
+    });
+    await store.putPromo({
+      ...promo("1", "$20 off any job", "2026-12-01", "2026-12-31"),
+      off: { kind: "dollars", amount: 20 },
+    });
+    await store.putPromo({
+      ...promo("2", "10% off", "2026-12-01", "2026-12-31"),
+      off: { kind: "percent", amount: 10 },
+    });
+    // Over already, and one for another job: neither counts.
+    await store.putPromo({
+      ...promo("3", "$100 off", "2026-11-01", "2026-11-30"),
+      off: { kind: "dollars", amount: 100 },
+    });
+    await store.putPromo({
+      ...promo("4", "$90 off windows", "2026-12-01", "2026-12-31"),
+      off: { kind: "dollars", amount: 90, offer: "window-cleaning" },
+    });
+    const r = await bookJob(deps, jobData(first.id, dryer));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const off = Math.max(20, Math.round(base / 10));
+    expect(r.job.total).toBe(base - off);
+    expect(r.job.savings).toEqual([
+      { label: "Promotion: $20 off any job", amount: off },
+    ]);
+    const visit = [...store.dump().visits.values()][0];
+    expect(visit.job?.promoOff).toBe(off);
+    expect(sent[0].text).toContain("Promotion: $20 off any job");
+  });
+
   it("books at the server's price and emails both sides", async () => {
     const { deps, sent, store } = setup();
     const r = await bookJob(deps, jobData(first.id, dryer));

@@ -27,6 +27,8 @@ export default function ServicesPage() {
   // Windows, driveways and concrete, and yard care each get a section of their own.
   const featured = enabledServices.filter(ownSection);
   const otherHome = enabledServices.filter((s) => s.group === "home" && !ownSection(s));
+  const lighting = enabledServices.filter((s) => s.group === "lighting");
+  const repairs = enabledServices.filter((s) => s.group === "repairs");
   // Alternate white and off-white down the page, whatever is shown.
   const tones = ["white", "off-white"] as const;
   let n = 0;
@@ -39,6 +41,11 @@ export default function ServicesPage() {
       <Section id="list" heading="Which gutter service do you need?" tone="off-white">
         <ServicesGrid group="gutters" />
       </Section>
+      {lighting.length > 0 ? (
+        <Section id="lighting" heading="Holiday and permanent lighting" tone={nextTone()}>
+          <ServicesGrid only={lighting.map((s) => s.slug)} />
+        </Section>
+      ) : null}
       {featured.map((s) => (
         <Section key={s.slug} id={s.slug} heading={featureHeadings[s.slug] ?? s.name} tone={nextTone()}>
           <ServiceFeature service={s} items={serviceContent[s.slug]?.includes ?? []} />
@@ -47,6 +54,11 @@ export default function ServicesPage() {
       {otherHome.length > 0 ? (
         <Section id="home-services" heading="What else can we clean?" tone={nextTone()}>
           <ServicesGrid only={otherHome.map((s) => s.slug)} />
+        </Section>
+      ) : null}
+      {repairs.length > 0 ? (
+        <Section id="repairs" heading="Repairs, stump grinding and junk removal" tone={nextTone()}>
+          <ServicesGrid only={repairs.map((s) => s.slug)} />
         </Section>
       ) : null}
       {handyman.enabled ? (

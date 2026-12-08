@@ -42,6 +42,9 @@ HOME SERVICES
 - Lawn mowing: from $55
 - Yard work: $60/hour (2-hour minimum)
 - Holiday lights: from $199 to hang, from $99 to take down
+- Permanent roofline lights (plug-in): free quote
+- Gate, garage door, mailbox & welding repairs: free quote
+- Stump grinding & junk removal: free quote
 - Move-in special: from $750 (gutters, 20 windows inside & out, dryer vent, 2-car driveway and 3 trash cans)
 - Roof moss removal by hand: free quote
 
@@ -63,5 +66,5 @@ If you'd rather not get texts from me, just let me know.
 ## Short version (first hello)
 
 ```
-Hi [Name], this is Jacob with Gutter Guys. I help agents get listings ready: gutters, windows, pressure and soft washing and yard cleanup, plus dumpster, storefront and equipment cleaning for commercial clients. Gutter cleaning from $150, windows $11 each, driveways from $149. Empty homes are fine and I send photos when I'm done. Want my full price list? (510) 371-4872
+Hi [Name], this is Jacob with Gutter Guys. I help agents get listings ready: gutters, windows, pressure and soft washing, yard cleanup and junk removal, plus dumpster, storefront and equipment cleaning for commercial clients. Gutter cleaning from $150, windows $11 each, driveways from $149. Empty homes are fine and I send photos when I'm done. Want my full price list? (510) 371-4872
 ```

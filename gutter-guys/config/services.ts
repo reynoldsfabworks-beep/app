@@ -29,13 +29,22 @@ export type ServiceConfig = {
     | "window"
     | "driveway"
     | "leaf"
-    | "dumpster";
+    | "dumpster"
+    | "lights"
+    | "gate"
+    | "mailbox"
+    | "spark"
+    | "stump"
+    | "truck";
   /**
-   * Groups the services page: gutter work, driveways and concrete, or other
-   * cleaning around the home.
+   * Groups the services page: gutter work, driveways and concrete, yard
+   * care, other cleaning around the home, lighting, or repairs and hauling.
    */
-  group: "gutters" | "concrete" | "yard" | "home";
-  /** A shorter name for lists of everything offered, e.g. "dryer vents". */
+  group: "gutters" | "concrete" | "yard" | "home" | "lighting" | "repairs";
+  /**
+   * A shorter name for lists of everything offered, e.g. "dryer vents".
+   * Services that share one are named once ("repairs").
+   */
   short?: string;
   /** Extra search phrases for this service, e.g. "pressure washing". */
   keywords?: string[];
@@ -205,13 +214,145 @@ export const services: ServiceConfig[] = [
       "commercial pressure washing",
     ],
   },
+  // Made main services with their own pages on Dec 8, 2026 (Jacob: "Holiday
+  // lights should be a main thing", then permanent lighting, gates, garage
+  // doors, welding, stump grinding, junk removal and mailboxes "should be
+  // main as well"). Holiday lights have set prices (the holiday-light offers
+  // in config/offers.ts); the rest are quoted from photos. Read
+  // docs/LEGAL_REVIEW.md section 14 before taking bigger jobs.
+  {
+    slug: "holiday-light-installation",
+    name: "Holiday Light Installation",
+    noun: "holiday light installation",
+    short: "holiday lights",
+    enabled: true,
+    summary:
+      "Your holiday lights hung along the roofline, then taken down and packed up after the season.",
+    icon: "lights",
+    group: "lighting",
+    keywords: [
+      "christmas light installation",
+      "christmas light hanging",
+      "holiday light hanging",
+      "christmas light installers",
+      "holiday light takedown",
+      "christmas light removal",
+    ],
+  },
+  {
+    slug: "permanent-lighting-installation",
+    name: "Permanent Lighting Installation",
+    noun: "permanent lighting installation",
+    short: "permanent lighting",
+    enabled: true,
+    summary:
+      "Plug-in LED lights along the roofline that stay up all year, for every holiday and every night.",
+    icon: "lights",
+    group: "lighting",
+    keywords: [
+      "permanent holiday lights",
+      "permanent christmas lights",
+      "permanent outdoor lighting",
+      "roofline lighting",
+      "eave lighting",
+    ],
+  },
+  {
+    slug: "gate-and-garage-door-repair",
+    name: "Gate and Garage Door Repair",
+    noun: "gate and garage door repair",
+    short: "repairs",
+    enabled: true,
+    summary:
+      "Gates, gate openers and garage doors that sag, stick or will not close, put right.",
+    icon: "gate",
+    group: "repairs",
+    keywords: [
+      "gate repair",
+      "gate opener repair",
+      "automatic gate repair",
+      "garage door repair",
+      "garage door opener repair",
+      "garage door maintenance",
+    ],
+  },
+  {
+    slug: "mailbox-repair-and-replacement",
+    name: "Mailbox Repair and Replacement",
+    noun: "mailbox repair and replacement",
+    short: "repairs",
+    enabled: true,
+    summary:
+      "Leaning posts straightened, broken doors and flags fixed, and worn-out mailboxes replaced.",
+    icon: "mailbox",
+    group: "repairs",
+    keywords: [
+      "mailbox repair",
+      "mailbox replacement",
+      "mailbox installation",
+      "mailbox post replacement",
+      "locking mailbox installation",
+    ],
+  },
+  {
+    slug: "welding-repairs",
+    name: "Welding Repairs",
+    noun: "welding repairs",
+    short: "repairs",
+    enabled: true,
+    summary:
+      "Broken gates, railings, brackets and other metal around the home and yard welded back together.",
+    icon: "spark",
+    group: "repairs",
+    keywords: [
+      "welding repair",
+      "gate welding",
+      "metal railing repair",
+      "wrought iron repair",
+      "metal fence repair",
+    ],
+  },
+  {
+    slug: "stump-grinding",
+    name: "Stump Grinding",
+    noun: "stump grinding",
+    enabled: true,
+    summary:
+      "Tree stumps ground down below the surface, so you can plant or mow over the spot.",
+    icon: "stump",
+    group: "repairs",
+    keywords: [
+      "stump removal",
+      "tree stump removal",
+      "tree stump grinding",
+      "stump grinding service",
+    ],
+  },
+  {
+    slug: "junk-removal",
+    name: "Junk Removal",
+    noun: "junk removal",
+    enabled: true,
+    summary:
+      "Old furniture, yard debris and garage clutter loaded up and hauled away.",
+    icon: "truck",
+    group: "repairs",
+    keywords: [
+      "junk hauling",
+      "junk pickup",
+      "furniture removal",
+      "garage cleanout",
+      "yard debris removal",
+    ],
+  },
 ];
 
 export const enabledServices = services.filter((s) => s.enabled);
 
 /**
- * The services shown as cards on the home page, in order (plus the handyman
- * card). Every service is on the services page either way.
+ * The services shown as cards on the home page, in order. The season's
+ * featured jobs (src/content/seasonal.ts) move to the front. Every service
+ * is on the services page either way.
  */
 export const homePageServices = [
   "gutter-cleaning",
@@ -222,6 +363,7 @@ export const homePageServices = [
   "solar-panel-cleaning",
   "driveway-and-concrete-cleaning",
   "yard-care-and-landscaping",
+  "holiday-light-installation",
 ];
 
 export type HandymanTask = {
@@ -249,7 +391,11 @@ export type HandymanGroup = { name: string; tasks: HandymanTask[] };
  * The list is Jacob's own (December 2026). The one-line descriptions were
  * written for the site; correct any that do not match how you work. Before
  * adding jobs, read docs/LEGAL_REVIEW.md sections 1 and 14: some of these
- * have their own California rules (junk hauling, wash water).
+ * have their own California rules (wash water, digging).
+ *
+ * Holiday lights, permanent lighting, gates and garage doors, mailboxes,
+ * welding, stump grinding and junk removal moved to their own service pages
+ * on Dec 8, 2026 (the list above).
  */
 export const handyman = {
   enabled: true,
@@ -257,7 +403,7 @@ export const handyman = {
   name: "Handyman Work",
   noun: "handyman work",
   summary:
-    "Trash cans, heavy equipment, sidewalks, graffiti, roof moss, holiday lights and other jobs.",
+    "Trash cans, heavy equipment, sidewalks, graffiti, roof moss and other jobs.",
   icon: "toolbox" as const,
   groups: [
     {
@@ -267,23 +413,6 @@ export const handyman = {
           name: "Basic home repairs and maintenance",
           quiet: true,
           description: "Small fixes and upkeep around the house.",
-        },
-        {
-          name: "Gate repair and maintenance",
-          quiet: true,
-          description:
-            "Gates and gate openers of all kinds. Trained by Encon Electronics.",
-        },
-        {
-          name: "Garage door repair and maintenance",
-          quiet: true,
-          description: "Repair and upkeep for garage doors and openers.",
-        },
-        {
-          name: "Mailbox repair and replacement",
-          quiet: true,
-          description:
-            "Leaning posts straightened, broken doors and flags fixed, and worn-out mailboxes replaced.",
         },
         // Added Dec 8, 2026 (Jacob). Quoted, no set price.
         {
@@ -313,11 +442,6 @@ export const handyman = {
           description:
             "Ground-level wood decks stained, with the railings if you like.",
           offer: "deck-staining",
-        },
-        {
-          name: "Welding repairs",
-          quiet: true,
-          description: "Welding repairs on metal around the home and yard.",
         },
       ],
     },
@@ -403,34 +527,9 @@ export const handyman = {
       name: "Yard work",
       tasks: [
         {
-          name: "Stump grinding",
-          quiet: true,
-          description: "Tree stumps ground down below the surface.",
-        },
-        {
-          name: "Junk removal",
-          quiet: true,
-          description: "Unwanted junk and debris hauled away.",
-        },
-        {
           name: "Dog waste pickup",
           quiet: true,
           description: "Dog waste picked up from your yard, bagged and binned.",
-        },
-      ],
-    },
-    {
-      name: "Lighting",
-      tasks: [
-        {
-          name: "Christmas light installation",
-          description:
-            "Your own holiday lights hung along the roofline, and taken down after the holidays.",
-        },
-        {
-          name: "Permanent lighting installation",
-          quiet: true,
-          description: "Lighting installed on your home to use all year.",
         },
       ],
     },

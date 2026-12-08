@@ -46,7 +46,10 @@ profile**:
   as listed (skip any it does not have): `Window cleaning service`,
   `Pressure washing service`,
   `Lawn care service`, `Landscaper`, `Solar panel cleaning
-service`, `Dryer vent cleaning service`. Only pick services you do.
+service`, `Dryer vent cleaning service`, `Junk removal service`,
+  `Welder`. Only pick services you do. Read section 14 of
+  `docs/LEGAL_REVIEW.md` before adding junk removal (some cities let only
+  their garbage company haul for pay).
 - **Hours:** Open 24 hours, every day. This matches the website, which says
   you take calls and texts any time. If you would rather not get calls at
   night, change both: tell Claude "change my hours to ...".
@@ -62,7 +65,9 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   > away, downspouts flushed, windows washed inside and out, and photos
   > when we finish. We also clean dryer vents, solar panels, driveways,
   > siding and fences, wash trash cans
-  > and mow and tidy yards. See your exact
+  > and mow and tidy yards. We hang holiday lights, put up permanent
+  > roofline lights, fix gates, garage doors and mailboxes, weld broken
+  > metal, grind stumps and haul away junk. See your exact
   > price online and pick a two-hour arrival window, with nothing due when
   > you book. Based in Newark and serving the whole Bay Area. Call or text
   > any time, day or night.
@@ -89,6 +94,13 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   | Trash can cleaning             | $20 per can            |
   | Lawn mowing                    | From $55               |
   | Yard work                      | $60 per hour           |
+  | Holiday light installation     | From $199              |
+  | Permanent lighting installation | Free quote from photos |
+  | Gate and garage door repair    | Free quote from photos |
+  | Mailbox repair and replacement | Free quote from photos |
+  | Welding repairs                | Free quote from photos |
+  | Stump grinding                 | Free quote from photos |
+  | Junk removal                   | Free quote from photos |
 
   If you change a price on the site, change it here too, so nobody sees
   two different prices. The small handyman jobs (screens, staining, TV

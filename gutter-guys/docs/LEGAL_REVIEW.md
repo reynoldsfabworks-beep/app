@@ -380,8 +380,9 @@ long as it stays true. Two things to know as it grows:
 
 ## 14. Your other services
 
-These are the jobs in `handyman.groups` in `config/services.ts`. Most are
-fine as small jobs. These ones have their own rules:
+These are the jobs in `handyman.groups` in `config/services.ts`, and the
+jobs that moved from it to service pages of their own. Most are fine as
+small jobs. These ones have their own rules:
 
 - **Car repair: removed (December 4, 2026, your decision).** The site no
   longer offers it, and the "other small mechanical repairs" line says you
@@ -401,6 +402,44 @@ fine as small jobs. These ones have their own rules:
 
   Keep each job under $1,000, including materials, with no permit, as
   section 1 explains.
+- **Seven jobs became main services (December 8, 2026, your request).**
+  Holiday lights, permanent lighting, gate and garage door repair, mailbox
+  repair and replacement, welding repairs, stump grinding and junk removal
+  moved off the handyman list onto service pages of their own, so the site
+  now advertises them. That raises the stakes on section 1:
+  - Ads for repair and install work with no license and no "not licensed"
+    statement are what B&P Code 7027.2 targets, and these pages are ads.
+    Most of these jobs are CSLB trades once a job tops $1,000 with labor
+    and materials: doors, gates and activating devices (C-61/D-28), tree
+    service, which covers stump grinding (C-61/D-49), welding (C-60) and
+    electrical (C-10). Quote only jobs under $1,000 with no permit, turn on
+    `notLicensedDisclosure`, or get licensed in the trade.
+  - **The pages say things you must do every time.** The stump grinding
+    and mailbox pages say you have underground lines marked through 811
+    before digging or grinding. California requires the call at least two
+    working days ahead (Government Code 4216.2), and skipping it can mean
+    fines of up to $10,000, or $50,000 if knowing and willful. The junk
+    removal page says you check each city's hauling rules before quoting.
+    The permanent lighting page says plug-in systems only, with no new
+    outlets or hardwiring. The holiday lights page says no nails or
+    staples.
+  - **Junk removal and hazardous waste.** The page turns away paint,
+    solvents, motor oil, pesticides, propane, batteries and asbestos.
+    Hauling hazardous waste for others takes a registered hazardous waste
+    transporter (California DTSC), so keep turning it away. Take TVs,
+    computers and other e-waste only to recyclers that accept them, and
+    mattresses to a Bye Bye Mattress drop-off site. Fridges, freezers and
+    air conditioners need their refrigerant recovered by a certified
+    technician before disposal.
+  - **Garage doors and gate openers.** A garage door spring under tension
+    can cause serious injury; learn spring work from a trainer before
+    taking it on. Any new or replacement garage door opener you install
+    must have a battery backup (California SB 969, since July 1, 2019).
+  - **Welding.** Hot work starts fires: keep an extinguisher at hand,
+    clear dry grass first, and don't weld outdoors on red flag days.
+  - **Insurance.** Ask your agent whether your policy covers gate and
+    garage door work, welding, stump grinding and hauling. Some general
+    liability policies leave out trades they were not told about.
 - **Mailbox repair and replacement** (added December 5, 2026, your
   request). A single home's mailbox and post is usually well under $1,000.
   - **Call 811 before you dig a post hole,** at least two working days
@@ -426,15 +465,19 @@ fine as small jobs. These ones have their own rules:
   to it (B&P Code 17501).
 - **Permanent lighting.** Anything wired into the home's electrical system
   needs a licensed electrician and usually a permit, at any price. Plug-in
-  systems avoid that.
+  systems avoid that. The service page (December 8, 2026) offers plug-in
+  systems only and leaves out new outlets and hardwiring; keep to that.
 - **Pressure washing and soft washing.** Wash water, and especially the
   bleach mix used in soft washing, must not run into the street or storm
   drains. Bay Area cities fine this. Block drains, collect the runoff or
   send it to landscaping, and protect plants.
 - **Junk removal.** Many Bay Area cities, including Newark, Fremont,
   Oakland and San Jose, give one company the exclusive right to haul trash
-  for pay. Check each city's rules before advertising hauling as its own
-  service. Hauling debris from your own job is usually allowed. Take
+  for pay. Junk removal has its own page since December 8, 2026, and it
+  tells customers you check each city's rules before quoting, so do that
+  every time. Where the city's garbage company holds the right, point the
+  customer to its bulky item pickup instead. Hauling debris from your own
+  job is usually allowed. Take
   e-waste, paint, batteries and tires only to facilities that accept them.
 - **Yard care and landscaping** (its own page). Mowing, trimming, weeding
   by hand, mulch and leaf cleanup need no license. Applying weed killer or
@@ -826,8 +869,12 @@ Added December 5, 2026.
 - **Promotions and ads on the owner page** (added Dec 8, 2026). You write
   them yourself, so these rules are yours to follow:
   - Honor every promotion for every customer who books while it runs.
-    The booking page still shows regular prices, so take the discount off
-    the bill at the job, and keep a note of who got it.
+    Money off that you set on the form comes off automatically: the
+    booking page shows it in the price, and the owner page shows it on
+    each job. Anything else a promotion promises (a free add-on, a deal for
+    phone bookings), give at the job, and keep a note of who got it.
+  - If the headline names an amount, set the same amount in the money-off
+    boxes, so the price people see matches the ad.
   - Say plainly what it covers and when it ends (the site shows the end
     day on home page cards). "Free" must really be free, with no catch
     hidden in the price (FTC guide on "free" offers).
@@ -877,3 +924,6 @@ Added December 5, 2026.
 - [ ] Never let dumpster-area wash water reach a storm drain; check city rules first (section 19)
 - [ ] Only real reviews on the site, each with the customer's OK, and never remove one for being negative (section 7)
 - [ ] Keep proof of your Encon Electronics training (section 14)
+- [ ] Call 811 at least two working days before digging a post hole or grinding a stump (section 14)
+- [ ] Check the city's hauling rules before every junk removal quote (section 14)
+- [ ] Ask your insurance agent whether gate, garage door, welding, stump and hauling work is covered (section 14)

@@ -82,9 +82,18 @@ Here is everything I do, with starting prices:
   dryer vent, a two-car driveway and 3 trash cans in one visit, for less
   than booking each one on its own
 
-**Seasonal**
+**Lighting**
 
 - Holiday lights: hung from $199, taken down from $99
+- Permanent plug-in roofline lights that stay up all year (free quote)
+
+**Repairs and hauling**
+
+- Gate and garage door repair, including gate openers (free quote)
+- Mailbox repair and replacement (free quote)
+- Welding repairs on gates, railings and fences (free quote)
+- Stump grinding (free quote)
+- Junk removal and move-out cleanouts (free quote)
 
 **Why property managers book with me**
 

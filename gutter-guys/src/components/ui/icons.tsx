@@ -216,6 +216,60 @@ export const DumpsterIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const LightsIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 4q10 8 20 0" />
+    <path d="M6 6.6v1.6M12 8v1.6M18 6.6v1.6" />
+    <ellipse cx="6" cy="10.8" rx="1.8" ry="2.6" />
+    <ellipse cx="12" cy="12.2" rx="1.8" ry="2.6" />
+    <ellipse cx="18" cy="10.8" rx="1.8" ry="2.6" />
+  </Icon>
+);
+
+export const GateIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 3v18M21 3v18" />
+    <path d="M3 7h18M3 17h18" />
+    <path d="M3 17L21 7" />
+    <path d="M9 7v10M15 7v10" />
+  </Icon>
+);
+
+export const MailboxIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 14V9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5z" />
+    <path d="M7 5a4 4 0 0 1 4 4v5" />
+    <path d="M15 11V3h3" />
+    <path d="M12 14v7M8 21h8" />
+  </Icon>
+);
+
+export const SparkIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+    <path d="M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" />
+    <circle cx="12" cy="12" r="1.5" />
+  </Icon>
+);
+
+export const StumpIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <ellipse cx="12" cy="9" rx="7" ry="2.5" />
+    <path d="M5 9v8M19 9v8" />
+    <path d="M5 17c-1 1-2 2-3 2M19 17c1 1 2 2 3 2M5 17c2 1.5 12 1.5 14 0" />
+    <path d="M10 9c0-.8 4-.8 4 0" />
+  </Icon>
+);
+
+export const TruckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 5h12v11H2z" />
+    <path d="M14 9h4l4 4v3h-8" />
+    <circle cx="6" cy="18" r="2" />
+    <circle cx="18" cy="18" r="2" />
+  </Icon>
+);
+
 const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.Element> = {
   gutter: GutterIcon,
   downspout: DownspoutIcon,
@@ -230,6 +284,12 @@ const serviceIcons: Record<ServiceConfig["icon"], (p: IconProps) => React.JSX.El
   driveway: DrivewayIcon,
   leaf: LeafIcon,
   dumpster: DumpsterIcon,
+  lights: LightsIcon,
+  gate: GateIcon,
+  mailbox: MailboxIcon,
+  spark: SparkIcon,
+  stump: StumpIcon,
+  truck: TruckIcon,
 };
 
 export function ServiceIcon({ name, ...p }: IconProps & { name: ServiceConfig["icon"] }) {

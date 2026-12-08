@@ -43,6 +43,8 @@ import {
 } from "./homePlans";
 import { absoluteUrl } from "./site";
 import { applyReferrals, saveReferrals, type ReferralUse } from "./referrals";
+import { bestPromo, promoDeals, promoSavingLabel } from "./promoDiscount";
+import { livePromos, promoToday } from "./promos";
 import {
   addressOf,
   dayBusy,
@@ -152,6 +154,9 @@ const savingsOf = (j: JobDetails) => [
   ...(j.prepaid?.off
     ? [{ label: "Year paid up front", amount: j.prepaid.off }]
     : []),
+  ...(j.promoOff
+    ? [{ label: promoSavingLabel(j.promo), amount: j.promoOff }]
+    : []),
   ...(j.neighborOff ? [{ label: "Neighbor deal", amount: j.neighborOff }] : []),
   ...(j.referralOff
     ? [{ label: "Friend referral", amount: j.referralOff }]
@@ -230,6 +235,14 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
     gift = { code: g.code, balance: g.balance };
   }
 
+  // Promotions with money off running today (owner page, Promotions tab).
+  const deals = promoDeals(
+    livePromos(
+      await deps.store.listPromos().catch(() => []),
+      promoToday(deps.now()),
+    ),
+  );
+
   const release = await lockDay(deps.store, slot.date);
   if (!release) return { ok: false, error: "busy" };
   let visit: VisitRecord;
@@ -263,8 +276,7 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
     };
 
     // Second plan at the same home: this plan and the others cost less.
-    const others =
-      q.plan && secondPlan ? await plansAtHome(deps.store, d) : [];
+    const others = q.plan && secondPlan ? await plansAtHome(deps.store, d) : [];
     let planPrice = q.total;
     if (others.length > 0) {
       job.secondPlanOff = secondPlanOff(q.total);
@@ -274,7 +286,9 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
 
     // The plan's first year paid up front: each visit that year costs less.
     const year =
-      q.plan && d.prepay === "yes" ? prepayFor(planPrice, q.plan.everyWeeks) : null;
+      q.plan && d.prepay === "yes"
+        ? prepayFor(planPrice, q.plan.everyWeeks)
+        : null;
     if (year) {
       job.prepaid = {
         visits: year.visits,
@@ -283,6 +297,15 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
         total: 0,
       };
       job.total -= job.prepaid.off;
+    }
+
+    // A promotion: the one that takes the most off this visit. Promotions
+    // don't stack with each other.
+    const deal = bestPromo(deals, q.offer.id, job.total);
+    if (deal) {
+      job.promoOff = deal.amount;
+      job.promo = deal.deal.headline;
+      job.total -= deal.amount;
     }
 
     // Neighbor deal: a neighbor in the same ZIP code booked a job the same day.
@@ -464,7 +487,9 @@ export async function bookJob(deps: Deps, d: JobData): Promise<JobBookResult> {
             `Reminder: wants a text when it is due again, around ${remindAround}. It will show on your owner page.`,
           ]
         : []),
-      ...(prepaidLine ? [`Prepaid: ${prepaidLine} Collect it at the first visit.`] : []),
+      ...(prepaidLine
+        ? [`Prepaid: ${prepaidLine} Collect it at the first visit.`]
+        : []),
       ...(job.gift
         ? [
             `Gift:    certificate ${job.gift.code}, ${dollars(job.gift.balance)} left. After the job, take it off on the Gift certificates tab of your owner page.`,

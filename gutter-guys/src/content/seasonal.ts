@@ -1,5 +1,5 @@
 import { business } from "@config/business";
-import { handyman } from "@config/services";
+import { enabledServices } from "@config/services";
 
 /**
  * What the top of the home page leads with, by season. The month is read
@@ -24,13 +24,31 @@ export type HomeSeason = {
 export const homeSeasons: HomeSeason[] = [
   {
     id: "rainy",
-    months: [11, 12, 1, 2],
+    months: [1, 2],
     valueProp:
       "Overflowing gutters? See your price and book a cleaning online in about a minute.",
     cardHeading: "See your price and book",
     offer: "gutter-cleaning",
     featured: [
       "gutter-cleaning",
+      "window-cleaning",
+      "gutter-guard-installation",
+      "dryer-vent-cleaning",
+      "yard-care-and-landscaping",
+    ],
+  },
+  // Holiday lights are a main job in November and December (Jacob, Dec 8,
+  // 2026).
+  {
+    id: "holidays",
+    months: [11, 12],
+    valueProp:
+      "Gutters cleared before the storms and holiday lights hung for the season. See your price and book online in about a minute.",
+    cardHeading: "See your price and book",
+    offer: "gutter-cleaning",
+    featured: [
+      "gutter-cleaning",
+      "holiday-light-installation",
       "window-cleaning",
       "gutter-guard-installation",
       "dryer-vent-cleaning",
@@ -98,18 +116,19 @@ export const jobChipLabels: Record<string, string> = {
   "solar-panel-cleaning": "Solar panels",
   "driveway-and-concrete-cleaning": "Driveway",
   "yard-care-and-landscaping": "Yard care",
+  "holiday-light-installation": "Holiday lights",
 };
 
 /**
  * A short extra line under the home page buttons in some months, for a job
- * on the handyman list that is in season. It shows only while that task is
- * on the list in config/services.ts, and never names a price.
+ * that is in season. It shows only while that service is turned on in
+ * config/services.ts, and never names a price.
  */
 export type HomeNote = {
   /** Months 1-12. */
   months: number[];
-  /** The handyman task (config/services.ts) this line is about. */
-  task: string;
+  /** The service (config/services.ts slug) this line is about. */
+  service: string;
   lead: string;
   text: string;
   /** The text message the link starts. */
@@ -124,7 +143,7 @@ export type HomeNote = {
 export const homeNotes: HomeNote[] = [
   {
     months: [11, 12],
-    task: "Christmas light installation",
+    service: "holiday-light-installation",
     lead: "Holiday lights",
     text: "We hang your lights along the roofline, and take them down in January.",
     textBody: `Hi ${business.name}, I would like a price for holiday lights. Here is a photo of the front of my house:`,
@@ -132,7 +151,7 @@ export const homeNotes: HomeNote[] = [
   },
   {
     months: [1],
-    task: "Christmas light installation",
+    service: "holiday-light-installation",
     lead: "Holiday lights",
     text: "We take them down and pack them up for next year.",
     textBody: `Hi ${business.name}, I would like a price to take down my holiday lights. Here is a photo of the front of my house:`,
@@ -140,13 +159,12 @@ export const homeNotes: HomeNote[] = [
   },
 ];
 
-/** This month's note, if any, while its task is offered. */
+/** This month's note, if any, while its service is offered. */
 export const homeNoteFor = (month: number): HomeNote | undefined =>
   homeNotes.find(
     (n) =>
       n.months.includes(month) &&
-      handyman.enabled &&
-      handyman.groups.some((g) => g.tasks.some((t) => t.name === n.task)),
+      enabledServices.some((s) => s.slug === n.service),
   );
 
 export const homeSeasonFor = (month: number): HomeSeason =>

@@ -9,6 +9,8 @@ import { CallButton, TextButton } from "@/components/ui/buttons";
 import { CheckIcon, PhoneIcon } from "@/components/ui/icons";
 import { pages } from "@/content/pages";
 import { bookingMode } from "@/lib/bookingStatus";
+import { promoDeals } from "@/lib/promoDiscount";
+import { publicPromos } from "@/lib/publicPromos";
 import { dollars } from "@/lib/jobPrice";
 import { pageMetadata } from "@/lib/seo";
 import { zoneMiles } from "@/lib/zipZones";
@@ -40,7 +42,9 @@ const points = [
     : []),
 ];
 
-export default function BookPage() {
+export default async function BookPage() {
+  // Promotions with money off running today: the price box shows them.
+  const deals = online ? promoDeals(await publicPromos()) : [];
   return (
     <>
       <PageIntro
@@ -55,7 +59,11 @@ export default function BookPage() {
       </PageIntro>
       <div className="bg-off-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.6fr_1fr]">
-          {online ? <JobBookingForm demo={mode === "demo"} /> : <QuoteForm />}
+          {online ? (
+            <JobBookingForm demo={mode === "demo"} deals={deals} />
+          ) : (
+            <QuoteForm />
+          )}
           <aside
             aria-labelledby="book-how"
             className="grid content-start gap-6"

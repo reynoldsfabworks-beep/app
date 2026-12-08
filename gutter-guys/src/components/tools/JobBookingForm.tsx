@@ -28,6 +28,11 @@ import {
 import { jobSchema } from "@/lib/bookingSchema";
 import { prepayFor } from "@/lib/homePlans";
 import {
+  bestPromo,
+  promoSavingLabel,
+  type PromoDeal,
+} from "@/lib/promoDiscount";
+import {
   MAX_SQFT,
   MIN_SQFT,
   dollars,
@@ -204,7 +209,14 @@ const clockMinutes = (t: string) => {
   return h * 60 + m;
 };
 
-export function JobBookingForm({ demo = false }: { demo?: boolean }) {
+export function JobBookingForm({
+  demo = false,
+  deals = [],
+}: {
+  demo?: boolean;
+  /** Promotions with money off running today (owner page, Promotions tab). */
+  deals?: PromoDeal[];
+}) {
   const uid = useId();
   const fieldId = (name: string) => `${uid}-${name}`;
   const b = business.booking;
@@ -257,6 +269,10 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
             clockMinutes(t) + length.workMinutes <= clockMinutes(length.doneBy),
         )
       : false;
+  // A running promotion that takes money off this job; the server takes the
+  // same amount off when the job is booked.
+  const deal =
+    quote && !tooLong ? bestPromo(deals, quote.offer.id, quote.total) : null;
 
   // Read ?offer=, ?service=, ?plan=, ?location=, ?neighbor= and ?ref= once.
   useEffect(() => {
@@ -412,10 +428,21 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
         window: "",
       };
       const months = quote.offer.remindMonths;
+      const promoOff = deal?.amount ?? 0;
+      const afterPromo = quote.total - promoOff;
       const friendOff =
         friendRef && referral
-          ? Math.round((quote.total * referral.friendPercent) / 100)
+          ? Math.min(
+              afterPromo,
+              Math.round((afterPromo * referral.friendPercent) / 100),
+            )
           : 0;
+      const savings = [
+        ...(deal
+          ? [{ label: promoSavingLabel(deal.deal.headline), amount: promoOff }]
+          : []),
+        ...(friendOff ? [{ label: "Friend referral", amount: friendOff }] : []),
+      ];
       setBooked({
         token: "",
         neighbor: null,
@@ -430,14 +457,12 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
           size: quote.size,
           lines: quote.lines,
           tripFee: quote.tripFee,
-          total: quote.total - friendOff,
+          total: afterPromo - friendOff,
           length: formatMinutes(quote.minutes),
           ...(quote.plan
             ? { plan: { label: quote.plan.label, perVisit: quote.total } }
             : {}),
-          ...(friendOff
-            ? { savings: [{ label: "Friend referral", amount: friendOff }] }
-            : {}),
+          ...(savings.length > 0 ? { savings } : {}),
           ...(prepaying && year ? { prepaid: year } : {}),
         },
         emailed: false,
@@ -973,7 +998,12 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
             </div>
           </div>
 
-          <PriceBox quote={quote} zipKnown={Boolean(zone)} tooLong={tooLong} />
+          <PriceBox
+            quote={quote}
+            zipKnown={Boolean(zone)}
+            tooLong={tooLong}
+            deal={deal}
+          />
           {quote && zone && !tooLong ? (
             <SavePrice quote={quote} zip={zip5} demo={demo} />
           ) : null}
@@ -1396,10 +1426,12 @@ function PriceBox({
   quote,
   zipKnown,
   tooLong,
+  deal,
 }: {
   quote: JobQuote | null;
   zipKnown: boolean;
   tooLong: boolean;
+  deal: { deal: PromoDeal; amount: number } | null;
 }) {
   if (!quote)
     return (
@@ -1431,16 +1463,27 @@ function PriceBox({
             <dd className="text-right">{dollars(quote.tripFee)}</dd>
           </div>
         ) : null}
+        {deal ? (
+          <div className="contents font-semibold">
+            <dt>{promoSavingLabel(deal.deal.headline)}</dt>
+            <dd className="text-right">{dollars(-deal.amount)}</dd>
+          </div>
+        ) : null}
         <div className="contents text-lg font-semibold">
           <dt className="mt-2 border-t border-line pt-2">
-            {quote.plan ? "Each visit" : "Total"}
+            {quote.plan ? (deal ? "First visit" : "Each visit") : "Total"}
             {zipKnown ? "" : " before any trip fee"}
           </dt>
           <dd className="mt-2 border-t border-line pt-2 text-right">
-            {dollars(quote.total)}
+            {dollars(quote.total - (deal?.amount ?? 0))}
           </dd>
         </div>
       </dl>
+      {deal && quote.plan ? (
+        <p className="mt-1 text-sm">
+          Each visit after the first: {dollars(quote.total)}.
+        </p>
+      ) : null}
       <p className="mt-2 text-sm text-muted">
         {tooLong
           ? "This job is too big for one day online. Please send photos for a price."
