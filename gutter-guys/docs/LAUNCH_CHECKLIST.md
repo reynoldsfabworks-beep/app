@@ -33,8 +33,8 @@ money is marked; decide on those yourself.
       home page.
 - [ ] `/robots.txt`, `/sitemap.xml` and `/llms.txt` show your real domain,
       not `localhost` or `vercel.app`.
-- [ ] No placeholder prices, photo slots or Google link boxes on the live
-      site (they only show on previews until you fill them in).
+- [ ] No placeholder prices or photo slots on the live site (they only show
+      on previews until you fill them in).
 - [ ] On a first visit the "Can we count your visit?" panel appears; "Don't
       allow" hides it, and "Cookie settings" in the footer brings it back.
 - [ ] "Since 2024" and "Liability insured, $1M per occurrence" show in the
@@ -59,6 +59,11 @@ money is marked; decide on those yourself.
       address, add your counties and cities as service areas, primary category
       *Gutter cleaning service*, your website, hours and real photos. Then
       paste its URL into `profiles.googleBusinessProfile`.
+- [ ] Once Google has verified the profile, copy the review link (**Ask for
+      reviews** in the profile) into `googleReviewUrl` in
+      `config/business.ts`, or send it to Claude. The "Leave a Google review"
+      buttons and `/review` then go straight to Google, and **Ask for a
+      review** shows on `/admin`.
 
 ## 4. Bing (Microsoft Copilot runs on it, and other assistants draw on its index)
 

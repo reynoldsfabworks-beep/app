@@ -171,7 +171,8 @@ to stay off the ladder in the dark.
 - **Job done:** on `/admin`, under **Recent jobs**, tap **Ask for a review**
   to text the customer your Google review link (once `googleReviewUrl` is
   set). You can also send anyone `thegutter-guys.com/review`, which goes
-  straight to your Google review page.
+  straight to your Google review page once that link is set. Until then it
+  shows a short page saying reviews open soon, with your phone number.
 - **Customer wants more done while you are there:** if it has a set price,
   quote them that price and do it. If not, give them a price on the spot.
 - **Can't make it:** cancel it on `/admin`, then call or text the customer.

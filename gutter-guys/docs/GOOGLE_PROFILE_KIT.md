@@ -193,7 +193,9 @@ asking every single customer, the same day, while they are happy.
 1. In your profile, choose **Ask for reviews** (or **Share profile**) and
    copy the short link. Paste it into `googleReviewUrl` in
    `config/business.ts` (or send it to Claude). The site then sends happy
-   customers straight to the review box.
+   customers straight to the review box. Until it is set, the "Leave a
+   Google review" buttons open `/review`, which says reviews open soon, and
+   **Ask for a review** stays hidden on `/admin`.
 2. Text this before you drive away:
 
    > Hi [first name], it's Jacob from Gutter Guys. Thanks for having me

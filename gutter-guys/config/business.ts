@@ -99,7 +99,11 @@ export type Business = {
     nextdoor: string;
     angi: string;
   };
-  /** Link that opens your Google "write a review" box. Empty hides the review buttons. */
+  /**
+   * Link that opens your Google "write a review" box. While empty, the
+   * "Leave a Google review" buttons open /review, a short page that says
+   * reviews open soon; once set, they and /review go straight to Google.
+   */
   googleReviewUrl: string;
   /**
    * How customers can pay, for the "Job done" text on the owner page, e.g.
@@ -395,7 +399,9 @@ export const business: Business = {
   },
 
   // TODO(owner): the "Write a review" link from your Google Business Profile
-  // (in the profile, choose "Ask for reviews" and copy the link).
+  // (in the profile, choose "Ask for reviews" and copy the link). Jacob
+  // (Dec 8, 2026): show the review buttons now, link them once Google has
+  // verified the profile.
   googleReviewUrl: "",
 
   // Jacob (Dec 4, 2026): "I take any and all payment methods." The "Job

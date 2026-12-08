@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { business } from "./config/business";
 
 // Pin the project root to this folder (the repository also holds other apps).
 const projectRoot = path.resolve(__dirname);
@@ -16,6 +17,16 @@ const oldDomains = (process.env.OLD_DOMAINS || "")
   .split(",")
   .map((d) => d.trim().toLowerCase())
   .filter(Boolean);
+
+/**
+ * /review (the "Leave a Google review" buttons, printed cards and receipts)
+ * goes straight to Google once googleReviewUrl is set in config/business.ts.
+ * Until then src/app/review/page.tsx says reviews open soon.
+ */
+const reviewUrl = business.googleReviewUrl.trim();
+const reviewRedirect = /^https:\/\//.test(reviewUrl)
+  ? [{ source: "/review", destination: reviewUrl, permanent: false }]
+  : [];
 
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
@@ -50,6 +61,7 @@ const nextConfig: NextConfig = {
     // Booking links share /quote/manage for jobs and quote visits.
     const moved = [
       { source: "/book/manage", destination: "/quote/manage", permanent: true },
+      ...reviewRedirect,
     ];
     if (!canonicalHost) return moved;
     const hosts = [

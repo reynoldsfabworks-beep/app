@@ -9,16 +9,12 @@ import { CheckIcon } from "@/components/ui/icons";
 import { GoogleLinks } from "@/components/business/GoogleLinks";
 import { brandLine, pages } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo";
-import { showPlaceholders } from "@/lib/site";
 
 const copy = pages.about;
 
 export const metadata = pageMetadata(copy);
 
-const hasGoogleLinks = Boolean(
-  business.profiles.googleBusinessProfile.trim() ||
-  business.googleReviewUrl.trim(),
-);
+const onGoogle = Boolean(business.profiles.googleBusinessProfile.trim());
 
 export default function AboutPage() {
   return (
@@ -79,20 +75,22 @@ export default function AboutPage() {
         </Section>
       ) : null}
 
-      {hasGoogleLinks || showPlaceholders ? (
-        <Section
-          id="google"
-          heading={`Where can you find ${business.name} online?`}
-          tone="off-white"
-        >
-          <p className="max-w-3xl text-lg">
-            You can find {business.name} on Google. If we have worked for you,
-            an honest review there, good or bad, helps other homeowners decide
-            and helps us improve.
-          </p>
-          <GoogleLinks className="mt-6" />
-        </Section>
-      ) : null}
+      <Section
+        id="google"
+        heading={
+          onGoogle
+            ? `Where can you find ${business.name} online?`
+            : `How can you review ${business.name}?`
+        }
+        tone="off-white"
+      >
+        <p className="max-w-3xl text-lg">
+          {onGoogle ? `You can find ${business.name} on Google. ` : null}If we
+          have worked for you, an honest review on Google, good or bad, helps
+          other homeowners decide and helps us improve.
+        </p>
+        <GoogleLinks className="mt-6" />
+      </Section>
 
       <Section id="name" heading={`Which ${business.name} is this?`}>
         <p className="max-w-3xl text-lg">

@@ -21,7 +21,7 @@ Go to `https://thegutter-guys.com/admin` on your phone and sign in.
 | Use a referral credit on a job booked by phone | **Referral credits**, take 10% off, tap **Used one** |
 | See the month at a glance | The line under the heading: jobs booked online this month and what repeat plans bring in |
 | Stop a customer's repeat plan | **Repeat plans**, **Stop plan** |
-| Ask for a Google review | **Recent jobs**, **Ask for a review** (opens a text) |
+| Ask for a Google review | **Recent jobs**, **Ask for a review** (opens a text; shows once `googleReviewUrl` is set) |
 | Take time off, or block a job you booked by phone | **Block time off** |
 | Add a home care member who called or texted to join | **Members** tab, **Add a member**, then **Text the welcome note** (it asks them to reply YES to the rules) |
 | See who has paid this month, record a payment | **Members** tab: the line at the top, then **Record payment** under the member (**Receipt text** sends a thank-you) |

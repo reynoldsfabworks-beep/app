@@ -227,6 +227,13 @@ export const pages = {
     heading: "Thanks, we got your request",
     answer: `Your quote request is on its way to ${business.name}. We will reply using the phone number or email you gave us. If it is urgent, call ${phone}.`,
   },
+  review: {
+    path: "/review",
+    title: "Leave a Review",
+    description: `Leave ${business.name} a review. Our Google review link opens soon; until then, tell us how the job went by phone, text or email.`,
+    heading: "Leave us a review",
+    answer: `Thank you for wanting to review ${business.name}. Our Google review page is not open yet; it opens soon. Until then, ${callOrText.toLowerCase()} ${phone}${business.email ? ` or email ${business.email}` : ""} and tell us how the job went, good or bad. It helps us improve.`,
+  },
   guides: {
     path: "/guides",
     title: "Gutter and Home Care Guides for Bay Area Homeowners",

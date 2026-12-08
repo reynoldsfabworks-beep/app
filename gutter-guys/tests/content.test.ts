@@ -65,7 +65,9 @@ describe("answer-first openers are 40-60 words", () => {
       // Private, noindex pages.
       .filter(
         ([k]) =>
-          !["quoteSent", "quoteManage", "admin", "giftView"].includes(k),
+          !["quoteSent", "quoteManage", "admin", "giftView", "review"].includes(
+            k,
+          ),
       )
       .map(([k, v]) => [`page ${k}`, v.answer] as [string, string]),
   ];
