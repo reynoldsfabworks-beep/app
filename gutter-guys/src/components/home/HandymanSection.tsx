@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { business } from "@config/business";
 import { handyman } from "@config/services";
 import { CallButton, QuoteButton } from "@/components/ui/buttons";
 import { ServiceIcon } from "@/components/ui/icons";
+import { jobsOnline } from "@/lib/cta";
 import { showPlaceholders } from "@/lib/site";
-import { formatList } from "@/lib/format";
+import { formatList, pricesVisible } from "@/lib/format";
+import { dollars, fromPrice, getOffer } from "@/lib/jobPrice";
 
 /**
  * Handyman work and other home care needs. Lists the jobs from
@@ -12,6 +15,8 @@ import { formatList } from "@/lib/format";
 export function HandymanSection() {
   if (!handyman.enabled) return null;
   const groups = handyman.groups.filter((g) => g.tasks.length > 0);
+  const online = jobsOnline();
+  const prices = pricesVisible();
   return (
     <div className="grid gap-8">
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-start">
@@ -52,14 +57,30 @@ export function HandymanSection() {
             >
               <h3 className="text-lg">{g.name}</h3>
               <ul className="mt-3 grid gap-3">
-                {g.tasks.map((t) => (
-                  <li key={t.name}>
-                    <span className="block font-semibold text-navy">
-                      {t.name}
-                    </span>
-                    <span className="text-muted">{t.description}</span>
-                  </li>
-                ))}
+                {g.tasks.map((t) => {
+                  // Jobs with a set price link to booking (or the quote form).
+                  const o = t.offer && prices ? getOffer(t.offer) : undefined;
+                  return (
+                    <li key={t.name}>
+                      <span className="block font-semibold text-navy">
+                        {t.name}
+                      </span>
+                      <span className="text-muted">{t.description}</span>
+                      {o ? (
+                        <Link
+                          href={online ? `/book?offer=${o.id}` : "/quote"}
+                          className="mt-1 block font-semibold text-navy underline"
+                        >
+                          From {dollars(fromPrice(o))}
+                          {online ? ", see your price" : ", get a quote"}
+                          <span className="sr-only">
+                            : {t.name.toLowerCase()}
+                          </span>
+                        </Link>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
             </li>
           ))}

@@ -5,6 +5,7 @@ import {
   jobsDoneBy,
   neighborDiscount,
   offers,
+  onHold,
   tripFees,
 } from "@config/offers";
 import { candidateSlots, localParts } from "@/lib/booking";
@@ -454,8 +455,7 @@ describe("move-in special", () => {
     total({ offer: "gutter-cleaning", sqft, stories, extras: {} }).total +
     total({ offer: "window-cleaning", qty: 20, extras: {} }).total +
     total({ offer: "dryer-vent-cleaning", qty: 1, extras: {} }).total +
-    total({ offer: "driveway-cleaning", option: "two-car", extras: {} })
-      .total +
+    total({ offer: "driveway-cleaning", option: "two-car", extras: {} }).total +
     total({ offer: "trash-can-cleaning", qty: 3, extras: {} }).total;
 
   it("is $750 for homes up to 2,000 sq ft on one or two stories", () => {
@@ -531,10 +531,81 @@ describe("dumpster area cleaning", () => {
   });
 
   it("is a set price now, not a photo quote", () => {
-    expect(business.pricing.quotedOnSite).not.toContain("dumpster-area-cleaning");
+    expect(business.pricing.quotedOnSite).not.toContain(
+      "dumpster-area-cleaning",
+    );
     expect(offers.find((o) => o.id === "dumpster-area-cleaning")?.service).toBe(
       "dumpster-area-cleaning",
     );
+  });
+});
+
+/* ---------- Jobs added Dec 8, 2026 ---------- */
+
+describe("jobs added Dec 8, 2026", () => {
+  const ids = [
+    "window-screens",
+    "downspout-extensions",
+    "fence-staining",
+    "deck-staining",
+    "tv-mounting",
+    "handyman-hours",
+    "trash-can-valet",
+  ];
+  const price = (input: Partial<JobInput> & { offer: string }) =>
+    ok({ extras: {}, zip: NEWARK, ...input } as JobInput).total;
+
+  it("are bookable, with bird-proofing held back", () => {
+    for (const id of ids) expect(offers.map((o) => o.id)).toContain(id);
+    expect(offers.map((o) => o.id)).not.toContain("solar-bird-proofing");
+    expect(onHold.map((o) => o.id)).toContain("solar-bird-proofing");
+  });
+
+  it("charge the set prices", () => {
+    expect(price({ offer: "window-screens", qty: 1 })).toBe(99);
+    expect(
+      price({ offer: "window-screens", qty: 4, extras: { "new-frame": 1 } }),
+    ).toBe(4 * 35 + 25);
+    expect(price({ offer: "downspout-extensions", qty: 4 })).toBe(140);
+    expect(price({ offer: "fence-staining", qty: 60 })).toBe(300);
+    expect(
+      price({ offer: "fence-staining", qty: 100, extras: { "both-sides": 1 } }),
+    ).toBe(900);
+    expect(price({ offer: "deck-staining", qty: 200 })).toBe(500);
+    expect(price({ offer: "tv-mounting", qty: 2 })).toBe(129 + 99);
+    expect(price({ offer: "handyman-hours", qty: 2 })).toBe(150);
+    expect(
+      price({ offer: "trash-can-valet", option: "up-to-3", plan: "weekly" }),
+    ).toBe(10);
+    expect(
+      price({
+        offer: "gutter-cleaning",
+        sqft: 2000,
+        stories: 1,
+        extras: { "downspout-extensions": 4 },
+      }),
+    ).toBe(Math.round(2000 * business.pricing.perSqFt[1]) + 140);
+  });
+
+  it("stay under $1,000 at the largest size, with every extra and the farthest trip fee", () => {
+    const capped = [...offers.filter((o) => ids.includes(o.id)), ...onHold];
+    for (const o of capped) {
+      const m = o.measure;
+      const units = m.kind === "count" || m.kind === "hours" ? m.max : 1;
+      const base =
+        m.kind === "count"
+          ? m.first + m.each * (m.max - 1)
+          : m.kind === "hours"
+            ? m.rate * m.max
+            : m.kind === "choice"
+              ? Math.max(...m.options.map((x) => x.price))
+              : Infinity;
+      const extras = o.extras.reduce(
+        (s, e) => s + e.price * (e.perMeasureUnit ? units : (e.per?.max ?? 1)),
+        0,
+      );
+      expect(base + extras + tripFees[4], o.id).toBeLessThan(1000);
+    }
   });
 });
 

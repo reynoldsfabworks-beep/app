@@ -40,6 +40,14 @@ update it.
 | Dumpster area cleaning (approved Dec 7, 2026) | $249 for an enclosure with 1 or 2 dumpsters, $349 for 3 or 4 (pad, walls, gates and stains); wash out a dumpster +$75 each; heavy grease +$50. Every 4 weeks: 48% off each visit ($129 / $181, add-ons 48% off too; $181 OK'd Dec 8, 2026). Five or more dumpsters: priced from photos | $249 | One-time pad and enclosure washes about $200 to $350, monthly about $95 to $225 a visit; Santa Clara charges $145.11 and Berkeley $107.36 to clean one dumpster (researched Dec 6, 2026) |
 | Holiday light hanging (customer's own lights) | $3 a foot of roofline, plastic clips, no nails or staples | $199 | Not checked against local installers yet; ask Claude to research before next season |
 | Holiday light takedown | $1 a foot, coiled and packed up | $99 | Not checked yet |
+| Window screen repair (Dec 8, 2026) | $35 a screen for new mesh; a new frame +$25 each; up to 20 screens | $99 | Rescreening runs about $20 to $60 a screen nationally (thisoldhouse.com, homeadvisor.com, homewyse.com); no Bay Area survey found |
+| Downspout extensions (Dec 8, 2026) | $35 a downspout for an extension and a splash block, up to 12; the same $35 added to a gutter cleaning | $99 on its own | About $33 to $39 a downspout in labor (homewyse.com, Jan 2026); $50 to $200 installed on other guides |
+| Fence staining (Dec 8, 2026) | $5 a foot for one side, stain included; both sides +$4 a foot; up to 100 feet | $299 | California painters list about $4 to $18 a foot (San Diego area, 2026); national guides $5 to $14 (angi.com, homeguide.com) |
+| Deck staining (Dec 8, 2026) | $2.50 a sq ft, stain included; railings +$6 a foot; up to 300 sq ft, ground level | $299 | Sunnyvale and Contra Costa estimates about $2 to $3 a sq ft (homeyou.com); national $2 to $5 (homewyse.com) |
+| TV mounting (Dec 8, 2026) | $129 for the first TV, $99 each more, up to 3; 65 inches or bigger +$40; above a fireplace or on brick or stone +$50; cord cover +$35 | $129 | San Jose estimates about $125 to $400, average about $225 (2026 handyman cost guide) |
+| Handyman help by the hour (Dec 8, 2026) | $75 an hour, 1 to 8 hours | $75 | One San Jose handyman lists $65 an hour with a 2-hour minimum (thumbtack.com); area estimates $75 to $185 |
+| Trash can valet (Dec 8, 2026, weekly only) | $10 a week for up to 3 cans, $15 for 4 to 6 (about $43 or $65 a month) | $10 | A San Diego valet starts at $45 a month; apartment residents pay about $25 to $35 a month (propertymanagerinsider.com) |
+| Solar panel bird-proofing (built Dec 8, 2026, not on the site) | $35 a panel, 6 to 24 panels | $349 | US critter guards about $500 to $2,000 a system, or $8 to $30 a foot of panel edge (energysage.com and others). On hold until the pest control board says you may do it |
 
 Why a few of these are where they are:
 

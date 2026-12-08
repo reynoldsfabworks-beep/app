@@ -126,7 +126,11 @@ type Booked = {
 
 /** "a year", "6 months" */
 const inAbout = (months: number) =>
-  months === 12 ? "a year" : `${months} months`;
+  months === 12
+    ? "a year"
+    : months % 12 === 0
+      ? `${months / 12} years`
+      : `${months} months`;
 
 const verb = business.phone.texts ? "call or text" : "call";
 const sms = `sms:${business.phone.e164}`;
@@ -747,7 +751,7 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                   {m.label}
                   {/* "Length of fence (feet)", but not "Windows (windows)". */}
                   {m.kind === "count" &&
-                  !m.label.toLowerCase().includes(m.units)
+                  !m.label.toLowerCase().includes(m.units.toLowerCase())
                     ? ` (${m.units})`
                     : ""}
                 </label>
@@ -921,8 +925,8 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
                     <span>
                       Pay for the first year up front and save another{" "}
                       {prepayYear.percent}% on every visit that year:{" "}
-                      {year.visits} {year.visits === 1 ? "visit" : "visits"}{" "}
-                      for {dollars(year.total)}, paid at the first visit.
+                      {year.visits} {year.visits === 1 ? "visit" : "visits"} for{" "}
+                      {dollars(year.total)}, paid at the first visit.
                       <span className="block text-sm text-muted">
                         If you stop the plan, we refund the visits you have not
                         had.

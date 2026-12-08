@@ -228,6 +228,8 @@ export type HandymanTask = {
   name: string;
   /** One short sentence: what the job is. No promises the owner has not made. */
   description: string;
+  /** Offer id in config/offers.ts: shows its starting price and a booking link. */
+  offer?: string;
 };
 
 export type HandymanGroup = { name: string; tasks: HandymanTask[] };
@@ -248,7 +250,7 @@ export const handyman = {
   name: "Handyman Work",
   noun: "handyman work",
   summary:
-    "Repairs, mailboxes, trash can cleaning, dog waste pickup, stump grinding, lighting, gates and more.",
+    "Repairs, TV mounting, screens, staining, trash cans, dog waste pickup, stump grinding, lighting and more.",
   icon: "toolbox" as const,
   groups: [
     {
@@ -278,6 +280,25 @@ export const handyman = {
           description:
             "Your house number painted on the curb, so visitors, deliveries and emergency crews can find your home.",
         },
+        // Added Dec 8, 2026 (Jacob), with set prices in config/offers.ts.
+        {
+          name: "Downspout extensions and splash blocks",
+          description:
+            "Extensions and splash blocks that carry rain away from the foundation.",
+          offer: "downspout-extensions",
+        },
+        {
+          name: "Fence staining",
+          description:
+            "Wood fences stained after washing, to bring back the color.",
+          offer: "fence-staining",
+        },
+        {
+          name: "Deck staining",
+          description:
+            "Ground-level wood decks stained, with the railings if you like.",
+          offer: "deck-staining",
+        },
         {
           name: "Welding repairs",
           description: "Welding repairs on metal around the home and yard.",
@@ -293,12 +314,49 @@ export const handyman = {
         {
           name: "Trash can cleaning",
           description: "Garbage, recycling and green bins washed out.",
+          offer: "trash-can-cleaning",
         },
         // Added Dec 8, 2026 (Jacob). Quoted, no set price.
         {
           name: "Heavy equipment cleaning",
           description:
             "Mud, dirt and grease washed off excavators, tractors, skid steers and other machines.",
+        },
+      ],
+    },
+    // Added Dec 8, 2026 (Jacob), with set prices in config/offers.ts.
+    {
+      name: "Small jobs around the house",
+      tasks: [
+        {
+          name: "Window screen repair",
+          description:
+            "Torn screens fitted with new mesh, and bent or missing frames made new.",
+          offer: "window-screens",
+        },
+        {
+          name: "TV mounting",
+          description:
+            "TVs hung level on the wall on your mount, with the cords tidied.",
+          offer: "tv-mounting",
+        },
+        {
+          name: "Furniture assembly",
+          description:
+            "Flat-pack furniture, shelves and outdoor sets put together.",
+          offer: "handyman-hours",
+        },
+        {
+          name: "Light bulbs and smoke alarm batteries",
+          description:
+            "Bulbs changed in high ceilings and outdoor fixtures, and smoke and carbon monoxide alarm batteries replaced.",
+          offer: "handyman-hours",
+        },
+        {
+          name: "Trash can valet",
+          description:
+            "Your cans taken to the curb and brought back in, every week.",
+          offer: "trash-can-valet",
         },
       ],
     },

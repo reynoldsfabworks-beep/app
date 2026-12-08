@@ -490,6 +490,33 @@ Added December 4, 2026:
   yellow, green or blue: those colors are traffic markings that only the
   city sets. Don't go door to door saying or hinting that the city or the
   fire department sent you, and skip "No soliciting" homes.
+- **Jobs added Dec 8, 2026 with set prices** (window screens, downspout
+  extensions, fence and deck staining, TV mounting, handyman hours, trash
+  can valet). Work without a contractor's license must stay under $1,000
+  a job, labor, materials and trip fee together. The booking form caps
+  each job's size so the most anyone can book stays under that (checked by
+  a test). Never split a bigger job into smaller ones to stay under; that
+  is against the law too.
+  - Staining: use stains sold in California (they meet the air district's
+    limits), cover plants and paths, and never rinse brushes or sprayers
+    into a gutter or storm drain.
+  - TV mounting is hanging only. Moving outlets or running power inside a
+    wall is electrical work. Smoke alarms: batteries only; replacing a
+    hard-wired alarm is electrical work too.
+  - Downspout extensions should drain onto the customer's own yard, not a
+    neighbor's property or the sidewalk.
+  - Trash can valet is two trips a week (out the day before pickup, back
+    after), but the calendar only shows the first. Keep gate codes
+    private.
+  - Ask your insurance agent to confirm all of these are covered.
+- **Solar panel bird-proofing** (built Dec 8, 2026, not on the site yet).
+  California's Structural Pest Control Board may require a pest control
+  license for bird exclusion; a trade article says licensed pest control
+  companies do this work. Call the board at (916) 561-8700 and ask whether
+  you may put bird mesh around solar panels without one. If they say yes,
+  ask Claude to turn it on (`onHold` in config/offers.ts). It is capped at
+  24 panels to stay under $1,000. Clip the mesh to the panel frames; never
+  drill into the roof or the panels.
 - **Heavy equipment cleaning** (added Dec 8, 2026, on the handyman list,
   quoted). Water from washing machines carries oil, grease, hydraulic
   fluid and mud, which is exactly what storm drain rules target, and the

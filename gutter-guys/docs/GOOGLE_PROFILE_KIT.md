@@ -88,6 +88,13 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   | Lawn mowing                    | From $55               |
   | Yard work                      | $60 per hour           |
   | Dog waste cleanup              | From $65               |
+  | Window screen repair           | From $99               |
+  | Downspout extensions           | $35 per downspout      |
+  | Fence staining                 | From $299              |
+  | Deck staining                  | From $299              |
+  | TV mounting                    | From $129              |
+  | Handyman help by the hour      | $75 per hour           |
+  | Trash can valet                | $10 per week           |
 
   If you change a price on the site, change it here too, so nobody sees
   two different prices.

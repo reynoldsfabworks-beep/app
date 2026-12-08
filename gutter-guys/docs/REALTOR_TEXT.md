@@ -40,6 +40,13 @@ HOME SERVICES
 - Lawn mowing: from $55
 - Yard work: $60/hour (2-hour minimum)
 - Dog waste pickup: from $20/visit
+- Trash can valet: $10/week (cans to the curb and back in)
+- Window screen repair: $35/screen (from $99)
+- Downspout extensions & splash blocks: $35 each (from $99)
+- Fence staining: $5/ft (from $299)
+- Deck staining: $2.50/sq ft (from $299)
+- TV mounting: $129, $99 each extra TV
+- Handyman by the hour: $75/hour (furniture assembly, high light bulbs, smoke alarm batteries)
 - Holiday lights: from $199 to hang, from $99 to take down
 - Move-in special: from $750 (gutters, 20 windows inside & out, dryer vent, 2-car driveway and 3 trash cans)
 - Handyman: small repairs, gates, garage doors, mailboxes, curb address painting, welding, small engines, stump grinding, junk removal and lighting (free quote)

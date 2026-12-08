@@ -25,6 +25,17 @@ const trashCan = { each: 20, withWash: 10 };
  */
 const windowPrice = { both: 11, outside: 7, withGutters: 6 };
 
+/**
+ * Jobs added Dec 8, 2026 (window screens, downspout extensions, fence and
+ * deck staining, TV mounting, handyman hours, trash can valet). Jacob asked
+ * for them with prices; Claude set the prices from research
+ * (docs/PRICING.md). Each job's largest size is capped so the total, with
+ * every extra and the farthest trip fee, stays under $1,000, the most work
+ * done without a contractor's license may cost in California
+ * (docs/LEGAL_REVIEW.md section 1). tests/jobs.test.ts checks this.
+ */
+const downspoutExtension = 35;
+
 /** How the main part of a job is measured and priced. */
 export type Measure =
   /** By the home's living area and stories, like gutter cleaning. */
@@ -252,6 +263,14 @@ export const offers: Offer[] = [
         minutes: 4,
         per: { unit: "window", units: "windows", max: 80, default: 20 },
         hint: `Instead of $${windowPrice.outside} a window on its own. Count each window frame once.`,
+      },
+      {
+        id: "downspout-extensions",
+        label: "Downspout extensions and splash blocks",
+        price: downspoutExtension,
+        minutes: 15,
+        per: { unit: "downspout", units: "downspouts", max: 12, default: 4 },
+        hint: "An extension and a splash block on each downspout, parts included.",
       },
     ],
     minimum: p.minimumJob,
@@ -916,6 +935,264 @@ export const offers: Offer[] = [
     extras: [],
     minimum: holidayLights.takeDownMinimum,
     baseMinutes: 20,
+  },
+  /* ---------- Added Dec 8, 2026 ---------- */
+  {
+    id: "window-screens",
+    name: "Window screen repair",
+    blurb:
+      "Torn or worn screens fitted with new mesh, and bent or missing frames made new.",
+    includes:
+      "New screen mesh in each screen you book, and the screens put back in the windows.",
+    prep: "Please leave the screens in the windows, or set them out where we can reach them.",
+    measure: {
+      kind: "count",
+      label: "Screens",
+      unit: "screen",
+      units: "screens",
+      first: 35,
+      each: 35,
+      min: 1,
+      max: 20,
+      default: 4,
+      minutesEach: 15,
+      hint: "More than 20? Send photos for a price.",
+    },
+    extras: [
+      {
+        id: "new-frame",
+        label: "New frame for a bent or missing screen",
+        price: 25,
+        minutes: 15,
+        per: { unit: "frame", units: "frames", max: 8, default: 1 },
+        hint: "Made to fit the window, on top of the new mesh.",
+      },
+    ],
+    minimum: 99,
+    baseMinutes: 15,
+  },
+  {
+    id: "downspout-extensions",
+    name: "Downspout extensions",
+    blurb:
+      "An extension and a splash block on each downspout, to carry rain away from the house.",
+    includes:
+      "A downspout extension fitted to each downspout you book, with a splash block under the end. Parts included.",
+    prep: "Please clear plants and stored things away from the bottom of each downspout.",
+    measure: {
+      kind: "count",
+      label: "Downspouts",
+      unit: "downspout",
+      units: "downspouts",
+      first: downspoutExtension,
+      each: downspoutExtension,
+      min: 1,
+      max: 12,
+      default: 4,
+      minutesEach: 15,
+      hint: "Most homes have 4 to 6. Booking a gutter cleaning? Add them to it instead.",
+    },
+    extras: [],
+    minimum: 99,
+    baseMinutes: 15,
+  },
+  {
+    id: "fence-staining",
+    name: "Fence staining",
+    blurb:
+      "Priced by the length of the fence, for wood fences up to 6 feet. Stain included.",
+    includes:
+      "One coat of wood stain on one side of the fence, with plants, paths and walls covered first.",
+    prep: "The wood must be clean and dry, so book fence washing 2 or more days before. Put the stain color you want in the notes.",
+    remindMonths: 24,
+    measure: {
+      kind: "count",
+      label: "Length of fence",
+      unit: "foot",
+      units: "feet",
+      first: 5,
+      each: 5,
+      min: 20,
+      max: 100,
+      default: 60,
+      minutesEach: 3,
+      hint: "Longer than 100 feet? Send photos for a price.",
+    },
+    extras: [
+      {
+        id: "both-sides",
+        label: "Stain both sides",
+        price: 4,
+        minutes: 2.5,
+        perMeasureUnit: true,
+      },
+    ],
+    minimum: 299,
+    baseMinutes: 30,
+  },
+  {
+    id: "deck-staining",
+    name: "Deck staining",
+    blurb:
+      "Priced by the size of the deck, for wood decks at ground level. Stain included.",
+    includes:
+      "One coat of wood stain on the deck boards, with the house wall, plants and paths covered first.",
+    prep: "The deck must be clean, dry and cleared of furniture and pots. Put the stain color you want in the notes.",
+    remindMonths: 24,
+    measure: {
+      kind: "count",
+      label: "Deck size",
+      unit: "square foot",
+      units: "square feet",
+      first: 2.5,
+      each: 2.5,
+      min: 80,
+      max: 300,
+      default: 200,
+      minutesEach: 0.6,
+      hint: "Length times width. Bigger than 300 square feet? Send photos for a price.",
+    },
+    extras: [
+      {
+        id: "railings",
+        label: "Stain the railings too",
+        price: 6,
+        minutes: 4,
+        per: {
+          unit: "foot of railing",
+          units: "feet of railing",
+          max: 25,
+          default: 20,
+        },
+      },
+    ],
+    minimum: 299,
+    baseMinutes: 30,
+  },
+  {
+    id: "tv-mounting",
+    name: "TV mounting",
+    blurb:
+      "Your TV hung on the wall, level and fixed into the studs. You supply the wall mount.",
+    includes:
+      "Each TV hung level on your wall mount, fixed into the wall studs or masonry, with loose cords tidied.",
+    prep: "Please have the TV and its wall mount ready and the wall clear. We don't move outlets or run power inside walls.",
+    measure: {
+      kind: "count",
+      label: "TVs",
+      unit: "TV",
+      units: "TVs",
+      first: 129,
+      each: 99,
+      min: 1,
+      max: 3,
+      default: 1,
+      minutesEach: 60,
+    },
+    extras: [
+      {
+        id: "big-tv",
+        label: "TV 65 inches or bigger",
+        price: 40,
+        minutes: 15,
+        per: { unit: "TV", units: "TVs", max: 3, default: 1 },
+      },
+      {
+        id: "fireplace-or-masonry",
+        label: "Above a fireplace, or on brick or stone",
+        price: 50,
+        minutes: 30,
+        per: { unit: "TV", units: "TVs", max: 3, default: 1 },
+      },
+      {
+        id: "cord-cover",
+        label: "Cord cover on the wall",
+        price: 35,
+        minutes: 20,
+        per: { unit: "TV", units: "TVs", max: 3, default: 1 },
+        hint: "A slim channel on the wall that hides the cords. Nothing inside the wall.",
+      },
+    ],
+    minimum: 129,
+    baseMinutes: 15,
+  },
+  {
+    id: "handyman-hours",
+    name: "Handyman help by the hour",
+    blurb:
+      "Furniture assembly, light bulbs up high, smoke alarm batteries and other small jobs. You pick the hours.",
+    includes:
+      "The small jobs you list in the notes, done in the time you book.",
+    prep: "Please list the jobs in the notes and have the furniture, bulbs, batteries or parts ready.",
+    measure: {
+      kind: "hours",
+      label: "Hours of work",
+      rate: 75,
+      min: 1,
+      max: 8,
+      default: 2,
+    },
+    extras: [],
+    minimum: 75,
+    baseMinutes: 0,
+  },
+  {
+    id: "trash-can-valet",
+    name: "Trash can valet",
+    blurb:
+      "Your cans taken to the curb and brought back in, every week. Book the day before your pickup.",
+    includes:
+      "Your cans rolled to the curb the day before pickup, and back to their spot after pickup, every week.",
+    prep: "Book the day before your pickup. In the notes, say where the cans are kept and give any gate code.",
+    measure: {
+      kind: "choice",
+      label: "Cans",
+      options: [
+        { id: "up-to-3", label: "Up to 3 cans", price: 10, minutes: 10 },
+        { id: "4-to-6", label: "4 to 6 cans", price: 15, minutes: 25 },
+      ],
+    },
+    extras: [],
+    minimum: 10,
+    baseMinutes: 5,
+    planOnly: true,
+    plans: [{ id: "weekly", label: "Every week", everyWeeks: 1, factor: 1 }],
+  },
+];
+
+/**
+ * Built Dec 8, 2026 but not on the site yet. California's Structural Pest
+ * Control Board may require a pest control license for bird exclusion work.
+ * Once Jacob confirms with the board ((916) 561-8700) that he may do it
+ * without one, move it into `offers` above and add "Solar panel
+ * bird-proofing" to the handyman list in config/services.ts. Capped at 24
+ * panels so the largest job stays under $1,000.
+ */
+export const onHold: Offer[] = [
+  {
+    id: "solar-bird-proofing",
+    name: "Solar panel bird-proofing",
+    blurb:
+      "Mesh around the edge of your panels so pigeons can't nest underneath.",
+    includes:
+      "Wire mesh fitted around the edge of the panels and clipped to the panel frames, with no holes drilled in the roof. Parts included.",
+    prep: "Please tell us if birds are nesting under the panels now, and unlock any side gates.",
+    measure: {
+      kind: "count",
+      label: "Solar panels",
+      unit: "panel",
+      units: "panels",
+      first: 35,
+      each: 35,
+      min: 6,
+      max: 24,
+      default: 16,
+      minutesEach: 8,
+      hint: "More than 24 panels? Send photos for a price.",
+    },
+    extras: [],
+    minimum: 349,
+    baseMinutes: 30,
   },
 ];
 

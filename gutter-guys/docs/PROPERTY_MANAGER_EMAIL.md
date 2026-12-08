@@ -70,6 +70,13 @@ Here is everything I do, with starting prices:
 - Yard care: mowing from $55, yard work $60 an hour, mulch and leaf
   removal
 - Dog waste pickup: from $20 a visit
+- Trash can valet: $10 a week, cans to the curb and back in
+- Window screen repair: $35 a screen (from $99)
+- Downspout extensions and splash blocks: $35 each (from $99)
+- Fence staining from $299, deck staining from $299
+- TV mounting: $129, $99 for each extra TV
+- Handyman help: $75 an hour for furniture assembly, high light bulbs,
+  smoke alarm batteries and other small jobs
 
 **Turnovers**
 
