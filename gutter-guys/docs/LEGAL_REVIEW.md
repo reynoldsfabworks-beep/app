@@ -482,6 +482,14 @@ Added December 4, 2026:
   for concrete. Sealcoating is on the $1,000 license list above. The page
   says repairing cracked concrete and pouring new concrete or asphalt are
   not included, because those need a license.
+- **Heavy equipment cleaning** (added Dec 8, 2026, on the handyman list,
+  quoted). Water from washing machines carries oil, grease, hydraulic
+  fluid and mud, which is exactly what storm drain rules target, and the
+  site does not say you collect it. Wash only where the water cannot reach
+  a street or storm drain, such as the customer's own wash pad that drains
+  to an oil separator, and ask the city before the first job. Don't clean
+  around hot engines, open electrical parts or hydraulic lines under
+  pressure, and get the owner's OK before using a degreaser.
 - **Dog waste pickup.** Bag it and put it in the customer's garbage cart,
   never the green waste or compost cart, and never a storm drain. Clean
   your tools and shoes between yards so you do not carry dog diseases from

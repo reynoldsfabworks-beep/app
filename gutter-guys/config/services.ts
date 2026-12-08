@@ -288,6 +288,12 @@ export const handyman = {
           name: "Trash can cleaning",
           description: "Garbage, recycling and green bins washed out.",
         },
+        // Added Dec 8, 2026 (Jacob). Quoted, no set price.
+        {
+          name: "Heavy equipment cleaning",
+          description:
+            "Mud, dirt and grease washed off excavators, tractors, skid steers and other machines.",
+        },
       ],
     },
     {
