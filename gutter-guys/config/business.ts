@@ -382,9 +382,11 @@ export const business: Business = {
     reClean,
   ],
 
-  // TODO(owner): paste your profile URLs once they exist.
+  // Google: Jacob's share link (Dec 8, 2026). It points to the profile
+  // itself, so it keeps working after a name change.
+  // TODO(owner): paste the others once they exist.
   profiles: {
-    googleBusinessProfile: "",
+    googleBusinessProfile: "https://maps.app.goo.gl/bfyS3MpEuxV9Ltxu5",
     yelp: "",
     facebook: "",
     instagram: "",

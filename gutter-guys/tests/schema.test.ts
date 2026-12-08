@@ -101,8 +101,12 @@ describe("business structured data", () => {
       hours: [{ days: ["Monday"], opens: "07:00", closes: "18:00" }],
       reviews: [{ author: "A", rating: 5, body: "Great", date: "2026-01-01" }],
       profiles: {
-        ...business.profiles,
+        googleBusinessProfile: "",
         yelp: "https://www.yelp.com/biz/example",
+        facebook: "",
+        instagram: "",
+        nextdoor: "",
+        angi: "",
       },
       pricing: { ...business.pricing, published: true },
     };
