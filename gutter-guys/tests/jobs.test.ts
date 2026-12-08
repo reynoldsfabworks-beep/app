@@ -551,6 +551,8 @@ describe("jobs added Dec 8, 2026", () => {
     "tv-mounting",
     "handyman-hours",
     "trash-can-valet",
+    "asphalt-sealcoating",
+    "concrete-sealing",
   ];
   const price = (input: Partial<JobInput> & { offer: string }) =>
     ok({ extras: {}, zip: NEWARK, ...input } as JobInput).total;
@@ -585,6 +587,20 @@ describe("jobs added Dec 8, 2026", () => {
         extras: { "downspout-extensions": 4 },
       }),
     ).toBe(Math.round(2000 * business.pricing.perSqFt[1]) + 140);
+  });
+
+  it("charge the set sealing prices", () => {
+    expect(price({ offer: "asphalt-sealcoating", option: "two-car" })).toBe(
+      279,
+    );
+    expect(
+      price({
+        offer: "asphalt-sealcoating",
+        option: "three-car",
+        extras: { "oil-primer": 1, "crack-filling": 1 },
+      }),
+    ).toBe(369 + 25 + 49);
+    expect(price({ offer: "concrete-sealing", option: "one-car" })).toBe(199);
   });
 
   it("stay under $1,000 at the largest size, with every extra and the farthest trip fee", () => {

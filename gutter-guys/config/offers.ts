@@ -589,6 +589,103 @@ export const offers: Offer[] = [
     baseMinutes: 20,
   },
   /**
+   * Driveway sealing, added Dec 8, 2026 at Jacob's request, priced by Claude
+   * from research (docs/PRICING.md). Sealcoating is licensed work at $1,000
+   * and up, so these stay far under it. Sealing is its own visit, on a dry
+   * day after any cleaning.
+   */
+  {
+    id: "asphalt-sealcoating",
+    name: "Asphalt driveway sealcoating",
+    service: "driveway-and-concrete-cleaning",
+    blurb:
+      "Priced by the size of the driveway. Done on a dry day; if rain is coming, we move it.",
+    includes:
+      "The driveway swept and blown clean, then one coat of asphalt sealer, with the edges done by hand.",
+    prep: "Please keep cars off from the night before until 48 hours after, and turn off sprinklers that reach the driveway.",
+    remindMonths: 24,
+    measure: {
+      kind: "choice",
+      label: "Driveway size",
+      options: [
+        {
+          id: "one-car",
+          label: "One car wide (about 300 sq ft)",
+          price: 199,
+          minutes: 60,
+        },
+        {
+          id: "two-car",
+          label: "Two cars wide (about 600 sq ft)",
+          price: 279,
+          minutes: 90,
+        },
+        {
+          id: "three-car",
+          label: "Three cars wide or extra long (about 900 sq ft)",
+          price: 369,
+          minutes: 120,
+        },
+      ],
+    },
+    extras: [
+      {
+        id: "oil-primer",
+        label: "Oil spot primer",
+        price: 25,
+        minutes: 15,
+        hint: "Sealer won't stick to oil spots without it.",
+      },
+      {
+        id: "crack-filling",
+        label: "Fill cracks before sealing",
+        price: 49,
+        minutes: 30,
+        hint: "Cracks up to half an inch wide, up to about 25 feet in all.",
+      },
+    ],
+    minimum: 199,
+    baseMinutes: 30,
+  },
+  {
+    id: "concrete-sealing",
+    name: "Concrete driveway sealing",
+    service: "driveway-and-concrete-cleaning",
+    blurb:
+      "Priced by the size of the driveway. The concrete must be clean and dry.",
+    includes:
+      "One coat of clear concrete sealer, so oil and water bead up instead of soaking in.",
+    prep: "The concrete must be clean and dry: book a driveway cleaning a day or more before. Keep cars off for 24 hours after.",
+    remindMonths: 24,
+    measure: {
+      kind: "choice",
+      label: "Driveway size",
+      options: [
+        {
+          id: "one-car",
+          label: "One car wide (about 300 sq ft)",
+          price: 199,
+          minutes: 45,
+        },
+        {
+          id: "two-car",
+          label: "Two cars wide (about 600 sq ft)",
+          price: 299,
+          minutes: 75,
+        },
+        {
+          id: "three-car",
+          label: "Three cars wide or extra long (about 900 sq ft)",
+          price: 399,
+          minutes: 105,
+        },
+      ],
+    },
+    extras: [],
+    minimum: 199,
+    baseMinutes: 30,
+  },
+  /**
    * Dumpster area cleaning, approved by Jacob on Dec 7, 2026 from Claude's
    * research (docs/PRICING.md): $249 / $349 one time, about half on the
    * monthly plan, $75 a dumpster washed out, $50 for heavy grease. The plan

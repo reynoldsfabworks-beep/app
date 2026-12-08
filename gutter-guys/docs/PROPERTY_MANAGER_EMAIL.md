@@ -57,6 +57,8 @@ Here is everything I do, with starting prices:
   window outside only (from $129)
 - Soft washing for siding and stucco: from $349; wooden fences from $175
 - Driveway and concrete cleaning: $149 to $269 by size, oil stains +$25
+- Driveway sealing: asphalt sealcoating $199 to $369, concrete sealing
+  $199 to $399, by size
 - Solar panel cleaning: $8 a panel (from $149)
 - Dumpster area cleaning for apartments and HOAs: $249 for 1 or 2
   dumpsters, $349 for 3 or 4

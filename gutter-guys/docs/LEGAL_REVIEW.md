@@ -479,7 +479,13 @@ Added December 4, 2026:
 - **Driveways and concrete** (pressure washing, stain removal, sealing;
   its own page). Degreasers and oily runoff are exactly what storm drain
   rules target: block the drain, collect the runoff and use products made
-  for concrete. Sealcoating is on the $1,000 license list above. The page
+  for concrete. Sealcoating is on the $1,000 license list above; since
+  Dec 8, 2026 it is booked online at set prices that stay far under it
+  ($369 at most, plus extras and the trip fee). Use asphalt-based sealer,
+  never coal-tar sealer: coal tar is banned in some states and cities
+  because it washes into creeks. Use sealers sold in California, cover
+  plants and walls, and never rinse squeegees or sprayers into a gutter or
+  storm drain. The page
   says repairing cracked concrete and pouring new concrete or asphalt are
   not included, because those need a license.
 - **Curb address painting** (added Dec 8, 2026, on the handyman list,

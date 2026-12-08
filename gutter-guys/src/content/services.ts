@@ -756,7 +756,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       },
       {
         title: "Rinse, then seal if you want",
-        body: "Everything is rinsed. If you chose sealing, it goes on once the surface is dry.",
+        body: "Everything is rinsed. Sealing is its own visit, on a dry day after the cleaning, so the sealer can soak in.",
       },
     ],
     sections: [

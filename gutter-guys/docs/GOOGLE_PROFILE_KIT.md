@@ -84,6 +84,8 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   | Fence soft washing             | From $175              |
   | Solar panel cleaning           | From $149              |
   | Driveway and concrete cleaning | From $149              |
+  | Asphalt driveway sealcoating   | From $199              |
+  | Concrete driveway sealing      | From $199              |
   | Trash can cleaning             | $20 per can            |
   | Lawn mowing                    | From $55               |
   | Yard work                      | $60 per hour           |

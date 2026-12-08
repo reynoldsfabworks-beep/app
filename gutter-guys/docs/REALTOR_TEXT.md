@@ -34,6 +34,8 @@ HOME SERVICES
 - Soft washing, siding & stucco: from $349
 - Fence soft washing: from $175
 - Driveway & concrete washing: $149 to $269 by size, oil stains +$25
+- Driveway sealcoating (asphalt): $199 to $369 by size
+- Concrete driveway sealing: $199 to $399 by size
 - Solar panel cleaning: $8/panel (from $149)
 - Dryer vent cleaning: $129, $79 each extra vent
 - Trash can cleaning: $20/can
