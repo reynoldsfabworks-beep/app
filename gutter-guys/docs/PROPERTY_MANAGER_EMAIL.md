@@ -79,8 +79,8 @@ Here is everything I do, with starting prices:
 
 **Small jobs (free quote)**
 
-- Basic repairs, gates, garage doors, mailboxes, welding repairs and small
-  engines
+- Basic repairs, gates, garage doors, mailboxes, curb address painting,
+  welding repairs and small engines
 - Stump grinding and junk removal
 - Holiday lights (from $199) and permanent lighting
 

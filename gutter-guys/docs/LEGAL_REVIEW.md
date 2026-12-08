@@ -482,6 +482,14 @@ Added December 4, 2026:
   for concrete. Sealcoating is on the $1,000 license list above. The page
   says repairing cracked concrete and pouring new concrete or asphalt are
   not included, because those need a license.
+- **Curb address painting** (added Dec 8, 2026, on the handyman list,
+  quoted). The curb usually belongs to the city, not the homeowner. Some
+  cities need a permit for it or don't allow it, so check with each
+  city's public works department before you advertise there. Only paint
+  the house number with the owner's OK. Never paint a curb red, white,
+  yellow, green or blue: those colors are traffic markings that only the
+  city sets. Don't go door to door saying or hinting that the city or the
+  fire department sent you, and skip "No soliciting" homes.
 - **Heavy equipment cleaning** (added Dec 8, 2026, on the handyman list,
   quoted). Water from washing machines carries oil, grease, hydraulic
   fluid and mud, which is exactly what storm drain rules target, and the

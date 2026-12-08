@@ -42,7 +42,7 @@ HOME SERVICES
 - Dog waste pickup: from $20/visit
 - Holiday lights: from $199 to hang, from $99 to take down
 - Move-in special: from $750 (gutters, 20 windows inside & out, dryer vent, 2-car driveway and 3 trash cans)
-- Handyman: small repairs, gates, garage doors, mailboxes, welding, small engines, stump grinding, junk removal and lighting (free quote)
+- Handyman: small repairs, gates, garage doors, mailboxes, curb address painting, welding, small engines, stump grinding, junk removal and lighting (free quote)
 
 COMMERCIAL SERVICES
 - Dumpster area cleaning: $249 for 1-2 dumpsters, $349 for 3-4 ($129 / $181 every 4 weeks)

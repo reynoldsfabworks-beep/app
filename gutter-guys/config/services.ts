@@ -272,6 +272,12 @@ export const handyman = {
           description:
             "Leaning posts straightened, broken doors and flags fixed, and worn-out mailboxes replaced.",
         },
+        // Added Dec 8, 2026 (Jacob). Quoted, no set price.
+        {
+          name: "Curb address painting",
+          description:
+            "Your house number painted on the curb, so visitors, deliveries and emergency crews can find your home.",
+        },
         {
           name: "Welding repairs",
           description: "Welding repairs on metal around the home and yard.",
