@@ -727,14 +727,19 @@ Added December 5, 2026.
   into the quote. Some cities require a permit or a certified method for
   commercial wash water; check with the city before your first job.
   Since Dec 6, 2026 it has its own page (`/services/dumpster-area-cleaning`),
-  and since Dec 7 it is booked online at set prices with no look first. The
-  page says you cover nearby storm drains before you start and collect the
-  wash water, so do that at every visit. Have the gear (drain cover or berm, and a wet
-  vacuum or reclaim unit) before you take the first job. The page also
-  offers to wash out the dumpsters (added Dec 6, 2026), right after
-  pickup while they are empty. That water is dirtier still and gets
-  collected the same way. Most dumpsters belong to the garbage company:
-  wash them, but don't repair, paint or move them without its OK.
+  and since Dec 7 it is booked online at set prices with no look first.
+  On Dec 8, 2026 you said you don't collect or clean the wash water, so
+  the site no longer says anything about where wash water goes (on the
+  dumpster, driveway, soft washing, storefront and HOA pages). The rule
+  above still applies to every job, whatever the site says: letting
+  dumpster wash water reach a storm drain can bring a city fine, for you
+  and for the property. Until you have a way to keep it out (drain cover
+  or berm, plus a wet vacuum or reclaim unit, or a sewer drain the owner
+  lets you use), think about pausing online booking for this job. The
+  page also offers to wash out the dumpsters, right after pickup while
+  they are empty; that water is dirtier still. Most dumpsters belong to
+  the garbage company: wash them, but don't repair, paint or move them
+  without its OK.
 
 ---
 

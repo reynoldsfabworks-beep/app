@@ -37,7 +37,7 @@ update it.
 | Dog waste, weekly | $20 a visit, $5 each extra dog | | $15 to $30 a weekly visit; one San Jose company charges $18 |
 | Gutter guards | $0.85 / $1.00 / $1.20 per sq ft, cleaning included | $400 | Your own prices |
 | Gutter repair | Priced after photos or a look | | |
-| Dumpster area cleaning (approved Dec 7, 2026) | $249 for an enclosure with 1 or 2 dumpsters, $349 for 3 or 4 (pad, walls, gates, stains, wash water collected); wash out a dumpster +$75 each; heavy grease +$50. Every 4 weeks: 48% off each visit ($129 / $181, add-ons 48% off too). Five or more dumpsters: priced from photos | $249 | One-time pad and enclosure washes about $200 to $350, monthly about $95 to $225 a visit; Santa Clara charges $145.11 and Berkeley $107.36 to clean one dumpster (researched Dec 6, 2026) |
+| Dumpster area cleaning (approved Dec 7, 2026) | $249 for an enclosure with 1 or 2 dumpsters, $349 for 3 or 4 (pad, walls, gates and stains); wash out a dumpster +$75 each; heavy grease +$50. Every 4 weeks: 48% off each visit ($129 / $181, add-ons 48% off too; $181 OK'd Dec 8, 2026). Five or more dumpsters: priced from photos | $249 | One-time pad and enclosure washes about $200 to $350, monthly about $95 to $225 a visit; Santa Clara charges $145.11 and Berkeley $107.36 to clean one dumpster (researched Dec 6, 2026) |
 | Holiday light hanging (customer's own lights) | $3 a foot of roofline, plastic clips, no nails or staples | $199 | Not checked against local installers yet; ask Claude to research before next season |
 | Holiday light takedown | $1 a foot, coiled and packed up | $99 | Not checked yet |
 

@@ -641,14 +641,6 @@ export const serviceContent: Record<string, ServiceContent> = {
           ),
         ],
       },
-      {
-        heading: "Where does the wash water go?",
-        blocks: [
-          p(
-            "Not down the storm drain. Bay Area cities do not allow wash water in storm drains, which flow straight to creeks and the bay, so runoff is kept on the property, sent to landscaping or collected. Plants are rinsed so the cleaning solution does not soak in.",
-          ),
-        ],
-      },
     ],
     faqIds: ["soft-washing-plants", "quote"],
     guides: ["soft-washing-vs-pressure-washing"],
@@ -741,7 +733,6 @@ export const serviceContent: Record<string, ServiceContent> = {
       "Treating oil, rust and tire mark stains",
       "Washing moss and grime out of cracks and joints",
       "Sealing a concrete driveway or sealcoating an asphalt one, if you want it",
-      "Keeping wash water and cleaners out of the street and storm drains",
     ],
     excludes: [
       "Repairing or replacing cracked concrete",
@@ -812,7 +803,6 @@ export const serviceContent: Record<string, ServiceContent> = {
       "Pressure washing the dumpster pad and the ground around it",
       "Washing the enclosure walls and gates",
       "Washing out the dumpsters inside and out, right after your garbage pickup",
-      "Blocking nearby storm drains and collecting the wash water",
       "Cleaning wheeled carts and trash cans at the same visit, if you want",
     ],
     signs: [
@@ -834,29 +824,20 @@ export const serviceContent: Record<string, ServiceContent> = {
             body: "Tell us how many dumpsters the enclosure holds and your garbage pickup day. Five or more dumpsters: send photos for a price.",
           },
       {
-        title: "Cover the drains",
-        body: "Before any water runs, nearby storm drains are covered so the dirty water stays in the work area.",
+        title: "We come after pickup",
+        body: "We come on the day you picked, right after your garbage pickup, while the dumpsters are empty.",
       },
       {
-        title: "Treat, wash and collect",
-        body: "Stains are treated first, then the dumpsters, pad, walls and gates are pressure washed and the dirty water is collected.",
+        title: "Treat and wash",
+        body: "Stains are treated first, then the dumpsters, pad, walls and gates are pressure washed.",
       },
     ],
     sections: [
       {
-        heading: "Where does the wash water go?",
-        blocks: [
-          p(
-            "Wash water from trash areas is dirty, so it must never reach a storm drain. We cover nearby storm drains before we start and collect the water as we wash.",
-          ),
-        ],
-      },
-
-      {
         heading: "Can you wash out the dumpsters too?",
         blocks: [
           p(
-            "Yes. We wash them inside and out right after your garbage pickup, while they are empty, and collect that water too. Most dumpsters belong to your garbage company, so if one is cracked or rusted through, ask them for a replacement.",
+            "Yes. We wash them inside and out right after your garbage pickup, while they are empty. Most dumpsters belong to your garbage company, so if one is cracked or rusted through, ask them for a replacement.",
           ),
         ],
       },

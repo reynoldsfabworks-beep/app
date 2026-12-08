@@ -509,7 +509,7 @@ export const offers: Offer[] = [
     blurb:
       "Priced by the size of the driveway, plus any walks, patios or stains.",
     includes:
-      "The concrete pressure washed and rinsed, with grime washed out of cracks and joints, and wash water kept out of the storm drain.",
+      "The concrete pressure washed and rinsed, with grime washed out of cracks and joints.",
     prep: "Please move cars and anything else off the areas to be washed.",
     remindMonths: 12,
     measure: {
@@ -575,6 +575,7 @@ export const offers: Offer[] = [
    * monthly plan, $75 a dumpster washed out, $50 for heavy grease. The plan
    * takes one percentage off the whole visit, so 3 or 4 dumpsters comes to
    * $181 a month (the suggestion said $179) and add-ons are 48% off too.
+   * Jacob OK'd $181 on Dec 8, 2026.
    */
   {
     id: "dumpster-area-cleaning",
@@ -583,7 +584,7 @@ export const offers: Offer[] = [
     blurb:
       "Priced by how many dumpsters the enclosure holds. Bigger enclosures: send photos for a price.",
     includes:
-      "The pad, enclosure walls and gates pressure washed and stains treated, with nearby storm drains covered and the wash water collected.",
+      "The pad, enclosure walls and gates pressure washed and stains treated.",
     prep: "Please book a day right after your garbage pickup, and tell us how to get into the enclosure if it is locked.",
     remindMonths: 3,
     measure: {

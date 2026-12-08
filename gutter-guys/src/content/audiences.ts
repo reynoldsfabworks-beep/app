@@ -44,9 +44,6 @@ const existing = (...ids: string[]) =>
   ids.filter((id) => offers.some((o) => o.id === id));
 const remindable = offers.some((o) => o.remindMonths);
 const hasMoveIn = offers.some((o) => o.id === "move-in-special");
-/** Wash water from trash areas: where it goes, before any price. */
-export const washWater =
-  "Wash water from trash areas is dirty, so it must never reach a storm drain. Before we quote, we look at where the area drains and plan how the water is blocked and collected, and the quote says how.";
 
 export const audiences: Audience[] = [
   {
@@ -235,7 +232,6 @@ export const audiences: Audience[] = [
           p(
             "Yes. For restaurants, cafes and shops, we can pressure wash the trash enclosure or dumpster area and the ground around it, with the windows or on its own, every month or as often as it needs. Send a photo of the area with your storefront photos.",
           ),
-          p(washWater),
         ],
       },
       ...(firstStart
@@ -289,10 +285,6 @@ export const audiences: Audience[] = [
             "Siding, stucco, trim and fences soft washed to lift dirt, mildew and cobwebs.",
           ),
         ],
-      },
-      {
-        heading: "Where does the wash water from trash areas go?",
-        blocks: [p(washWater)],
       },
       {
         heading: "How does a service contract work?",
