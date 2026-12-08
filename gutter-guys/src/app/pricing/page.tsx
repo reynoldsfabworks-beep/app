@@ -60,8 +60,11 @@ export default function PricingPage() {
     pricing.quotedOnSite.includes(s.slug),
   );
   // Offers for services that are turned off are left out.
+  // Quiet jobs are booked from the services page only.
   const shown = offers.filter(
-    (o) => !o.service || enabledServices.some((s) => s.slug === o.service),
+    (o) =>
+      !o.quiet &&
+      (!o.service || enabledServices.some((s) => s.slug === o.service)),
   );
   const others = shown.filter((o) => o.id !== "gutter-cleaning");
   const bookHref = (id: string) => (online ? `/book?offer=${id}` : "/quote");

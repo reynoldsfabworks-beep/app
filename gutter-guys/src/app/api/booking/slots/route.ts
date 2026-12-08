@@ -30,7 +30,7 @@ export async function GET(request: Request) {
     if (
       !Number.isInteger(minutes) ||
       minutes < 15 ||
-      minutes > 600 ||
+      minutes > 720 ||
       minutes % 15 !== 0
     )
       return json({ ok: false, error: "invalid" }, 400);

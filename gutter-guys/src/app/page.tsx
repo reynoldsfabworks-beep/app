@@ -6,6 +6,7 @@ import { homePageServices } from "@config/services";
 import { WaysToSave } from "@/components/content/WaysToSave";
 import { FaqList } from "@/components/content/FaqList";
 import { HowItWorks } from "@/components/home/HowItWorks";
+import { PromoCards } from "@/components/home/PromoCards";
 import { ReviewsSection } from "@/components/home/Reviews";
 import { ServicesGrid } from "@/components/home/ServicesGrid";
 import { TrustStrip } from "@/components/home/TrustStrip";
@@ -24,6 +25,7 @@ import { jobsOnline } from "@/lib/cta";
 import { heroChoices, heroPrices } from "@/lib/heroChoices";
 import { bayAreaMonth } from "@/lib/season";
 import { showPlaceholders } from "@/lib/site";
+import { publicPromos } from "@/lib/publicPromos";
 import { publicReviews } from "@/lib/publicReviews";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -45,6 +47,7 @@ async function currentMonth(): Promise<number> {
  */
 export default async function HomePage() {
   const reviews = await publicReviews();
+  const promos = await publicPromos();
   const month = await currentMonth();
   const season = homeSeasonFor(month);
   const note = homeNoteFor(month);
@@ -155,13 +158,14 @@ export default async function HomePage() {
       </section>
 
       <TrustStrip />
+      <PromoCards promos={promos} />
 
       <Section
         id="services"
         heading={homeCopy.servicesHeading}
         tone={servicesTone}
       >
-        <ServicesGrid only={services} withHandyman wide />
+        <ServicesGrid only={services} wide />
         <p className="mt-6">
           <Link href="/services" className="font-semibold underline">
             See all services

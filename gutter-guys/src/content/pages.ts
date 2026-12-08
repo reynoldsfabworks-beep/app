@@ -138,7 +138,7 @@ export const pages = {
   pricing: {
     path: "/pricing",
     title: "Prices for Gutter Cleaning, Windows and Home Care",
-    description: `Starting prices from ${business.name} for gutter and window cleaning, dryer vents, soft washing, solar panels, driveways, yard care, trash cans and dog waste.`,
+    description: `Starting prices from ${business.name} for gutter and window cleaning, dryer vents, soft washing, solar panels, driveways, yard care and trash cans.`,
     heading: "Prices",
     answer: pricesVisible()
       ? `Gutter cleaning with ${business.name} starts at ${formatMoney(startingPrice())}, set by your home's size and stories${windowsFrom ? `, and window cleaning at ${formatMoney(windowsFrom)}` : ""}. Every service below has a starting price${visits ? ", and online booking shows your exact price before you book" : ""}. Homes more than ${zoneMiles[0]} miles from ${city} pay a trip fee from ${formatMoney(tripFees[2])}. Plans, packages and neighbor bookings cost less.`
@@ -235,9 +235,9 @@ export const pages = {
     path: "/plans",
     title: "Repeat Plans for Gutters, Windows, Lawns and Trash Cans",
     description:
-      "Put gutters, windows, lawn mowing, trash cans and dog waste on a schedule. The same weekday each visit, most plans cost less, and you can stop any time.",
+      "Put gutters, windows, lawn mowing and trash cans on a schedule. The same weekday each visit, most plans cost less, and you can stop any time.",
     heading: "Repeat plans for your home",
-    answer: `${business.name} repeat plans put the jobs that keep coming back on a schedule: gutters, windows, lawn mowing, yard work, trash cans and dog waste. Each visit comes on the same weekday and arrival window, most plans cost less per visit, you pay one visit at a time, and you can stop any time with no fee.`,
+    answer: `${business.name} repeat plans put the jobs that keep coming back on a schedule: gutters, windows, lawn mowing, yard work and trash cans. Each visit comes on the same weekday and arrival window, most plans cost less per visit, you pay one visit at a time, and you can stop any time with no fee.`,
   },
   giftCertificates: {
     path: "/gift-certificates",

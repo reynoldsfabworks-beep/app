@@ -65,7 +65,7 @@ export function buildLlmsTxt(): string {
             ]
           : []),
         ...offers
-          .filter((o) => o.id !== "gutter-cleaning")
+          .filter((o) => o.id !== "gutter-cleaning" && !o.quiet)
           .filter(
             (o) =>
               !o.service || enabledServices.some((s) => s.slug === o.service),
@@ -141,9 +141,12 @@ export function buildLlmsTxt(): string {
     ...(handyman.enabled
       ? [
           `- [${handyman.name}](${absoluteUrl(`/services#${handyman.slug}`)}): ${handyman.summary}`,
-          ...handyman.groups.map(
-            (g) => `  - ${g.name}: ${g.tasks.map((t) => t.name).join(", ")}`,
-          ),
+          ...handyman.groups
+            .map((g) => ({ ...g, tasks: g.tasks.filter((t) => !t.quiet) }))
+            .filter((g) => g.tasks.length > 0)
+            .map(
+              (g) => `  - ${g.name}: ${g.tasks.map((t) => t.name).join(", ")}`,
+            ),
         ]
       : []),
     "",

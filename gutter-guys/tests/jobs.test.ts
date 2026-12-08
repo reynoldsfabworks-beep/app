@@ -603,25 +603,26 @@ describe("jobs added Dec 8, 2026", () => {
     expect(price({ offer: "concrete-sealing", option: "one-car" })).toBe(199);
   });
 
-  it("stay under $1,000 at the largest size, with every extra and the farthest trip fee", () => {
-    const capped = [...offers.filter((o) => ids.includes(o.id)), ...onHold];
-    for (const o of capped) {
+  it("can be booked at any price, up to one day's work at the largest size", () => {
+    const clock = (t: string) => {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    };
+    const starts = business.booking?.startTimes ?? [];
+    const day = clock(jobsDoneBy) - Math.min(...starts.map(clock));
+    const sized = [...offers.filter((o) => ids.includes(o.id)), ...onHold];
+    for (const o of sized) {
       const m = o.measure;
-      const units = m.kind === "count" || m.kind === "hours" ? m.max : 1;
-      const base =
+      if (m.kind !== "count" && m.kind !== "hours") continue;
+      const work =
         m.kind === "count"
-          ? m.first + m.each * (m.max - 1)
-          : m.kind === "hours"
-            ? m.rate * m.max
-            : m.kind === "choice"
-              ? Math.max(...m.options.map((x) => x.price))
-              : Infinity;
-      const extras = o.extras.reduce(
-        (s, e) => s + e.price * (e.perMeasureUnit ? units : (e.per?.max ?? 1)),
-        0,
-      );
-      expect(base + extras + tripFees[4], o.id).toBeLessThan(1000);
+          ? o.baseMinutes + m.minutesEach * m.max
+          : o.baseMinutes + 60 * m.max;
+      expect(Math.ceil(work / 15) * 15, o.id).toBeLessThanOrEqual(day);
     }
+    // Over $1,000 is allowed now (Jacob, Dec 8, 2026).
+    expect(price({ offer: "deck-staining", qty: 1000 })).toBe(2500);
+    expect(price({ offer: "fence-staining", qty: 200 })).toBe(1000);
   });
 });
 

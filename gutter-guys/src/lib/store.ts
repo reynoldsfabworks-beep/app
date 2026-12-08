@@ -255,6 +255,22 @@ export type StoredReview = {
   addedAt: number;
 };
 
+/** A promotion or ad the owner wrote on the owner page. */
+export type StoredPromo = {
+  id: string;
+  headline: string;
+  /** More detail, or "". */
+  body: string;
+  /** Where the button goes: "none", "book", "quote", "call" or an offer id. */
+  link: string;
+  /** First and last day it shows, "2026-12-08", in Bay Area time. */
+  starts: string;
+  ends: string;
+  /** A bar at the top of every page, a card on the home page, or both. */
+  place: "banner" | "home" | "both";
+  addedAt: number;
+};
+
 export interface Store {
   /** Dates from `from` to `to` (inclusive) that have, or had, entries. */
   activeDates(from: string, to: string): Promise<string[]>;
@@ -281,6 +297,11 @@ export interface Store {
   putReview(r: StoredReview): Promise<void>;
   /** True when the review was there. */
   removeReview(id: string): Promise<boolean>;
+  /** Every promotion the owner added, in no particular order. */
+  listPromos(): Promise<StoredPromo[]>;
+  putPromo(p: StoredPromo): Promise<void>;
+  /** True when the promotion was there. */
+  removePromo(id: string): Promise<boolean>;
   /** Every active repeat plan. */
   listPlans(): Promise<PlanRecord[]>;
   getPlan(id: string): Promise<PlanRecord | null>;
@@ -407,6 +428,14 @@ const isReview = (r: unknown): r is StoredReview =>
   typeof (r as StoredReview).body === "string" &&
   typeof (r as StoredReview).date === "string" &&
   typeof (r as StoredReview).rating === "number";
+
+const isPromo = (p: unknown): p is StoredPromo =>
+  typeof p === "object" &&
+  p !== null &&
+  typeof (p as StoredPromo).id === "string" &&
+  typeof (p as StoredPromo).headline === "string" &&
+  typeof (p as StoredPromo).starts === "string" &&
+  typeof (p as StoredPromo).ends === "string";
 
 const isPlan = (p: unknown): p is PlanRecord =>
   typeof p === "object" &&
@@ -558,6 +587,22 @@ export function redisStore(cfg: StoreConfig): Store {
     async removeReview(id) {
       return Number(await run(cfg, ["HDEL", "gg:reviews", id])) > 0;
     },
+    async listPromos() {
+      const flat = await run(cfg, ["HGETALL", "gg:promos"]);
+      const list = Array.isArray(flat) ? flat : [];
+      const out: StoredPromo[] = [];
+      for (let j = 1; j < list.length; j += 2) {
+        const p = parse<StoredPromo>(list[j]);
+        if (isPromo(p)) out.push(p);
+      }
+      return out;
+    },
+    async putPromo(p) {
+      await run(cfg, ["HSET", "gg:promos", p.id, JSON.stringify(p)]);
+    },
+    async removePromo(id) {
+      return Number(await run(cfg, ["HDEL", "gg:promos", id])) > 0;
+    },
     async listPlans() {
       const flat = await run(cfg, ["HGETALL", "gg:plans"]);
       const list = Array.isArray(flat) ? flat : [];
@@ -671,6 +716,7 @@ export function memoryStore(): Store & {
   const locks = new Set<string>();
   const hits = new Map<string, number>();
   const reviews = new Map<string, StoredReview>();
+  const promos = new Map<string, StoredPromo>();
   const plans = new Map<string, PlanRecord>();
   const reminders = new Map<string, ReminderRecord>();
   const referrals = new Map<string, ReferralRecord>();
@@ -730,6 +776,15 @@ export function memoryStore(): Store & {
     },
     async removeReview(id) {
       return reviews.delete(id);
+    },
+    async listPromos() {
+      return [...promos.values()].map(clone);
+    },
+    async putPromo(p) {
+      promos.set(p.id, clone(p));
+    },
+    async removePromo(id) {
+      return promos.delete(id);
     },
     async listPlans() {
       return [...plans.values()].map(clone);

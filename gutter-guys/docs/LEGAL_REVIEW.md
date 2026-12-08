@@ -499,10 +499,20 @@ Added December 4, 2026:
 - **Jobs added Dec 8, 2026 with set prices** (window screens, downspout
   extensions, fence and deck staining, TV mounting, handyman hours, trash
   can valet). Work without a contractor's license must stay under $1,000
-  a job, labor, materials and trip fee together. The booking form caps
-  each job's size so the most anyone can book stays under that (checked by
-  a test). Never split a bigger job into smaller ones to stay under; that
-  is against the law too.
+  a job, labor, materials and trip fee together. The booking form first
+  capped each job's size to stay under that. **On Dec 8, 2026 you asked to
+  let customers book any price, so the caps now only keep a job to one
+  day's work** (for example, a 1,000 sq ft deck is $2,500 and 200 feet of
+  fence stained on both sides is $1,800). The risk: staining, screen
+  frames, TV mounting, downspout extensions and sealcoating can count as
+  repair or improvement work. If one of those jobs is $1,000 or more and you have no
+  CSLB license, that is a misdemeanor (Business and Professions Code
+  7028), and the customer can sue to get back everything they paid, even
+  for good work (section 7031). Cleaning jobs (gutters, windows, washing,
+  trash cans, valet) are maintenance and are not affected. The fix is a
+  license: a C-33 painting license covers staining; ask the CSLB
+  ((800) 321-2752) which one fits the rest. Never split a bigger job into
+  smaller bills to stay under; that is against the law too.
   - Staining: use stains sold in California (they meet the air district's
     limits), cover plants and paths, and never rinse brushes or sprayers
     into a gutter or storm drain.
@@ -520,8 +530,9 @@ Added December 4, 2026:
   license for bird exclusion; a trade article says licensed pest control
   companies do this work. Call the board at (916) 561-8700 and ask whether
   you may put bird mesh around solar panels without one. If they say yes,
-  ask Claude to turn it on (`onHold` in config/offers.ts). It is capped at
-  24 panels to stay under $1,000. Clip the mesh to the panel frames; never
+  ask Claude to turn it on (`onHold` in config/offers.ts). It books up to
+  60 panels ($2,100); big jobs pass $1,000, which section 1 covers.
+  Clip the mesh to the panel frames; never
   drill into the roof or the panels.
 - **Heavy equipment cleaning** (added Dec 8, 2026, on the handyman list,
   quoted). Water from washing machines carries oil, grease, hydraulic
@@ -531,6 +542,29 @@ Added December 4, 2026:
   to an oil separator, and ask the city before the first job. Don't clean
   around hot engines, open electrical parts or hydraulic lines under
   pressure, and get the owner's OK before using a degreaser.
+- **Sidewalk and parking lot washing, graffiti removal and roof moss
+  removal** (added Dec 8, 2026, on the handyman list, quoted).
+  - Wash water from sidewalks and parking lots carries gum, oil, grease
+    and dirt, and is one of the main things Bay Area storm drain rules
+    target. Sweep up loose dirt and litter first, use no soap or
+    degreaser where water can reach a gutter or storm drain, and ask each
+    city what it requires before the first job. The site does not say you
+    collect or block the water, and must not.
+  - Graffiti removers are strong solvents. Use products sold in
+    California, follow the label, wear gloves and eye protection, keep
+    runoff off plants and out of drains, and test a small spot first.
+    Only remove graffiti with the property owner's OK. Graffiti on city
+    property (poles, signal boxes, city walls) is the city's to remove.
+  - Roof moss: the site says moss is removed **by hand only**. Spraying or
+    sprinkling a moss killer on someone else's roof for pay is pest
+    control work and needs a Pest Control Business license from the
+    Department of Pesticide Regulation (DPR, (916) 445-4038,
+    LicenseMail@cdpr.ca.gov), or possibly a Structural Pest Control Board
+    license; ask DPR before offering any treatment. Zinc and copper moss
+    killers also wash into gutters and creeks. Roof work is the highest
+    fall risk you have: no wet or steep roofs, use a harness on anything
+    steep, and walk gently on old shingles or tile, which break. Ask your
+    insurance agent to confirm roof work is covered.
 - **Dog waste pickup.** Bag it and put it in the customer's garbage cart,
   never the green waste or compost cart, and never a storm drain. Clean
   your tools and shoes between yards so you do not carry dog diseases from
@@ -789,6 +823,21 @@ Added December 5, 2026.
   they are empty; that water is dirtier still. Most dumpsters belong to
   the garbage company: wash them, but don't repair, paint or move them
   without its OK.
+- **Promotions and ads on the owner page** (added Dec 8, 2026). You write
+  them yourself, so these rules are yours to follow:
+  - Honor every promotion for every customer who books while it runs.
+    The booking page still shows regular prices, so take the discount off
+    the bill at the job, and keep a note of who got it.
+  - Say plainly what it covers and when it ends (the site shows the end
+    day on home page cards). "Free" must really be free, with no catch
+    hidden in the price (FTC guide on "free" offers).
+  - Don't claim a "regular" or "was" price unless you really charged it
+    recently: California bans former-price claims unless that was the going
+    price in the last three months (Business and Professions Code 17501).
+  - Never offer a discount, gift or entry for a review. The form refuses
+    any promotion that mentions reviews (section 7).
+  - Don't use another company's name or logo, and don't promise results
+    you can't guarantee.
 
 ---
 

@@ -29,6 +29,7 @@ import type {
 import type { OwnerReferral } from "@/lib/referrals";
 import { AdminGifts } from "./AdminGifts";
 import { AdminMembers } from "./AdminMembers";
+import { AdminPromos } from "./AdminPromos";
 import { AdminReviews } from "./AdminReviews";
 import {
   cardClass,
@@ -57,7 +58,7 @@ const timeLabel = (t: string) => {
 };
 
 type Phase = "checking" | "signed-out" | "ready" | "not-set-up";
-type View = "calendar" | "members" | "reviews" | "gifts";
+type View = "calendar" | "members" | "reviews" | "gifts" | "promos";
 
 const tz = () => business.booking?.timeZone ?? "America/Los_Angeles";
 const todayLocal = () => localParts(Date.now(), tz()).date;
@@ -537,6 +538,7 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
           {membership ? tab("members", "Members") : null}
           {tab("reviews", "Reviews")}
           {tab("gifts", "Gift certificates")}
+          {tab("promos", "Promotions")}
         </div>
         <button
           type="button"
@@ -553,6 +555,8 @@ export function AdminCalendar({ demo = false }: { demo?: boolean }) {
         <AdminReviews demo={demo} onSignedOut={onReviewsSignedOut} />
       ) : view === "gifts" ? (
         <AdminGifts demo={demo} onSignedOut={onReviewsSignedOut} />
+      ) : view === "promos" ? (
+        <AdminPromos demo={demo} onSignedOut={onReviewsSignedOut} />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -785,9 +789,8 @@ function VisitItem({
           </p>
           {v.job.gift ? (
             <p className="mt-1 font-semibold">
-              Gift certificate {v.job.gift.code}:{" "}
-              {dollars(v.job.gift.balance)} left when they booked. Take it off
-              on the Gift certificates tab.
+              Gift certificate {v.job.gift.code}: {dollars(v.job.gift.balance)}{" "}
+              left when they booked. Take it off on the Gift certificates tab.
             </p>
           ) : null}
         </>

@@ -41,17 +41,9 @@ HOME SERVICES
 - Trash can cleaning: $20/can
 - Lawn mowing: from $55
 - Yard work: $60/hour (2-hour minimum)
-- Dog waste pickup: from $20/visit
-- Trash can valet: $10/week (cans to the curb and back in)
-- Window screen repair: $35/screen (from $99)
-- Downspout extensions & splash blocks: $35 each (from $99)
-- Fence staining: $5/ft (from $299)
-- Deck staining: $2.50/sq ft (from $299)
-- TV mounting: $129, $99 each extra TV
-- Handyman by the hour: $75/hour (furniture assembly, high light bulbs, smoke alarm batteries)
 - Holiday lights: from $199 to hang, from $99 to take down
 - Move-in special: from $750 (gutters, 20 windows inside & out, dryer vent, 2-car driveway and 3 trash cans)
-- Handyman: small repairs, gates, garage doors, mailboxes, curb address painting, welding, small engines, stump grinding, junk removal and lighting (free quote)
+- Roof moss removal by hand: free quote
 
 COMMERCIAL SERVICES
 - Dumpster area cleaning: $249 for 1-2 dumpsters, $349 for 3-4 ($129 / $181 every 4 weeks)
@@ -60,6 +52,8 @@ COMMERCIAL SERVICES
 - Rentals & property managers: same prices per home, several homes set up at once
 - HOAs & apartments: yearly schedule with a written price per visit
 - Heavy equipment cleaning: free quote
+- Sidewalk & parking lot washing: free quote
+- Graffiti removal: free quote
 
 You always see the price before I start, and I'm liability insured. Book online and see your exact price at thegutter-guys.com/book, or call or text me at (510) 371-4872.
 
@@ -69,5 +63,5 @@ If you'd rather not get texts from me, just let me know.
 ## Short version (first hello)
 
 ```
-Hi [Name], this is Jacob with Gutter Guys. I help agents get listings ready: gutters, windows, pressure and soft washing, yard cleanup and small repairs, plus dumpster, storefront and equipment cleaning for commercial clients. Gutter cleaning from $150, windows $11 each, driveways from $149. Empty homes are fine and I send photos when I'm done. Want my full price list? (510) 371-4872
+Hi [Name], this is Jacob with Gutter Guys. I help agents get listings ready: gutters, windows, pressure and soft washing and yard cleanup, plus dumpster, storefront and equipment cleaning for commercial clients. Gutter cleaning from $150, windows $11 each, driveways from $149. Empty homes are fine and I send photos when I'm done. Want my full price list? (510) 371-4872
 ```

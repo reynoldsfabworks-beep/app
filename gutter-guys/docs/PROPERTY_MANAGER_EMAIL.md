@@ -64,6 +64,10 @@ Here is everything I do, with starting prices:
   dumpsters, $349 for 3 or 4
 - Heavy equipment cleaning: mud, dirt and grease washed off excavators,
   tractors, skid steers and other machines (free quote)
+- Sidewalk and parking lot washing: gum and grime pressure washed off
+  walkways and lots (free quote)
+- Graffiti removal from walls, fences, doors and signs (free quote)
+- Roof moss removal, by hand (free quote)
 
 **Safety and upkeep**
 
@@ -71,14 +75,6 @@ Here is everything I do, with starting prices:
 - Trash can cleaning: $20 a can
 - Yard care: mowing from $55, yard work $60 an hour, mulch and leaf
   removal
-- Dog waste pickup: from $20 a visit
-- Trash can valet: $10 a week, cans to the curb and back in
-- Window screen repair: $35 a screen (from $99)
-- Downspout extensions and splash blocks: $35 each (from $99)
-- Fence staining from $299, deck staining from $299
-- TV mounting: $129, $99 for each extra TV
-- Handyman help: $75 an hour for furniture assembly, high light bulbs,
-  smoke alarm batteries and other small jobs
 
 **Turnovers**
 
@@ -86,12 +82,9 @@ Here is everything I do, with starting prices:
   dryer vent, a two-car driveway and 3 trash cans in one visit, for less
   than booking each one on its own
 
-**Small jobs (free quote)**
+**Seasonal**
 
-- Basic repairs, gates, garage doors, mailboxes, curb address painting,
-  welding repairs and small engines
-- Stump grinding and junk removal
-- Holiday lights (from $199) and permanent lighting
+- Holiday lights: hung from $199, taken down from $99
 
 **Why property managers book with me**
 

@@ -14,8 +14,8 @@ import { business, type Business } from "@config/business";
 import { counties, type AreaCounty } from "@config/areas";
 import {
   enabledServices,
+  advertisedTasks,
   handyman,
-  handymanTasks,
   type ServiceConfig,
 } from "@config/services";
 import type { FaqItem } from "@/content/faq";
@@ -125,7 +125,7 @@ export function businessSchema(b: Business = business): JsonLd {
       "Clogged gutters",
       "Gutter maintenance",
       "Winter storm preparation",
-      ...(handyman.enabled ? handymanTasks.map((t) => t.name) : []),
+      ...(handyman.enabled ? advertisedTasks.map((t) => t.name) : []),
     ],
   };
 

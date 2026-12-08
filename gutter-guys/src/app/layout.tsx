@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MobileCallBar } from "@/components/layout/MobileCallBar";
+import { PromoBanner } from "@/components/layout/PromoBanner";
 import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import "./globals.css";
 
@@ -39,8 +40,12 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   // Search Console / Bing verification: set these env vars in Vercel, no code change needed.
   verification: {
-    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
-    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+      : {}),
+    ...(process.env.BING_SITE_VERIFICATION
+      ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }
+      : {}),
   },
 };
 
@@ -56,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to main content
         </a>
         <JsonLd data={siteGraph()} />
+        <PromoBanner />
         <SiteHeader />
         <main id="main" className="flex-1" tabIndex={-1}>
           {children}

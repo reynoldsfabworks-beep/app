@@ -29,10 +29,11 @@ const windowPrice = { both: 11, outside: 7, withGutters: 6 };
  * Jobs added Dec 8, 2026 (window screens, downspout extensions, fence and
  * deck staining, TV mounting, handyman hours, trash can valet). Jacob asked
  * for them with prices; Claude set the prices from research
- * (docs/PRICING.md). Each job's largest size is capped so the total, with
- * every extra and the farthest trip fee, stays under $1,000, the most work
- * done without a contractor's license may cost in California
- * (docs/LEGAL_REVIEW.md section 1). tests/jobs.test.ts checks this.
+ * (docs/PRICING.md). Their sizes were first capped to keep every job under
+ * $1,000, the most work done without a contractor's license may cost in
+ * California. On Dec 8, 2026 Jacob chose to let customers book any price,
+ * so the caps now only keep each job to one day's work (tests/jobs.test.ts
+ * checks this). The license risk is in docs/LEGAL_REVIEW.md section 1.
  */
 const downspoutExtension = 35;
 
@@ -140,6 +141,13 @@ export type Offer = {
   plans?: Plan[];
   /** True when the job is only sold as a repeat plan. */
   planOnly?: boolean;
+  /**
+   * Taken when booked, but not advertised (Jacob, Dec 8, 2026: "put them on
+   * the back burner"). Left off the booking page's list, /pricing, /plans
+   * and llms.txt; still booked from its link on the services page
+   * (/book?offer=id). Delete the line to advertise it again.
+   */
+  quiet?: boolean;
   /** A discount when all the listed extras are chosen. */
   bundle?: { label: string; extras: string[]; factor: number };
   /**
@@ -269,7 +277,7 @@ export const offers: Offer[] = [
         label: "Downspout extensions and splash blocks",
         price: downspoutExtension,
         minutes: 15,
-        per: { unit: "downspout", units: "downspouts", max: 12, default: 4 },
+        per: { unit: "downspout", units: "downspouts", max: 20, default: 4 },
         hint: "An extension and a splash block on each downspout, parts included.",
       },
     ],
@@ -882,6 +890,7 @@ export const offers: Offer[] = [
   },
   {
     id: "dog-waste-cleanup",
+    quiet: true,
     name: "Dog waste cleanup, one time",
     blurb: "The whole yard cleared once. Good before a party or a move.",
     includes: "The yard walked and every pile bagged and taken away.",
@@ -904,6 +913,7 @@ export const offers: Offer[] = [
   },
   {
     id: "dog-waste-pickup",
+    quiet: true,
     name: "Dog waste pickup plan",
     blurb: "We come every week or every 2 weeks, on the same day.",
     includes:
@@ -1036,6 +1046,7 @@ export const offers: Offer[] = [
   /* ---------- Added Dec 8, 2026 ---------- */
   {
     id: "window-screens",
+    quiet: true,
     name: "Window screen repair",
     blurb:
       "Torn or worn screens fitted with new mesh, and bent or missing frames made new.",
@@ -1050,10 +1061,10 @@ export const offers: Offer[] = [
       first: 35,
       each: 35,
       min: 1,
-      max: 20,
+      max: 40,
       default: 4,
       minutesEach: 15,
-      hint: "More than 20? Send photos for a price.",
+      hint: "More than 40? Send photos for a price.",
     },
     extras: [
       {
@@ -1061,7 +1072,7 @@ export const offers: Offer[] = [
         label: "New frame for a bent or missing screen",
         price: 25,
         minutes: 15,
-        per: { unit: "frame", units: "frames", max: 8, default: 1 },
+        per: { unit: "frame", units: "frames", max: 20, default: 1 },
         hint: "Made to fit the window, on top of the new mesh.",
       },
     ],
@@ -1070,6 +1081,7 @@ export const offers: Offer[] = [
   },
   {
     id: "downspout-extensions",
+    quiet: true,
     name: "Downspout extensions",
     blurb:
       "An extension and a splash block on each downspout, to carry rain away from the house.",
@@ -1084,7 +1096,7 @@ export const offers: Offer[] = [
       first: downspoutExtension,
       each: downspoutExtension,
       min: 1,
-      max: 12,
+      max: 20,
       default: 4,
       minutesEach: 15,
       hint: "Most homes have 4 to 6. Booking a gutter cleaning? Add them to it instead.",
@@ -1095,6 +1107,7 @@ export const offers: Offer[] = [
   },
   {
     id: "fence-staining",
+    quiet: true,
     name: "Fence staining",
     blurb:
       "Priced by the length of the fence, for wood fences up to 6 feet. Stain included.",
@@ -1110,10 +1123,10 @@ export const offers: Offer[] = [
       first: 5,
       each: 5,
       min: 20,
-      max: 100,
+      max: 200,
       default: 60,
       minutesEach: 3,
-      hint: "Longer than 100 feet? Send photos for a price.",
+      hint: "Longer than 200 feet? Send photos for a price.",
     },
     extras: [
       {
@@ -1129,6 +1142,7 @@ export const offers: Offer[] = [
   },
   {
     id: "deck-staining",
+    quiet: true,
     name: "Deck staining",
     blurb:
       "Priced by the size of the deck, for wood decks at ground level. Stain included.",
@@ -1144,10 +1158,10 @@ export const offers: Offer[] = [
       first: 2.5,
       each: 2.5,
       min: 80,
-      max: 300,
+      max: 1000,
       default: 200,
       minutesEach: 0.6,
-      hint: "Length times width. Bigger than 300 square feet? Send photos for a price.",
+      hint: "Length times width. Bigger than 1,000 square feet? Send photos for a price.",
     },
     extras: [
       {
@@ -1158,7 +1172,7 @@ export const offers: Offer[] = [
         per: {
           unit: "foot of railing",
           units: "feet of railing",
-          max: 25,
+          max: 100,
           default: 20,
         },
       },
@@ -1168,6 +1182,7 @@ export const offers: Offer[] = [
   },
   {
     id: "tv-mounting",
+    quiet: true,
     name: "TV mounting",
     blurb:
       "Your TV hung on the wall, level and fixed into the studs. You supply the wall mount.",
@@ -1182,7 +1197,7 @@ export const offers: Offer[] = [
       first: 129,
       each: 99,
       min: 1,
-      max: 3,
+      max: 6,
       default: 1,
       minutesEach: 60,
     },
@@ -1192,21 +1207,21 @@ export const offers: Offer[] = [
         label: "TV 65 inches or bigger",
         price: 40,
         minutes: 15,
-        per: { unit: "TV", units: "TVs", max: 3, default: 1 },
+        per: { unit: "TV", units: "TVs", max: 6, default: 1 },
       },
       {
         id: "fireplace-or-masonry",
         label: "Above a fireplace, or on brick or stone",
         price: 50,
         minutes: 30,
-        per: { unit: "TV", units: "TVs", max: 3, default: 1 },
+        per: { unit: "TV", units: "TVs", max: 6, default: 1 },
       },
       {
         id: "cord-cover",
         label: "Cord cover on the wall",
         price: 35,
         minutes: 20,
-        per: { unit: "TV", units: "TVs", max: 3, default: 1 },
+        per: { unit: "TV", units: "TVs", max: 6, default: 1 },
         hint: "A slim channel on the wall that hides the cords. Nothing inside the wall.",
       },
     ],
@@ -1215,6 +1230,7 @@ export const offers: Offer[] = [
   },
   {
     id: "handyman-hours",
+    quiet: true,
     name: "Handyman help by the hour",
     blurb:
       "Furniture assembly, light bulbs up high, smoke alarm batteries and other small jobs. You pick the hours.",
@@ -1235,6 +1251,7 @@ export const offers: Offer[] = [
   },
   {
     id: "trash-can-valet",
+    quiet: true,
     name: "Trash can valet",
     blurb:
       "Your cans taken to the curb and brought back in, every week. Book the day before your pickup.",
@@ -1262,12 +1279,13 @@ export const offers: Offer[] = [
  * Control Board may require a pest control license for bird exclusion work.
  * Once Jacob confirms with the board ((916) 561-8700) that he may do it
  * without one, move it into `offers` above and add "Solar panel
- * bird-proofing" to the handyman list in config/services.ts. Capped at 24
- * panels so the largest job stays under $1,000.
+ * bird-proofing" to the handyman list in config/services.ts. Up to 60
+ * panels, one day's work.
  */
 export const onHold: Offer[] = [
   {
     id: "solar-bird-proofing",
+    quiet: true,
     name: "Solar panel bird-proofing",
     blurb:
       "Mesh around the edge of your panels so pigeons can't nest underneath.",
@@ -1282,10 +1300,10 @@ export const onHold: Offer[] = [
       first: 35,
       each: 35,
       min: 6,
-      max: 24,
+      max: 60,
       default: 16,
       minutesEach: 8,
-      hint: "More than 24 panels? Send photos for a price.",
+      hint: "More than 60 panels? Send photos for a price.",
     },
     extras: [],
     minimum: 349,

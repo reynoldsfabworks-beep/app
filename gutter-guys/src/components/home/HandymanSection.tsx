@@ -14,7 +14,12 @@ import { dollars, fromPrice, getOffer } from "@/lib/jobPrice";
  */
 export function HandymanSection() {
   if (!handyman.enabled) return null;
-  const groups = handyman.groups.filter((g) => g.tasks.length > 0);
+  // Groups with an advertised job come first; quiet-only groups go last.
+  const allQuiet = (g: (typeof handyman.groups)[number]) =>
+    g.tasks.every((t) => t.quiet) ? 1 : 0;
+  const groups = handyman.groups
+    .filter((g) => g.tasks.length > 0)
+    .sort((a, b) => allQuiet(a) - allQuiet(b));
   const online = jobsOnline();
   const prices = pricesVisible();
   return (

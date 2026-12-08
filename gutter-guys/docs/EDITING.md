@@ -29,8 +29,16 @@ Go to `https://thegutter-guys.com/admin` on your phone and sign in.
 | Stop a membership | **Members** tab, **Stop membership**: it shows what they owe under the early-cancel rule; change it if a visit was skipped |
 | Add a customer review | **Reviews** tab, fill in the form, **Add review** |
 | Take a review down | **Reviews** tab, **Remove** under it |
+| Put up a promotion or ad | **Promotions** tab: write a headline, pick the first and last day, where it shows (a bar at the top of every page, a card on the home page, or both) and where its button goes, then **Add promotion**. It comes down by itself after the last day |
+| Take a promotion down early | **Promotions** tab, **Remove** under it |
 
 These changes show on the site right away. No rebuild needed.
+
+A job marked `quiet: true` in `config/offers.ts` or `config/services.ts`
+is one you take when booked but don't advertise (Dec 8, 2026): it stays on
+the services page and its booking link works, but it is left off the home
+page, the booking list, /pricing, /plans and search listings. Delete the
+line to advertise it again.
 
 ## 2. Ask Claude (easiest for anything else)
 

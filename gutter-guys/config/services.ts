@@ -230,6 +230,13 @@ export type HandymanTask = {
   description: string;
   /** Offer id in config/offers.ts: shows its starting price and a booking link. */
   offer?: string;
+  /**
+   * Taken when booked, but not advertised (Jacob, Dec 8, 2026: "put them on
+   * the back burner"). Still listed on the services page, after the jobs
+   * that are advertised, but left out of search keywords, structured data
+   * and llms.txt. Delete the line to advertise it again.
+   */
+  quiet?: boolean;
 };
 
 export type HandymanGroup = { name: string; tasks: HandymanTask[] };
@@ -250,7 +257,7 @@ export const handyman = {
   name: "Handyman Work",
   noun: "handyman work",
   summary:
-    "Repairs, TV mounting, screens, staining, trash cans, dog waste pickup, stump grinding, lighting and more.",
+    "Trash cans, heavy equipment, sidewalks, graffiti, roof moss, holiday lights and other jobs.",
   icon: "toolbox" as const,
   groups: [
     {
@@ -258,49 +265,58 @@ export const handyman = {
       tasks: [
         {
           name: "Basic home repairs and maintenance",
+          quiet: true,
           description: "Small fixes and upkeep around the house.",
         },
         {
           name: "Gate repair and maintenance",
+          quiet: true,
           description:
             "Gates and gate openers of all kinds. Trained by Encon Electronics.",
         },
         {
           name: "Garage door repair and maintenance",
+          quiet: true,
           description: "Repair and upkeep for garage doors and openers.",
         },
         {
           name: "Mailbox repair and replacement",
+          quiet: true,
           description:
             "Leaning posts straightened, broken doors and flags fixed, and worn-out mailboxes replaced.",
         },
         // Added Dec 8, 2026 (Jacob). Quoted, no set price.
         {
           name: "Curb address painting",
+          quiet: true,
           description:
             "Your house number painted on the curb, so visitors, deliveries and emergency crews can find your home.",
         },
         // Added Dec 8, 2026 (Jacob), with set prices in config/offers.ts.
         {
           name: "Downspout extensions and splash blocks",
+          quiet: true,
           description:
             "Extensions and splash blocks that carry rain away from the foundation.",
           offer: "downspout-extensions",
         },
         {
           name: "Fence staining",
+          quiet: true,
           description:
             "Wood fences stained after washing, to bring back the color.",
           offer: "fence-staining",
         },
         {
           name: "Deck staining",
+          quiet: true,
           description:
             "Ground-level wood decks stained, with the railings if you like.",
           offer: "deck-staining",
         },
         {
           name: "Welding repairs",
+          quiet: true,
           description: "Welding repairs on metal around the home and yard.",
         },
       ],
@@ -322,6 +338,24 @@ export const handyman = {
           description:
             "Mud, dirt and grease washed off excavators, tractors, skid steers and other machines.",
         },
+        // Added Dec 8, 2026 (Jacob). Quoted, no set price. Moss is removed
+        // by hand only: spraying a moss killer for pay needs a pest control
+        // business license (docs/LEGAL_REVIEW.md).
+        {
+          name: "Sidewalk and parking lot washing",
+          description:
+            "Gum and grime pressure washed off sidewalks, walkways and parking lots at shops, offices and apartments.",
+        },
+        {
+          name: "Graffiti removal",
+          description:
+            "Spray paint and marker cleaned off walls, fences, doors and signs. Some rough surfaces may keep a faint shadow.",
+        },
+        {
+          name: "Roof moss removal",
+          description:
+            "Moss brushed off the roof by hand and hauled away, with the gutters cleared of what falls in.",
+        },
       ],
     },
     // Added Dec 8, 2026 (Jacob), with set prices in config/offers.ts.
@@ -330,30 +364,35 @@ export const handyman = {
       tasks: [
         {
           name: "Window screen repair",
+          quiet: true,
           description:
             "Torn screens fitted with new mesh, and bent or missing frames made new.",
           offer: "window-screens",
         },
         {
           name: "TV mounting",
+          quiet: true,
           description:
             "TVs hung level on the wall on your mount, with the cords tidied.",
           offer: "tv-mounting",
         },
         {
           name: "Furniture assembly",
+          quiet: true,
           description:
             "Flat-pack furniture, shelves and outdoor sets put together.",
           offer: "handyman-hours",
         },
         {
           name: "Light bulbs and smoke alarm batteries",
+          quiet: true,
           description:
             "Bulbs changed in high ceilings and outdoor fixtures, and smoke and carbon monoxide alarm batteries replaced.",
           offer: "handyman-hours",
         },
         {
           name: "Trash can valet",
+          quiet: true,
           description:
             "Your cans taken to the curb and brought back in, every week.",
           offer: "trash-can-valet",
@@ -365,14 +404,17 @@ export const handyman = {
       tasks: [
         {
           name: "Stump grinding",
+          quiet: true,
           description: "Tree stumps ground down below the surface.",
         },
         {
           name: "Junk removal",
+          quiet: true,
           description: "Unwanted junk and debris hauled away.",
         },
         {
           name: "Dog waste pickup",
+          quiet: true,
           description: "Dog waste picked up from your yard, bagged and binned.",
         },
       ],
@@ -387,6 +429,7 @@ export const handyman = {
         },
         {
           name: "Permanent lighting installation",
+          quiet: true,
           description: "Lighting installed on your home to use all year.",
         },
       ],
@@ -396,12 +439,14 @@ export const handyman = {
       tasks: [
         {
           name: "Small engine repair",
+          quiet: true,
           description: "Mowers, trimmers, blowers and other small engines.",
         },
         // Car repair was removed on Jacob's decision (Dec 4, 2026). It needs
         // Bureau of Automotive Repair registration; see docs/LEGAL_REVIEW.md.
         {
           name: "Other small mechanical repairs",
+          quiet: true,
           description:
             "Equipment and small machines around the house. Describe it and ask.",
         },
@@ -412,6 +457,9 @@ export const handyman = {
 
 /** Every handyman job, in one flat list. */
 export const handymanTasks = handyman.groups.flatMap((g) => g.tasks);
+
+/** The handyman jobs that are advertised (not `quiet`). */
+export const advertisedTasks = handymanTasks.filter((t) => !t.quiet);
 
 export function getService(slug: string): ServiceConfig | undefined {
   return enabledServices.find((s) => s.slug === slug);

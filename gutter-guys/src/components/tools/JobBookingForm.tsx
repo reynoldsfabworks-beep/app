@@ -614,35 +614,38 @@ export function JobBookingForm({ demo = false }: { demo?: boolean }) {
         >
           <legend className="sr-only">Service</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {offers.map((o, i) => (
-              <label
-                key={o.id}
-                className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border-2 border-line px-4 py-3 has-checked:border-navy has-checked:bg-off-white"
-              >
-                <input
-                  id={i === 0 ? fieldId("offer") : undefined}
-                  type="radio"
-                  name="offer"
-                  value={o.id}
-                  checked={input.offer === o.id}
-                  onChange={() => choose(o)}
-                  className="mt-1 size-5 shrink-0 accent-navy"
-                />
-                <span>
-                  <span className="block font-semibold">{o.name}</span>
-                  <span className="block text-sm text-muted">
-                    From {dollars(fromPrice(o))}
-                    {o.planOnly ? " a visit" : ""}
-                    {o.season ? `. Booked ${seasonText(o)}` : ""}
+            {offers
+              // Quiet jobs show only when their link picked them.
+              .filter((o) => !o.quiet || o.id === input.offer)
+              .map((o, i) => (
+                <label
+                  key={o.id}
+                  className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border-2 border-line px-4 py-3 has-checked:border-navy has-checked:bg-off-white"
+                >
+                  <input
+                    id={i === 0 ? fieldId("offer") : undefined}
+                    type="radio"
+                    name="offer"
+                    value={o.id}
+                    checked={input.offer === o.id}
+                    onChange={() => choose(o)}
+                    className="mt-1 size-5 shrink-0 accent-navy"
+                  />
+                  <span>
+                    <span className="block font-semibold">{o.name}</span>
+                    <span className="block text-sm text-muted">
+                      From {dollars(fromPrice(o))}
+                      {o.planOnly ? " a visit" : ""}
+                      {o.season ? `. Booked ${seasonText(o)}` : ""}
+                    </span>
                   </span>
-                </span>
-              </label>
-            ))}
+                </label>
+              ))}
           </div>
           <FieldError id={`${fieldId("offer")}-error`} message={errors.offer} />
         </fieldset>
         <p className="mt-4 text-muted">
-          Gutter repair, gutter guards, sealing, handyman work or anything else?{" "}
+          Gutter repair, gutter guards or anything else?{" "}
           <Link href="/quote" className="font-semibold underline">
             Send photos for a price
           </Link>

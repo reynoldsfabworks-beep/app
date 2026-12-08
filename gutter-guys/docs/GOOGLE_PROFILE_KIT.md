@@ -45,7 +45,7 @@ profile**:
 - **Additional categories.** Add any of these that Google offers, exactly
   as listed (skip any it does not have): `Window cleaning service`,
   `Pressure washing service`,
-  `Handyman`, `Lawn care service`, `Landscaper`, `Solar panel cleaning
+  `Lawn care service`, `Landscaper`, `Solar panel cleaning
 service`, `Dryer vent cleaning service`. Only pick services you do.
 - **Hours:** Open 24 hours, every day. This matches the website, which says
   you take calls and texts any time. If you would rather not get calls at
@@ -61,8 +61,8 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   > of Bay Area homes. The owner does every job: gutters cleared and hauled
   > away, downspouts flushed, windows washed inside and out, and photos
   > when we finish. We also clean dryer vents, solar panels, driveways,
-  > siding and fences, wash trash cans,
-  > mow and tidy yards, and take on small handyman jobs. See your exact
+  > siding and fences, wash trash cans
+  > and mow and tidy yards. See your exact
   > price online and pick a two-hour arrival window, with nothing due when
   > you book. Based in Newark and serving the whole Bay Area. Call or text
   > any time, day or night.
@@ -89,17 +89,11 @@ service`, `Dryer vent cleaning service`. Only pick services you do.
   | Trash can cleaning             | $20 per can            |
   | Lawn mowing                    | From $55               |
   | Yard work                      | $60 per hour           |
-  | Dog waste cleanup              | From $65               |
-  | Window screen repair           | From $99               |
-  | Downspout extensions           | $35 per downspout      |
-  | Fence staining                 | From $299              |
-  | Deck staining                  | From $299              |
-  | TV mounting                    | From $129              |
-  | Handyman help by the hour      | $75 per hour           |
-  | Trash can valet                | $10 per week           |
 
   If you change a price on the site, change it here too, so nobody sees
-  two different prices.
+  two different prices. The small handyman jobs (screens, staining, TV
+  mounting, dog waste, trash can valet and the like) are left off on
+  purpose: you take them when booked but don't advertise them.
 
 - **Attributes:** tick only what is true, for example _Online
   appointments_ and _Onsite services_.

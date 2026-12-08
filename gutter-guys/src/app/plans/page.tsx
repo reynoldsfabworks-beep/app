@@ -57,6 +57,7 @@ export default function PlansPage() {
   // Offers for services that are turned off are left out.
   const shown = offers.filter(
     (o) =>
+      !o.quiet &&
       (o.plans?.length ?? 0) > 0 &&
       (!o.service || enabledServices.some((s) => s.slug === o.service)),
   );
@@ -123,7 +124,9 @@ export default function PlansPage() {
                         key={`${r.offer.id}-${r.plan.id}`}
                         className="flex flex-col rounded-card border border-line bg-white p-5"
                       >
-                        <h4 className="text-lg font-semibold">{r.offer.name}</h4>
+                        <h4 className="text-lg font-semibold">
+                          {r.offer.name}
+                        </h4>
                         {r.plan.label !== howOften(weeks) ? (
                           <p className="text-steel">{r.plan.label}</p>
                         ) : null}

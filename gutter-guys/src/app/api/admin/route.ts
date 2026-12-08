@@ -42,6 +42,13 @@ import {
   removeReview,
   reviewSchema,
 } from "@/lib/reviews";
+import {
+  PROMOS_TAG,
+  addPromo,
+  ownerPromos,
+  promoSchema,
+  removePromo,
+} from "@/lib/promos";
 import { storeConfig } from "@/lib/store";
 import { ownerUseCredit } from "@/lib/referrals";
 import {
@@ -67,6 +74,9 @@ import {
  *   reviews                       -> every review the owner added
  *   addReview    { author, city?, rating, body, date, source, confirm }
  *   removeReview { id }
+ *   promos                        -> every promotion the owner added
+ *   addPromo   { headline, body?, link, starts, ends, place, confirm }
+ *   removePromo { id }
  *   gifts                         -> every gift certificate
  *   addGift    { amount, to, from, message?, buyerPhone, paid }
  *   useGift    { code, amount, date }
@@ -253,6 +263,30 @@ export async function POST(request: Request) {
       case "removeReview": {
         const r = await removeReview(deps.store, String(body.id ?? ""));
         if (r.ok) revalidateTag(REVIEWS_TAG, { expire: 0 });
+        return json(r, r.ok ? 200 : 404);
+      }
+      case "promos":
+        return json({ ok: true, promos: await ownerPromos(deps.store) });
+      case "addPromo": {
+        const parsed = promoSchema.safeParse(body);
+        if (!parsed.success)
+          return json(
+            {
+              ok: false,
+              error: "invalid",
+              message: parsed.error.issues[0]?.message,
+              field: parsed.error.issues[0]?.path[0],
+            },
+            400,
+          );
+        const r = await addPromo(deps.store, parsed.data, deps.now());
+        // Every page shows the bar, so they all rebuild on their next visit.
+        if (r.ok) revalidateTag(PROMOS_TAG, { expire: 0 });
+        return json(r, r.ok ? 200 : 409);
+      }
+      case "removePromo": {
+        const r = await removePromo(deps.store, String(body.id ?? ""));
+        if (r.ok) revalidateTag(PROMOS_TAG, { expire: 0 });
         return json(r, r.ok ? 200 : 404);
       }
       default:

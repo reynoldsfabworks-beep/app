@@ -2,8 +2,8 @@ import { business } from "@config/business";
 import { counties } from "@config/areas";
 import {
   enabledServices,
+  advertisedTasks,
   handyman,
-  handymanTasks,
   type ServiceConfig,
 } from "@config/services";
 
@@ -43,11 +43,7 @@ export function siteKeywords(): string[] {
       .filter((c) => c.tier === "core")
       .map((c) => `gutter cleaning ${c.name}`),
     ...(handyman.enabled
-      ? [
-          `handyman ${area}`,
-          "home maintenance",
-          ...handymanTasks.map((t) => t.name.toLowerCase()),
-        ]
+      ? [...advertisedTasks.map((t) => t.name.toLowerCase())]
       : []),
     ...(business.freeQuotes ? ["free gutter cleaning quote"] : []),
   ]);
